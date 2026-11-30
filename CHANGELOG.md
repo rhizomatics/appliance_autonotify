@@ -4,12 +4,13 @@ title: What's New
 
 # 1.2.0
 ## ✨ Enhancements
-- A fault a robot vacuum or its dock reports, such as a full dustbin, is told of once it has lasted 5 minutes, on its dock too, and cleared once it's put right (#75)
-  - Where its integration has a sensor for it, as Roborock's *Vacuum error* and *Dock error*, which Home Assistant doesn't have yet for the Roborock Q10
-  - *Needs help*, for one stuck, says what's wrong too
+### Robot Vacuum Fault Reporting
+- Notify faults from a robot vacuum or its dock, for example full dustbin, once it has lasted 5 minutes, and cleared once it's put right (#75)
+  - Where its integration has a sensor for it, as Roborock's *Vacuum error* and *Dock error*, which Home Assistant doesn't have yet for the Roborock Q10 ([feature request](https://github.com/orgs/home-assistant/discussions/5756))
+  - *Needs help*, if vacuum stuck, and says what's wrong
   - On unless *Notify faults* is switched off in its settings
 ## 🐛 Fixes
-- Robot vacuum told of as offline, with *Notify offline after* chosen, could be told of again after Home Assistant restarted twice
+- Robot vacuum reported as offline, with *Notify offline after* chosen, could be reported again after Home Assistant restarted twice
 - Live Activity left at 0% for the first minutes of a long cycle, ten of them for a robot vacuum, its first update being at 5%
   - Now updated at every 1% up to 5%, and every 5% after that as before
 - Live Activity could still be left open at the end, stuck at 0%, where an iPhone took longer than 30 seconds to tell Home Assistant how to reach it, an open [issue](https://github.com/home-assistant/iOS/issues/5972) of the Companion App
