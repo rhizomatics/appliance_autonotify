@@ -34,4 +34,14 @@ def all_devices(registry: dr.DeviceRegistry) -> list[dr.DeviceEntry]:
     ]
 
 
-__all__ = ["LINKED_DEVICES", "all_devices", "vol"]
+def device_by_identifier(
+    registry: dr.DeviceRegistry, identifier: tuple[str, str], config_entry_id: str
+) -> dr.DeviceEntry | None:
+    """The device a config entry has by an identifier, which before a device belonged to a single config entry was
+    unique across them"""
+    if LINKED_DEVICES:
+        return registry.async_get_device_by_identifier(identifier, config_entry_id)
+    return registry.async_get_device(identifiers={identifier})
+
+
+__all__ = ["LINKED_DEVICES", "all_devices", "device_by_identifier", "vol"]

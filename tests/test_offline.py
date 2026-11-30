@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 
 from .conftest import add_appliance, mock_supernotify, setup_watcher
 from .test_restart import restart, wait
+from .test_vacuum import add_vacuum, setup_vacuum
 from .test_watcher import set_state, setup_power_watcher
 
 if TYPE_CHECKING:
@@ -152,3 +153,19 @@ async def test_in_the_language_of_home_assistant(hass: HomeAssistant, freezer: F
         "Dishwasher ist seit 09:00 offline",
         "Dishwasher ist nach 1 Std. 40 Min. wieder online",
     ]
+
+
+async def test_vacuum_offline_told_once_whatever_the_restarts(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    freezer.move_to(NOW)
+    device_id, vacuum = add_vacuum(hass)
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id, offline_after=30)
+    await set_state(hass, vacuum, "unavailable")
+    await wait(hass, freezer, 30 * 60)
+    for _ in range(2):
+        await restart(hass, entry, freezer, off_for=60)
+        await wait(hass, freezer, 3600)
+    assert len(calls) == 1
+    await set_state(hass, vacuum, "docked")
+    assert calls[-1].data["message"] == "Bruno is back online after 2 h 32 min"

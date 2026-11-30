@@ -137,6 +137,9 @@ Nothing needs changing for notifications to work. Each appliance on the integrat
   -  on by default for ovens
 - *Notify progress* switch
   - off by default, switch on to get the percentage or ETA regularly notified
+- *Notify faults* switch
+  - only for a robot vacuum with a sensor of what's wrong with it or its dock, as Roborock's *Vacuum error* and *Dock error*. On by default, to be told of a fault that has lasted 5 minutes, such as "Jill: No dustbin", on its dock or off it, cleared once it's put right
+  - not for a low battery, which the vacuum sees to itself. Home Assistant has no such sensor yet for some models, such as the Roborock Q10
 - *Notify offline after*
   - minutes the appliance must be unavailable, as when it has dropped off Wi-Fi and its integration can't reach it, before you're told it's offline, such as "Dishwasher is offline since 23:10", and then told when it's back, such as "Dishwasher is back online after 9 h 20 min", in place of the first
   - 0 by default, for none, since an appliance switched off at the wall is offline too. Choose it for one that's always left on, so it can't go quiet without a word

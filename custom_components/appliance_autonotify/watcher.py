@@ -34,6 +34,7 @@ from homeassistant.helpers.translation import async_translate_state
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import DurationConverter, PowerConverter
 
+from .compat import device_by_identifier
 from .const import (
     ACTION_FINISHED,
     ACTION_MAINTAINED,
@@ -56,6 +57,7 @@ from .const import (
     CONF_MAINTENANCE,
     CONF_MIN_DURATION,
     CONF_NOTIFY_END,
+    CONF_NOTIFY_FAULT,
     CONF_NOTIFY_PHASE,
     CONF_NOTIFY_PROGRESS,
     CONF_NOTIFY_START,
@@ -90,6 +92,8 @@ from .const import (
     ENERGY_PLACEHOLDER,
     ENTITY_DOMAINS,
     FAST_PREHEAT_KEY,
+    FAULT_SETTLE,
+    FAULTS_NONE,
     FINISH_MOVED,
     FINISH_TIME_KEY,
     LIVE_DEFAULTS,
@@ -158,8 +162,10 @@ from .const import (
     VACUUM_CLEANING,
     VACUUM_COMPLETE_KIND,
     VACUUM_COMPLETE_SETTLE,
+    VACUUM_DOCK_SUFFIX,
     VACUUM_DONE,
     VACUUM_ERROR,
+    VACUUM_FAULT_KEYS,
     VACUUM_HELD_KIND,
     VACUUM_HELD_SETTLE,
     VACUUM_JOB_LEAD,
@@ -337,6 +343,9 @@ class ApplianceWatcher:
         self.offline_told: bool = False
         self._cancel_offline: CALLBACK_TYPE | None = None
         self.offline_tag: str = f"{self.tag}_offline"
+        # sensors of what's wrong with the appliance, by translation key, and the fault of each that's been told
+        self.fault_ids: dict[str, str] = {}
+        self._faults_told: dict[str, str] = {}
         self._kept: dict[str, Any] = {}
         self._written: dict[str, Any] | None = None
         # whether maintenance is tracked, None until it's been asked for or turned down
@@ -426,6 +435,9 @@ class ApplianceWatcher:
         if self.offline_since is not None:
             # kept whether or not a cycle is, to tell it's back however long it's been
             data["offline"] = {"since": _iso(self.offline_since), "told": self.offline_told}
+        if self._faults_told:
+            # so as not told again, and cleared once put right
+            data["faults"] = dict(self._faults_told)
         if data == self._kept:
             return
         self._kept = data
@@ -464,6 +476,8 @@ class ApplianceWatcher:
             return
         self.offline_since = _time(kept.get("since"))
         self.offline_told = bool(kept.get("told"))
+        # kept on, what was kept having been written over as the appliance started
+        self._save()
         self.entry.async_on_unload(async_track_state_change_event(self.hass, entity_ids, self._availability_changed))
         self.entry.async_on_unload(self._stop_offline_wait)
         self.entry.async_create_background_task(
@@ -1874,6 +1888,9 @@ class VacuumWatcher(ApplianceWatcher):
         # the last number each of its percentages gave, to go by when one comes back from being unavailable, as
         # Roborock's do whenever its cloud connection drops, which can be just as the vacuum heads back at 100
         self._percents: dict[str, float] = {}
+        self.notify_fault: bool = entry.options.get(CONF_NOTIFY_FAULT, True)
+        # each fault waiting to be told, if it lasts
+        self._faults_waiting: dict[str, tuple[str, CALLBACK_TYPE]] = {}
 
     @callback
     def async_start(self) -> None:
@@ -1951,12 +1968,121 @@ class VacuumWatcher(ApplianceWatcher):
                 async_track_state_change_event(self.hass, self.entity_ids[STAGE_KEY], self._status_changed)
             )
         self.entry.async_on_unload(self._keep_running)
+        self._start_faults(device_id, vacuum)
         if self._restore():
             self._resume(state)
         if self.running:
             # cleaning since before Home Assistant started, with whatever progress it has
             self._progressing = (progress := self._number(PROGRESS_KEY)) is not None and progress < 100
         self._save()
+
+    @callback
+    def _start_faults(self, device_id: str, vacuum: er.RegistryEntry | None) -> None:
+        """Follow what the vacuum and its dock say is wrong, where its integration has sensors for it"""
+        if vacuum is None:
+            return
+        devices, entities = dr.async_get(self.hass), er.async_get(self.hass)
+        device_ids = [device_id]
+        device = devices.async_get(device_id)
+        for domain, identifier in device.identifiers if device is not None and vacuum.config_entry_id else ():
+            dock = device_by_identifier(devices, (domain, f"{identifier}{VACUUM_DOCK_SUFFIX}"), vacuum.config_entry_id or "")
+            if dock is not None:
+                device_ids.append(dock.id)
+        self.fault_ids = {
+            entity.translation_key: entity.entity_id
+            for found in device_ids
+            for entity in er.async_entries_for_device(entities, found)
+            if entity.domain == "sensor"
+            and not entity.disabled
+            and entity.platform == vacuum.platform
+            and entity.translation_key in VACUUM_FAULT_KEYS
+        }
+        if not self.fault_ids or not self.notify_fault:
+            return
+        kept = self._restored.get("faults")
+        self._faults_told = {k: str(v) for k, v in kept.items() if k in self.fault_ids} if isinstance(kept, dict) else {}
+        self.entry.async_on_unload(
+            async_track_state_change_event(self.hass, list(self.fault_ids.values()), self._fault_changed)
+        )
+        self.entry.async_on_unload(self._stop_faults)
+        self.entry.async_create_background_task(self.hass, self._faults_now(), f"{DOMAIN} faults {self.name}")
+
+    async def _faults_now(self) -> None:
+        for key in self.fault_ids:
+            await self._fault_now(key, Context())
+
+    async def _fault_changed(self, event: Event[EventStateChangedData]) -> None:
+        entity_id = event.data["entity_id"]
+        for key in [key for key, found in self.fault_ids.items() if found == entity_id]:
+            await self._fault_now(key, event.context)
+
+    async def _fault_now(self, key: str, context: Context) -> None:
+        state = self._known(self.fault_ids[key])
+        if state is None:
+            # can't be heard from, which changes nothing
+            return
+        waiting = self._faults_waiting.get(key)
+        if waiting is not None and waiting[0] == state.state:
+            return
+        self._stop_fault(key)
+        if state.state in FAULTS_NONE:
+            if self._faults_told.pop(key, None) is not None:
+                self._save()
+                await self._clear_fault(key, context)
+        elif state.state != self._faults_told.get(key):
+            self._faults_waiting[key] = (
+                state.state,
+                async_call_later(self.hass, FAULT_SETTLE, partial(self._fault_due, key, state.state)),
+            )
+
+    async def _fault_due(self, key: str, fault: str, now: datetime) -> None:
+        self._faults_waiting.pop(key, None)
+        state = self._known(self.fault_ids[key])
+        if state is None or state.state != fault:
+            # told once it can be heard from again, if it still has the same fault
+            return
+        self._faults_told[key] = fault
+        self._save()
+        await self._tell_fault(f"{self.name}: {self._translated(state)}", key, Context())
+
+    @callback
+    def _stop_fault(self, key: str) -> None:
+        if (waiting := self._faults_waiting.pop(key, None)) is not None:
+            waiting[1]()
+
+    @callback
+    def _stop_faults(self) -> None:
+        for key in list(self._faults_waiting):
+            self._stop_fault(key)
+
+    def _fault_tag(self, key: str) -> str:
+        return f"{self.tag}_{key}"
+
+    async def _tell_fault(self, message: str, key: str | None, context: Context) -> None:
+        """What's wrong, with a tag for the sensor that says so, so there's one notification of it, cleared once it's
+        put right"""
+        title = self._text(CONF_START_TITLE, DEFAULT_TITLE)
+        extra_data: dict[str, Any] = {"notification_icon": self.icon}
+        if key is not None:
+            extra_data["mobile_push_notification_tag"] = self._fault_tag(key)
+        async with self._sending:
+            if supernotify_available(self.hass):
+                await self._supernotify(
+                    message, title, context, resend=True, extra_data=extra_data, actions=self._tap_actions()
+                )
+            else:
+                await self._send_message(message, title, context)
+
+    async def _clear_fault(self, key: str, context: Context) -> None:
+        async with self._sending:
+            if supernotify_available(self.hass):
+                await self._supernotify(
+                    self.name,
+                    self.name,
+                    context,
+                    mobile_only=True,
+                    extra_data={"mobile_push_notification_tag": self._fault_tag(key), "mobile_push_clear_notification": True},
+                )
 
     @callback
     def _resume(self, state: State | None) -> None:
@@ -2230,16 +2356,13 @@ class VacuumWatcher(ApplianceWatcher):
     async def _stuck(self, context: Context) -> None:
         stuck = STUCK_MESSAGES.get(self.hass.config.language.split("-")[0], STUCK_MESSAGES["en"])
         message = stuck.replace(NAME_PLACEHOLDER, self.name)
-        title = self._text(CONF_START_TITLE, DEFAULT_TITLE)
-        async with self._sending:
-            if supernotify_available(self.hass):
-                await self._supernotify(
-                    message,
-                    title,
-                    context,
-                    resend=True,
-                    extra_data={"notification_icon": self.icon},
-                    actions=self._tap_actions(),
-                )
-            else:
-                await self._send_message(message, title, context)
+        # with what's wrong where it says, in place of that having been told
+        key = VACUUM_FAULT_KEYS[0]
+        fault = self._known(self.fault_ids.get(key)) if self.notify_fault else None
+        if fault is None or fault.state in FAULTS_NONE:
+            await self._tell_fault(message, None, context)
+            return
+        self._stop_fault(key)
+        self._faults_told[key] = fault.state
+        self._save()
+        await self._tell_fault(f"{message}: {self._translated(fault)}", key, context)

@@ -16,6 +16,7 @@ moved on or finished.
 | Oven warming up                        | Silent update of the Live Activity as the oven warms, see below      | Nothing, or with *Notify progress* on, a notification |
 | Oven up to heat                        | "Oven is pre-heated" everywhere, unless *Notify phases* is off       | The same notification, unless *Notify phases* is off |
 | Cycle finishes                         | Live Activity closed, then an end notification everywhere, unless *Notify end* is off, with what the cycle came to where the end message asks for it, see [Cycle Totals](#cycle-totals) | End notification, unless *Notify end* is off |
+| Robot vacuum or its dock has a fault for 5 minutes, and *Notify faults* is on | Notification of it everywhere, the once, cleared from phones when it's put right | Notification of it, the once |
 | Cycle is aborted, or fails             | Live Activity closed, with no end notification                      | Nothing             |
 
 Pausing and resuming an appliance counts as the same cycle. An appliance that is switched off, like an oven,
