@@ -117,6 +117,8 @@ from .const import (
     PROGRESS_CHIP,
     PROGRESS_FINAL,
     PROGRESS_FINAL_STEP,
+    PROGRESS_FIRST,
+    PROGRESS_FIRST_STEP,
     PROGRESS_KEY,
     PROGRESS_NOTIFY_STEP,
     PROGRESS_STEP,
@@ -649,7 +651,12 @@ class ApplianceWatcher:
     @staticmethod
     def _mark(progress: int) -> int:
         """The progress rounded down to the step it's sent for"""
-        return progress - progress % (PROGRESS_FINAL_STEP if progress >= PROGRESS_FINAL else PROGRESS_STEP)
+        step = PROGRESS_STEP
+        if progress < PROGRESS_FIRST:
+            step = PROGRESS_FIRST_STEP
+        elif progress >= PROGRESS_FINAL:
+            step = PROGRESS_FINAL_STEP
+        return progress - progress % step
 
     async def _progress_changed(self, event: Event[EventStateChangedData]) -> None:
         await self._progress_now(event.context)

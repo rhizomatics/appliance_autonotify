@@ -2,6 +2,13 @@
 title: What's New
 ---
 
+# 1.1.2
+## 🐛 Fixes
+- Live Activity left at 0% for the first minutes of a long cycle, ten of them for a robot vacuum, its first update being at 5%
+  - Now updated at every 1% up to 5%, and every 5% after that as before
+- Live Activity could still be left open at the end, stuck at 0%, where an iPhone took longer than 30 seconds to tell Home Assistant how to reach it, an open [issue](https://github.com/home-assistant/iOS/issues/5972) of the Companion App
+  - Nothing more is sent quietly for 3 minutes after the start, rather than 30 seconds
+
 # 1.1.1
 ## 🐛 Fixes
 - Live Activity could be left open at the end, stuck where it started, as a robot vacuum's at 0%, when several updates came in the first moments of a cycle, each sent as another start before the phone had told Home Assistant how to reach the first

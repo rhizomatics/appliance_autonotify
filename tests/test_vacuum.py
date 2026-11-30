@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from itertools import pairwise
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
@@ -12,6 +13,7 @@ from homeassistant.setup import async_setup_component
 
 from custom_components.appliance_autonotify.const import (
     DOMAIN,
+    LIVE_SETTLE,
     VACUUM_BLIP_SETTLE,
     VACUUM_COMPLETE_SETTLE,
     VACUUM_HELD_SETTLE,
@@ -795,9 +797,9 @@ async def test_vacuum_shows_its_cleaning_mode_status_and_progress(hass: HomeAssi
     assert calls[-1].data["message"] == "vac_and_mop · sweeping"
     assert (calls[-1].data["extra_data"]["progress"], calls[-1].data["extra_data"]["critical_text"]) == (0, "0%")
     await set_state(hass, progress, "3")
-    assert len(calls) == 3
-    await set_state(hass, progress, "5")
     assert len(calls) == 4
+    await set_state(hass, progress, "5")
+    assert len(calls) == 5
     await set_state(hass, status, "relocating")
     assert (calls[-1].data["message"], calls[-1].data["extra_data"]["progress"]) == ("vac_and_mop · relocating", 5)
 
@@ -936,3 +938,35 @@ async def test_vacuum_setting_off_is_one_update(hass: HomeAssistant, freezer: Fr
         await set_state(hass, status, "sweeping")
         await advance(hass, freezer, 10)
     assert len(calls) == 2
+
+
+async def test_vacuum_progress_shown_as_it_gets_going(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """As a real Roborock reported it, taking ten minutes to get to 5%, with a few more minutes to 15%: nothing till the
+    phone has had time to give the new Live Activity's token, then each percent of the first five, and every five after"""
+    device_id, vacuum, status, mode, progress = add_roborock(hass)
+    calls = mock_supernotify(hass)
+    hass.states.async_set(mode, "vacuum")
+    await setup_vacuum(hass, device_id)
+    reported = (
+        (4, status, "relocating"), (9, progress, "0"), (70, mode, "vac_and_mop"), (89, status, "sweep_and_mop"),
+        (309, progress, "1"), (380, progress, "2"), (488, progress, "3"), (549, progress, "4"), (610, progress, "5"),
+        (622, progress, "6"), (668, progress, "7"), (682, progress, "8"), (728, progress, "9"), (789, progress, "12"),
+        (848, progress, "14"), (858, progress, "15"), (908, progress, "17"),
+    )  # fmt: skip
+    with (
+        patch("custom_components.appliance_autonotify.watcher.LIVE_SETTLE", LIVE_SETTLE),
+        patch("custom_components.appliance_autonotify.watcher.LIVE_HOLD", 5),
+    ):
+        await set_state(hass, status, "sweeping")
+        await set_state(hass, vacuum, "cleaning")
+        sent: list[tuple[int, int | None]] = []
+        due = {at: (entity_id, value) for at, entity_id, value in reported}
+        for elapsed in range(1, 920):
+            await advance(hass, freezer, 1)
+            if elapsed in due:
+                await set_state(hass, *due[elapsed])
+            sent += [(elapsed, call.data["extra_data"].get("progress")) for call in calls[1:][len(sent) :]]
+    assert [progress for _, progress in sent] == [0, 1, 2, 3, 4, 5, 12, 15]
+    # never sent close together, which would reach the phone as more than one Live Activity
+    assert all(later - earlier >= 30 for (earlier, _), (later, _) in pairwise(sent))
+    assert sent[0][0] >= 180

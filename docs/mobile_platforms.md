@@ -52,7 +52,9 @@ Where the Companion docs and the app source disagree, the source is followed and
 - **iOS**: Core picks the token and whether it's a start, an update or an end (`mobile_app/live_activity`), and the
   relay builds the ActivityKit push. Updates go to the activity's own push token once the app has reported it.
   Until then, each one is sent as another push-to-start, which always alerts and ignores `silent`, and can leave a
-  second activity that nothing updates or ends, so nothing more is sent for 30 seconds after the start. `clear_notification` with the tag ends it, with an alert
+  second activity that nothing updates or ends, so nothing more is sent quietly for 3 minutes after the start. The token
+  has been seen to take over 2 minutes, and a late one can replace that of the activity shown, leaving it frozen and
+  never ended, an open [issue](https://github.com/home-assistant/iOS/issues/5972) of the app. `clear_notification` with the tag ends it, with an alert
   of its own carrying the title. The app's field names were chosen to mirror Android's, so the same payload works
   on both.
 - **Local push**: on the home network, Core sends over the app's own connection first, and falls back to the relay
@@ -206,7 +208,7 @@ is always the app's own, and `icon_url` only adds an image on the right, so it i
 
 - **The relay allows 500 pushes a day per phone**, reset at midnight UTC. Live Activity starts, updates and ends
   all count, as does every Android push except commands like `clear_notification`. Local push doesn't count.
-  - A cycle uses about 18 per phone, so several cycles a day are fine.
+  - A cycle uses about 22 per phone, so several cycles a day are fine.
   - When the limit is reached, the phone gets one "Notifications Rate Limited" push. After that Core only logs a
     warning, which Supernotify doesn't see, so no snooze or repair follows.
 - **Android FCM priority is `normal` by default**, which a dozing phone may hold back. The fix is FCM priority

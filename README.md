@@ -330,6 +330,11 @@ updates without `silent`.
 Turning on *Notify progress* sends each update as an ordinary notification, without `silent`, so is worth
 trying if the bar matters more than the interruptions.
 
+One that stays where it started, and is still there after the end, is likely to be a different
+[issue of the Companion App](https://github.com/home-assistant/iOS/issues/5972), where the phone is slow to tell Home
+Assistant how to reach a new Live Activity. To make that less likely, nothing more is sent quietly for 3 minutes after
+the start. Swipe it away, or end it in the app, under Settings → Live Activities.
+
 ### Seconds shown as dashes
 
 The time remaining sometimes has dashes in place of the seconds, such as `52:--` or `1:30:--`, on the Lock Screen
