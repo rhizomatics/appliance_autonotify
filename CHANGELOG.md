@@ -2,7 +2,7 @@
 title: What's New
 ---
 
-# 1.1.2
+# 1.2.0
 ## ✨ Enhancements
 - A fault a robot vacuum or its dock reports, such as a full dustbin, is told of once it has lasted 5 minutes, on its dock too, and cleared once it's put right (#75)
   - Where its integration has a sensor for it, as Roborock's *Vacuum error* and *Dock error*, which Home Assistant doesn't have yet for the Roborock Q10
