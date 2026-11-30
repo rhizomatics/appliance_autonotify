@@ -22,6 +22,8 @@ CONF_NOTIFY_START: Final[str] = "notify_start"
 CONF_NOTIFY_END: Final[str] = "notify_end"
 # whether the end of a phase, such as an oven getting up to heat, is told with an ordinary notification
 CONF_NOTIFY_PHASE: Final[str] = "notify_phase"
+# whether a fault a robot vacuum or its dock reports, such as a full dustbin, is told
+CONF_NOTIFY_FAULT: Final[str] = "notify_fault"
 # whether a Live Activity counts down the time left, where the appliance reports when it will finish, which on an
 # iPhone's Lock Screen takes the place of the message, so that what's shown goes in the title instead
 CONF_LIVE_TIMER: Final[str] = "live_timer"
@@ -497,6 +499,14 @@ VACUUM_PROGRAM_KEYS: Final[tuple[str, ...]] = ("cleaning_mode",)
 # translation keys of a vacuum's progress, as Roborock's Cleaning progress is, which it leaves at 100 from the cleaning
 # before till a moment after setting off
 VACUUM_PROGRESS_KEYS: Final[tuple[str, ...]] = ("clean_percent",)
+# sensors of what's wrong with the vacuum or its dock, by translation key, as Roborock has them
+VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
+# added to the identifier of a vacuum for that of its dock, where that's a device of its own, as Roborock has it
+VACUUM_DOCK_SUFFIX: Final[str] = "_dock"
+# nothing wrong, or nothing anyone need do, a low battery being seen to by the vacuum itself
+FAULTS_NONE: Final[tuple[str, ...]] = ("none", "ok", "low_battery")
+# seconds a fault lasts before it's told, longer than the four minutes a real vacuum reported a past one on reconnecting
+FAULT_SETTLE: Final[float] = 300
 # what each entity made use of does, by its translation key as Home Connect has it: the state of the cycle, how far
 # along it is, when it will finish, and the program
 CYCLE_KEY: Final[str] = "operation_state"

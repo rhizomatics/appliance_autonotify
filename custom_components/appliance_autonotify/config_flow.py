@@ -41,6 +41,7 @@ from .const import (
     CONF_MAINTENANCE_PREFIX,
     CONF_MIN_DURATION,
     CONF_NOTIFY_END,
+    CONF_NOTIFY_FAULT,
     CONF_NOTIFY_PHASE,
     CONF_NOTIFY_PROGRESS,
     CONF_NOTIFY_START,
@@ -100,6 +101,7 @@ SECTION_MAINTENANCE = "maintenance_items"
 DEFAULT_CHOICES: dict[str, Any] = {
     CONF_NOTIFY_START: False,
     CONF_NOTIFY_END: True,
+    CONF_NOTIFY_FAULT: True,
     CONF_NOTIFY_PROGRESS: False,
     **LIVE_DEFAULTS,
 }
@@ -142,6 +144,7 @@ async def settings_schema(
     live: bool = True,
     vacuum: bool = False,
     maintenance: dict[str, int] | None = None,
+    fault: bool = False,
 ) -> vol.Schema:
     """The settings of an appliance, with maintenance for one with something to maintain, and the cycles between each
     of the items for its type, as `maintenance` has them"""
@@ -154,6 +157,9 @@ async def settings_schema(
     if phase is not None:
         # only for an appliance with phases, and on or off to begin with by how much they matter for its type
         fields[vol.Required(CONF_NOTIFY_PHASE, default=phase)] = BooleanSelector()
+    if fault:
+        # only for a robot vacuum that says what's wrong with it
+        fields[vol.Required(CONF_NOTIFY_FAULT, default=True)] = BooleanSelector()
     if progress:
         fields[vol.Required(CONF_NOTIFY_PROGRESS, default=False)] = BooleanSelector()
     # none unless chosen, since an appliance switched off at the wall is unavailable too
@@ -461,6 +467,7 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             live=kind != TYPE_POWER,
             vacuum=vacuum,
             maintenance=self._maintenance(),
+            fault=bool(getattr(getattr(self.config_entry, "runtime_data", None), "fault_ids", None)),
         )
         shown = dict(self.config_entry.options)
         if shown.get(CONF_DASHBOARD) not in dashboards(self.hass):

@@ -80,6 +80,7 @@ def _watcher(watcher: ApplianceWatcher) -> dict[str, Any]:
         "fallback_cycle_entity_id": watcher.fallback_cycle_entity_id,
         "entity_ids": dict(watcher.entity_ids),
         "fallback_ids": dict(watcher.fallback_ids),
+        "fault_ids": dict(watcher.fault_ids),
     }
 
 
