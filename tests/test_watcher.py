@@ -120,8 +120,15 @@ async def test_progress_updates_mobile_only(hass: HomeAssistant) -> None:
     await set_state(hass, appliance.progress, "1")
     assert len(calls) == 2
     assert calls[1].data["extra_data"]["progress"] == 1
+    # and each percent of the first five, to show that something is happening
     await set_state(hass, appliance.progress, "4")
-    assert len(calls) == 2
+    assert calls[2].data["extra_data"]["progress"] == 4
+    await set_state(hass, appliance.progress, "5")
+    assert len(calls) == 4
+    # then only every five
+    await set_state(hass, appliance.progress, "9")
+    assert len(calls) == 4
+    del calls[2:]
 
     await set_state(hass, appliance.progress, "12")
     assert len(calls) == 3
@@ -747,9 +754,9 @@ async def test_progress_known_at_start_is_not_repeated(hass: HomeAssistant) -> N
     assert len(calls) == 1
     assert calls[0].data["extra_data"]["progress"] == 0
 
-    await set_state(hass, appliance.progress, "4")
+    await set_state(hass, appliance.progress, "0.4")
     assert len(calls) == 1
-    await set_state(hass, appliance.progress, "10")
+    await set_state(hass, appliance.progress, "1")
     assert len(calls) == 2
 
 

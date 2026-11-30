@@ -579,8 +579,9 @@ CYCLE_SETTLE: Final[float] = 10
 START_SETTLE: Final[float] = 3
 # seconds a Live Activity is left to open before anything more is sent to it, and then only the latest. Until the
 # phone has given Home Assistant the new activity's own token, each update is sent as another start, which leaves a
-# second activity that nothing ends, or is dropped once iOS has had too many starts
-LIVE_SETTLE: Final[float] = 30
+# second activity that nothing ends, or is dropped once iOS has had too many starts. The token has been seen to take
+# over two minutes, and if late can replace that of the activity shown, https://github.com/home-assistant/iOS/issues/5972
+LIVE_SETTLE: Final[float] = 180
 # seconds a quiet Live Activity update waits, and at most, sending only the latest, so what an appliance passes
 # through in moments, as a robot vacuum transitioning between rooms, isn't sent at all
 LIVE_HOLD: Final[float] = 5
@@ -597,6 +598,10 @@ STATES_ABANDONED: Final[tuple[str, ...]] = ("error", "aborting")
 
 # percentage points between Live Activity updates, since mobile platforms throttle frequent ones
 PROGRESS_STEP: Final[int] = 5
+# up to here it's only just begun, and may be many minutes getting to the first step, so it's kept closer to the
+# appliance, to show that something is happening
+PROGRESS_FIRST: Final[int] = 5
+PROGRESS_FIRST_STEP: Final[int] = 1
 # percentage points between ordinary notifications of progress, where those are asked for
 PROGRESS_NOTIFY_STEP: Final[int] = 10
 # from here on the end is in sight and the bar is being watched, so it's kept closer to the appliance

@@ -10,6 +10,7 @@ moved on or finished.
 | When                                   | With Supernotify                                                    | Without             |
 | -------------------------------------- | ------------------------------------------------------------------- | ------------------- |
 | Cycle starts                           | A Live Activity opened silently on phones. With *Notify start* on, a start notification everywhere, which opens the Live Activity too | Nothing, or with *Notify start* on, a start notification |
+| Every 1% of progress, up to 5%         | Silent update of the Live Activity, on phones only, to show it's under way, a long cycle taking many minutes to get to 5% | Nothing             |
 | Every 5% of progress                   | Silent update of the Live Activity, on phones only, with the program under way as its message, such as "Eco 50ºC". With *Notify progress* on, a notification everywhere instead at every 10%, which updates the Live Activity too | Nothing, or with *Notify progress* on, a notification |
 | Every 2% of progress, from 90%         | Silent update of the Live Activity, on phones only                  | Nothing             |
 | Oven warming up                        | Silent update of the Live Activity as the oven warms, see below      | Nothing, or with *Notify progress* on, a notification |
