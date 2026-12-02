@@ -71,8 +71,8 @@ jobs:
         # oldest supported (hacs.json), the last before Home Assistant's own pytest-homeassistant,
         # and the locked release. Releases before 2026.11 are tested with pytest-homeassistant-custom-component
         include:
-          - ha-version: "2026.5"
-            ha-override: "2026.5.*"
+          - ha-version: "2026.6"
+            ha-override: "2026.6.*"
           - ha-version: "2026.10"
             ha-override: "2026.10.*"
           - ha-version: "2026.11"

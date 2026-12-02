@@ -45,7 +45,7 @@ Any other appliance can be added by hand if it has a power monitor, such as a sm
 
 ## What You Need
 
-- Home Assistant 2026.5 or later
+- Home Assistant 2026.6 or later
 - An appliance set up with the Home Connect, SmartThings or LocalThings integration, a robot vacuum of any make, or one with a power sensor
 - [Supernotify](https://supernotify.rhizomatics.org.uk), installed from Marketplace, for Live Activities and for anything beyond a plain notification.
   - Optional, however without Supernotify, it only sends a start and an end notification, to every phone with the Home Assistant app unless you choose other notify entities.
