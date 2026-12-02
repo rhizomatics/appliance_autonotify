@@ -6,7 +6,7 @@ This plugin is a result of [Supernotify](https://supernotify.rhizomatics.org.uk)
 
 The feedback from this first auto notify implementation is intended to be applied back to Supernotify itself, the proposal in [RFC-0005](https://supernotify.rhizomatics.org.uk/latest/developer/rfcs/0005-supernotify-tracked-notifications/)
 
-## Enhancements
+## Enhancements
 
 - Extend template support to have start time, ETA, power consumed, duration, est cost
   - See issue [#4]
