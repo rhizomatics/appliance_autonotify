@@ -59,13 +59,13 @@ include = ["custom_components", "README.md", "CHANGELOG.md", "LICENSE"]
 # a custom component is run from where it is, so there's nothing to install into the environment
 [tool.uv]
 package=false
-prerelease = "if-necessary"
+prerelease = "disallow"
 environments = [
     "python_full_version >= '3.14.2'",
 ]
 
 exclude-newer = "7 days"
-exclude-newer-package = { homeassistant_repl = false, ruff = "2 days", homeassistant = "2 days", pytest-homeassistant = "2 days", uv = "2 days" }
+exclude-newer-package = { homeassistant_repl = false, ruff = "2 days", homeassistant = "2 days", pytest-homeassistant = "2 days", uv = "2 days", hass-nabucasa = "2 days" }
 add-bounds = "major"
 # Home Assistant pins uv exactly, and under `uv run` the venv's uv comes first on PATH,
 # shadowing the mise-managed one. Floor at the latest uv security fix (GHSA-hq85-5cpj-mr62).
