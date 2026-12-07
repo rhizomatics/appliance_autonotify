@@ -6,7 +6,7 @@
 ![Coverage](https://raw.githubusercontent.com/rhizomatics/appliance_autonotify/refs/heads/badges/badges/coverage.svg)
 ![Tests](https://raw.githubusercontent.com/rhizomatics/appliance_autonotify/refs/heads/badges/badges/tests.svg)
 
-![Logo](https://appliance-autonotify.rhizomatics.org.uk/assets/images/icon.png)
+<img src="https://appliance-autonotify.rhizomatics.org.uk/assets/images/icon.png" width="128" height="128" alt="Appliance AutoNotify logo">
 Automatic notifications for household appliances in Home Assistant, with no automations or YAML.
 
 When a dishwasher, washing machine, oven or other appliance starts a cycle, you're told it started, your phone shows a [Live Activity](https://companion.home-assistant.io/docs/notifications/live-activities) with progress and time remaining while it runs, and you're told when it finishes, and if you like, how long it ran, the energy it used and what that cost.

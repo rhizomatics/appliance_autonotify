@@ -22,7 +22,7 @@
     "dependencies": [
         "notify"
     ],
-    "documentation": "https://github.com/rhizomatics/appliance_autonotify",
+    "documentation": "https://appliance-autonotify.rhizomatics.org.uk/help/",
     "integration_type": "service",
     "iot_class": "calculated",
     "issue_tracker": "https://github.com/rhizomatics/appliance_autonotify/issues",
