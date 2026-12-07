@@ -1,3 +1,8 @@
+---
+icon: material/road-variant
+description: Future plans and ideas for Appliance Autonotify
+---
+
 # Roadmap
 
 ## Key References
@@ -9,7 +14,6 @@ The feedback from this first auto notify implementation is intended to be applie
 ## Enhancements
 
 - Extend template support to have start time, ETA, power consumed, duration, est cost
-  - See issue [#4]
+  - See issue [#4](https://github.com/rhizomatics/appliance_autonotify/issues/4)
 - Add spoken message support to advanced, for Supernotify only
 - Rotated messages to alleviate the tedium
-- Maintenance cycle support, see issue [#4] *DONE*

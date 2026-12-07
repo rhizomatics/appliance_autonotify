@@ -64,9 +64,13 @@ plugins:
       full_output: llms-full.txt
       sections:
         Start here:
-          - index.md: What it does, requirements, installation, settings, notifications, known limits and issues
+          - index.md: What it does, requirements, installation, settings and notifications
           - how_it_works.md: What gets sent when, how appliances are found through any integration, new integrations in beta, and the appliance's device
+        Help:
+          - help/faqs.md: Appliance not found, stuck on Retrying setup, nothing sent, and iPhone Live Activity quirks
+          - help/troubleshooting.md: Repairs, logs, diagnostics and tools for finding out what went wrong, and known limitations by phone, appliance and integration
         Optional:
+          - help/roadmap.md: Planned enhancements
           - changelog.md: Release history
         # developer pages left out - coverage reports are no use to an agent
   - minify:
@@ -96,6 +100,8 @@ hooks:
   - docgen/llms_preprocess.py
   # the README's links to other pages, as from the repository root, made right for the home page
   - docgen/readme_links.py
+  # the link checker off for serve, so its checks of external links on every save don't get it throttled
+  - docgen/serve_link_check.py
   # shared by every docs site, from hq (policies/docs_toolchain.md): child pills, external link icons
   - docs_hooks/child_pills.py
   - docs_hooks/external_links.py

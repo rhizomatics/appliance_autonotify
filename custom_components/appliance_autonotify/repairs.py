@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 REMOVED_ISSUE: Final[str] = "appliance_removed"
 NO_TARGETS_ISSUE: Final[str] = "no_targets"
-TROUBLESHOOTING_URL: Final[str] = "https://appliance-autonotify.rhizomatics.org.uk/#nothing-sent"
+TROUBLESHOOTING_URL: Final[str] = "https://appliance-autonotify.rhizomatics.org.uk/help/faqs/#why-was-nothing-sent"
 
 
 def removed_issue_id(entry_id: str) -> str:
