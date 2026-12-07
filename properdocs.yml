@@ -100,11 +100,11 @@ hooks:
   - docgen/llms_preprocess.py
   # the README's links to other pages, as from the repository root, made right for the home page
   - docgen/readme_links.py
-  # the link checker off for serve, so its checks of external links on every save don't get it throttled
-  - docgen/serve_link_check.py
-  # shared by every docs site, from hq (policies/docs_toolchain.md): child pills, external link icons
+  # shared by every docs site, from hq (policies/docs_toolchain.md): child pills, external link icons, no link
+  # checker in serve
   - docs_hooks/child_pills.py
   - docs_hooks/external_links.py
+  - docs_hooks/serve_link_check.py
 
 
 markdown_extensions:
