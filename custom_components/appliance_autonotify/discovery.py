@@ -337,7 +337,9 @@ def async_start_discovery(hass: HomeAssistant) -> None:
         if entity is None:
             return
         # any entity of an appliance, which may make one through another integration the one to prefer
-        appliance_entity = role_key(entity) == CYCLE_KEY or role_key(entity) in ENTITY_DOMAINS or entity.domain == TYPE_VACUUM
+        appliance_entity = (
+            role_key(entity) == CYCLE_KEY or role_key(entity) in ENTITY_DOMAINS or entity.domain == TYPE_VACUUM
+        )
         if (event.data["action"] == "create" and appliance_entity) or is_power_sensor(entity):
             async_discover(hass)
 

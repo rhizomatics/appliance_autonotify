@@ -93,7 +93,9 @@ class PlatformProfile:
             (self.key_types, translation_keys),
             (KEY_TYPE_PREFIXES, translation_keys),
         ):
-            if kind := next((kind for prefix, kind in prefixes.items() if any(n.startswith(prefix) for n in names)), None):
+            if kind := next(
+                (kind for prefix, kind in prefixes.items() if any(n.startswith(prefix) for n in names)), None
+            ):
                 return kind
         return None
 

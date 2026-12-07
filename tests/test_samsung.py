@@ -65,7 +65,9 @@ def add_device(
     """A device as its integration registers it, by its Samsung id, with its entities by translation key"""
     source = MockConfigEntry(domain=platform)
     source.add_to_hass(hass)
-    device = dr.async_get(hass).async_get_or_create(config_entry_id=source.entry_id, identifiers={(platform, uuid)}, name=name)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={(platform, uuid)}, name=name
+    )
     registry = er.async_get(hass)
     found = {"device_id": device.id}
     for key, (domain, options) in entities.items():
@@ -92,7 +94,9 @@ def localthings_dryer(hass: HomeAssistant) -> dict[str, str]:
 
 async def setup_appliance(hass: HomeAssistant, device_id: str, **options: object) -> MockConfigEntry:
     assert await async_setup_component(hass, "notify", {})
-    entry = MockConfigEntry(domain=DOMAIN, title="Dryer", unique_id=device_id, data={"device_id": device_id}, options=options)
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="Dryer", unique_id=device_id, data={"device_id": device_id}, options=options
+    )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -222,7 +226,9 @@ async def test_local_network_preferred_to_the_cloud(hass: HomeAssistant) -> None
     assert appliances == [local["device_id"]]
 
 
-async def test_local_integration_preferred_whatever_it_tells(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_local_integration_preferred_whatever_it_tells(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The integration on the local network is preferred even where the cloud one tells more of the cycle"""
 
     def loaded(hass: HomeAssistant, domain: str) -> SimpleNamespace:

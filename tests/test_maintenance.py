@@ -29,7 +29,9 @@ LIST = "todo.appliance_maintenance"
 
 async def setup_list(hass: HomeAssistant) -> MockConfigEntry:
     """The entry for automatic discovery, which holds the list"""
-    entry = MockConfigEntry(domain=DOMAIN, unique_id="discovery", data={"type": "discovery"}, options={"auto_discover": False})
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id="discovery", data={"type": "discovery"}, options={"auto_discover": False}
+    )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -47,7 +49,9 @@ async def press(hass: HomeAssistant, action: str) -> None:
 
 
 async def items(hass: HomeAssistant) -> list[dict[str, Any]]:
-    result = await hass.services.async_call("todo", "get_items", {"entity_id": LIST}, blocking=True, return_response=True)
+    result = await hass.services.async_call(
+        "todo", "get_items", {"entity_id": LIST}, blocking=True, return_response=True
+    )
     assert result is not None
     return cast("list[dict[str, Any]]", cast("dict[str, Any]", result[LIST])["items"])
 
@@ -111,7 +115,9 @@ async def test_due_after_its_cycles(hass: HomeAssistant) -> None:
     calls = mock_supernotify(hass)
     await setup_list(hass)
     # the dishwasher's filter every 2 cycles, and no machine clean
-    entry = await setup_watcher(hass, appliance, {"maintenance": True, "maintenance_filter": 2, "maintenance_machine_clean": 0})
+    entry = await setup_watcher(
+        hass, appliance, {"maintenance": True, "maintenance_filter": 2, "maintenance_machine_clean": 0}
+    )
     filter_tag = tag(entry.entry_id, "filter")
 
     await cycle(hass, appliance)
@@ -146,7 +152,10 @@ async def test_due_after_its_cycles(hass: HomeAssistant) -> None:
 
     # ticked off, it starts again
     await hass.services.async_call(
-        "todo", "update_item", {"entity_id": LIST, "item": f"{entry.entry_id}|filter", "status": "completed"}, blocking=True
+        "todo",
+        "update_item",
+        {"entity_id": LIST, "item": f"{entry.entry_id}|filter", "status": "completed"},
+        blocking=True,
     )
     await hass.async_block_till_done()
     assert await items(hass) == []
@@ -160,7 +169,9 @@ async def test_done_and_later_from_the_notification(hass: HomeAssistant, freezer
     appliance = add_appliance(hass)
     calls = mock_supernotify(hass)
     await setup_list(hass)
-    entry = await setup_watcher(hass, appliance, {"maintenance": True, "maintenance_filter": 1, "maintenance_machine_clean": 1})
+    entry = await setup_watcher(
+        hass, appliance, {"maintenance": True, "maintenance_filter": 1, "maintenance_machine_clean": 1}
+    )
     await cycle(hass, appliance)
     assert len(maintenance_calls(calls)) == 2
 
@@ -278,7 +289,9 @@ def add_lifespan(hass: HomeAssistant, device_id: str, part: str, value: str, res
         translation_key=f"lifespan_{part}",
         unit_of_measurement="%",
     ).entity_id
-    hass.states.async_set(sensor, value, {"unit_of_measurement": "%", "friendly_name": f"Bruno {part.title()} lifespan"})
+    hass.states.async_set(
+        sensor, value, {"unit_of_measurement": "%", "friendly_name": f"Bruno {part.title()} lifespan"}
+    )
     button = registry.async_get_or_create(
         "button",
         "ecovacs",
@@ -367,7 +380,12 @@ async def test_parts_reset_only_when_due(hass: HomeAssistant) -> None:
     # a part whose life isn't a percentage can never be due, so isn't an item
     registry = er.async_get(hass)
     registry.async_get_or_create(
-        "sensor", "ecovacs", "lifespan_mop", device_id=device_id, translation_key="lifespan_mop", unit_of_measurement="h"
+        "sensor",
+        "ecovacs",
+        "lifespan_mop",
+        device_id=device_id,
+        translation_key="lifespan_mop",
+        unit_of_measurement="h",
     )
     pressed = async_mock_service(hass, "button", "press")
     mock_supernotify(hass)
@@ -389,7 +407,9 @@ async def test_told_again_once_due_again(hass: HomeAssistant) -> None:
     """As after its cycles are changed while it was due"""
     appliance = add_appliance(hass)
     calls = mock_supernotify(hass)
-    entry = await setup_watcher(hass, appliance, {"maintenance": True, "maintenance_filter": 1, "maintenance_machine_clean": 0})
+    entry = await setup_watcher(
+        hass, appliance, {"maintenance": True, "maintenance_filter": 1, "maintenance_machine_clean": 0}
+    )
     await cycle(hass, appliance)
     assert len(maintenance_calls(calls)) == 1
     hass.config_entries.async_update_entry(entry, options=dict(entry.options) | {"maintenance_filter": 3})
@@ -428,7 +448,9 @@ async def test_track_keeps_the_reminders(hass: HomeAssistant, freezer: FrozenDat
 
 async def test_without_supernotify(hass: HomeAssistant) -> None:
     appliance = add_appliance(hass)
-    entry = await setup_watcher(hass, appliance, {"maintenance": True, "maintenance_filter": 1, "targets": ["notify.phone"]})
+    entry = await setup_watcher(
+        hass, appliance, {"maintenance": True, "maintenance_filter": 1, "targets": ["notify.phone"]}
+    )
     # after notify itself is set up, which has the action of its own
     sent = async_mock_service(hass, "notify", "send_message")
     await cycle(hass, appliance)

@@ -32,7 +32,9 @@ PIZZA = "cooking_oven_program_heating_mode_pizza_setting"
 ANDROID = {"channel": ANDROID_CHANNEL, "importance": "high", "sticky": True}
 
 
-def ended(name: str, entry_id: str, icon: str, switch: bool = False, track: bool = False, **extra: Any) -> dict[str, Any]:
+def ended(
+    name: str, entry_id: str, icon: str, switch: bool = False, track: bool = False, **extra: Any
+) -> dict[str, Any]:
     """The end notification, with its buttons, the first of an appliance with maintenance to track offering that, in
     place of Remind Later where there'd otherwise be more than Android shows"""
     actions = [{"action": f"APPLIANCE_FINISHED_{entry_id}", "title": "Finished"}]
@@ -196,7 +198,9 @@ async def test_progress_notified_when_asked_for(hass: HomeAssistant) -> None:
 
 async def test_progress_notified_without_supernotify(hass: HomeAssistant) -> None:
     appliance = add_appliance(hass)
-    await setup_watcher(hass, appliance, {"targets": ["notify.kitchen_display"], "notify_start": True, "notify_progress": True})
+    await setup_watcher(
+        hass, appliance, {"targets": ["notify.kitchen_display"], "notify_start": True, "notify_progress": True}
+    )
     calls = async_mock_service(hass, "notify", "send_message")
 
     await set_state(hass, appliance.cycle, "run")
@@ -302,7 +306,11 @@ async def test_title_has_what_there_is_room_for(hass: HomeAssistant) -> None:
         er
         .async_get(hass)
         .async_get_or_create(
-            "sensor", "home_connect", "BOSCH-1-stage", device_id=appliance.device_id, translation_key="dishwasher_job_state"
+            "sensor",
+            "home_connect",
+            "BOSCH-1-stage",
+            device_id=appliance.device_id,
+            translation_key="dishwasher_job_state",
         )
         .entity_id
     )
@@ -346,7 +354,11 @@ async def test_program_can_be_named_in_the_messages(hass: HomeAssistant) -> None
     appliance = add_appliance(hass)
     calls = mock_supernotify(hass)
     hass.states.async_set(appliance.finish_time, "2026-10-06T21:44:16+00:00")
-    options = {"start_title": "{name} {program}", "start_message": "{program} started", "end_message": "{program} is done"}
+    options = {
+        "start_title": "{name} {program}",
+        "start_message": "{program} started",
+        "end_message": "{program} is done",
+    }
     await setup_watcher(hass, appliance, options)
 
     # with no program known, its place is closed up
@@ -490,7 +502,11 @@ PIZZA = "cooking_oven_program_heating_mode_pizza_setting"
 
 
 async def start_oven(
-    hass: HomeAssistant, target: str = "200", current: str = "20", options: dict[str, Any] | None = None, cycle: str = "ready"
+    hass: HomeAssistant,
+    target: str = "200",
+    current: str = "20",
+    options: dict[str, Any] | None = None,
+    cycle: str = "ready",
 ):
     oven = add_appliance(hass, "Oven", "NEFF-2", oven=True)
     calls = mock_supernotify(hass)
@@ -868,12 +884,16 @@ async def test_progress_update_cannot_overtake_the_end(hass: HomeAssistant) -> N
 async def test_live_activity_cleared_on_delivery_known_only_by_its_switch(hass: HomeAssistant) -> None:
     appliance = add_appliance(hass)
     # Delivery Control can leave the standard mobile push delivery neither implicit nor configured
-    async_mock_service(hass, "supernotify", "enquire_implicit_deliveries", response={}, supports_response=SupportsResponse.ONLY)
+    async_mock_service(
+        hass, "supernotify", "enquire_implicit_deliveries", response={}, supports_response=SupportsResponse.ONLY
+    )
     async_mock_service(
         hass, "supernotify", "enquire_configuration", response={"delivery": {}}, supports_response=SupportsResponse.ONLY
     )
     calls = async_mock_service(hass, "supernotify", "notify")
-    hass.states.async_set("switch.supernotify_delivery_mobile_push", "on", {"name": "mobile_push", "transport": "mobile_push"})
+    hass.states.async_set(
+        "switch.supernotify_delivery_mobile_push", "on", {"name": "mobile_push", "transport": "mobile_push"}
+    )
     hass.states.async_set("switch.supernotify_delivery_chimes", "on", {"name": "chimes", "transport": "chime"})
     await setup_watcher(hass, appliance)
 
@@ -1014,7 +1034,11 @@ async def test_cycle_without_supernotify(hass: HomeAssistant) -> None:
     await set_state(hass, appliance.cycle, "run")
     await set_state(hass, appliance.progress, "50")
     assert len(calls) == 1
-    assert calls[0].data == {"entity_id": ["notify.kitchen_display"], "message": "Dishwasher started", "title": "Dishwasher"}
+    assert calls[0].data == {
+        "entity_id": ["notify.kitchen_display"],
+        "message": "Dishwasher started",
+        "title": "Dishwasher",
+    }
 
     await set_state(hass, appliance.cycle, "finished")
     assert len(calls) == 2
@@ -1335,7 +1359,9 @@ async def test_switch_off_once_finished(hass: HomeAssistant, freezer, caplog) ->
     hass.states.async_set("switch.washer_plug", "on")
     entry = await setup_power_watcher(hass, switch_entity="switch.washer_plug")
     await finish_power_cycle(hass, freezer)
-    assert calls[2].data == ended("Washer", entry.entry_id, "mdi:washing-machine", switch=True, track=True, force_resend=True)
+    assert calls[2].data == ended(
+        "Washer", entry.entry_id, "mdi:washing-machine", switch=True, track=True, force_resend=True
+    )
 
     await press(hass, f"APPLIANCE_SWITCH_OFF_{entry.entry_id}")
     assert [c.data for c in switched] == [{"entity_id": "switch.washer_plug"}]
@@ -1415,7 +1441,9 @@ async def test_buttons_in_the_language_of_home_assistant(hass: HomeAssistant, fr
 async def test_messages_in_the_language_of_home_assistant(hass: HomeAssistant) -> None:
     hass.config.language = "it"
     appliance = add_appliance(hass)
-    await setup_watcher(hass, appliance, {"targets": ["notify.kitchen_display"], "notify_start": True, "notify_progress": True})
+    await setup_watcher(
+        hass, appliance, {"targets": ["notify.kitchen_display"], "notify_start": True, "notify_progress": True}
+    )
     calls = async_mock_service(hass, "notify", "send_message")
 
     await set_state(hass, appliance.cycle, "run")

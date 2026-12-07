@@ -101,7 +101,10 @@ def async_watch_removals(hass: HomeAssistant) -> None:
         if event.data["action"] not in ("create", "remove"):
             return
         for entry in hass.config_entries.async_entries(DOMAIN):
-            if entry.data.get(CONF_TYPE) == TYPE_POWER and entry.options.get(CONF_POWER_ENTITY) == event.data["entity_id"]:
+            if (
+                entry.data.get(CONF_TYPE) == TYPE_POWER
+                and entry.options.get(CONF_POWER_ENTITY) == event.data["entity_id"]
+            ):
                 changed(entry, event.data["action"] == "remove")
 
     hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, device_updated)

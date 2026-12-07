@@ -31,7 +31,9 @@ def store_key(entry: MockConfigEntry) -> str:
     return f"appliance_autonotify.cycle.{entry.entry_id}"
 
 
-async def restart(hass: HomeAssistant, entry: MockConfigEntry, freezer: FrozenDateTimeFactory, off_for: float = 0) -> None:
+async def restart(
+    hass: HomeAssistant, entry: MockConfigEntry, freezer: FrozenDateTimeFactory, off_for: float = 0
+) -> None:
     """Home Assistant stopping and, after a while off, starting again, which for the appliance is being unloaded and
     set up again, with whatever was kept of its cycle"""
     assert await hass.config_entries.async_unload(entry.entry_id)
@@ -93,7 +95,9 @@ async def test_power_end_due_while_off_told_as_it_starts(hass: HomeAssistant, fr
     assert len(calls) == started + 2
 
 
-async def test_power_stopped_while_off_waits_from_the_start(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_power_stopped_while_off_waits_from_the_start(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
     calls = mock_supernotify(hass)
     hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
     entry = await setup_power_watcher(hass, threshold=5, grace_period=120)
@@ -112,7 +116,9 @@ async def test_power_stopped_while_off_waits_from_the_start(hass: HomeAssistant,
     assert messages(calls)[started:] == ["Washer is finished", "Washer is finished"]
 
 
-async def test_power_drawn_again_after_a_restart_is_the_same_cycle(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_power_drawn_again_after_a_restart_is_the_same_cycle(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
     calls = mock_supernotify(hass)
     hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
     entry = await setup_power_watcher(hass, threshold=5, grace_period=120, notify_start=True)
@@ -135,7 +141,9 @@ async def test_power_drawn_again_after_a_restart_is_the_same_cycle(hass: HomeAss
     assert messages(calls) == ["Washer started", "Washer is finished", "Washer is finished"]
 
 
-async def test_power_not_yet_a_cycle_counted_through_a_restart(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_power_not_yet_a_cycle_counted_through_a_restart(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
     calls = mock_supernotify(hass)
     hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
     entry = await setup_power_watcher(hass, threshold=5, grace_period=120, min_duration=60, notify_start=True)
@@ -192,7 +200,9 @@ async def test_vacuum_back_midway_through_a_restart(hass: HomeAssistant, freezer
     assert messages(calls)[started:] == ["Bruno is finished", "Bruno is finished"]
 
 
-async def test_vacuum_midway_over_while_off_told_as_it_starts(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_vacuum_midway_over_while_off_told_as_it_starts(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
     device_id, vacuum = add_vacuum(hass)
     calls = mock_supernotify(hass)
     hass.states.async_set(vacuum, "docked")

@@ -21,7 +21,15 @@ from custom_components.appliance_autonotify.compat import vol
 from custom_components.appliance_autonotify.const import DOMAIN, SUPERNOTIFY_MISSING, SUPERNOTIFY_PRESENT
 from tests.ha_testing import MockConfigEntry
 
-from .conftest import add_appliance, mock_dashboard, mock_dashboards, mock_supernotify, placeholders, schema, setup_watcher
+from .conftest import (
+    add_appliance,
+    mock_dashboard,
+    mock_dashboards,
+    mock_supernotify,
+    placeholders,
+    schema,
+    setup_watcher,
+)
 
 
 async def start_discovery(hass: HomeAssistant, auto_discover: bool = True) -> ConfigEntry:
@@ -37,7 +45,9 @@ async def start_discovery(hass: HomeAssistant, auto_discover: bool = True) -> Co
 
 
 def appliances(hass: HomeAssistant) -> dict[str | None, str]:
-    return {e.unique_id: e.title for e in hass.config_entries.async_entries(DOMAIN) if e.data.get("type") != "discovery"}
+    return {
+        e.unique_id: e.title for e in hass.config_entries.async_entries(DOMAIN) if e.data.get("type") != "discovery"
+    }
 
 
 def suggested(result: ConfigFlowResult) -> dict[str, Any]:
@@ -253,7 +263,9 @@ def add_power_monitor(
     slug = name.lower().replace(" ", "_")
     source = MockConfigEntry(domain=platform, entry_id=f"{platform}_{slug}")
     source.add_to_hass(hass)
-    device = dr.async_get(hass).async_get_or_create(config_entry_id=source.entry_id, identifiers={(platform, slug)}, name=name)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={(platform, slug)}, name=name
+    )
     entity_registry = er.async_get(hass)
     sensor = entity_registry.async_get_or_create(
         "sensor",
@@ -345,7 +357,12 @@ async def test_power_monitor_offered_once_named_for_an_appliance(hass: HomeAssis
 
     # a sensor of no device goes by its own name, and has no plug
     oven = er.async_get(hass).async_get_or_create(
-        "sensor", "mqtt", "forno-w", original_name="Potenza Forno", original_device_class="power", unit_of_measurement="W"
+        "sensor",
+        "mqtt",
+        "forno-w",
+        original_name="Potenza Forno",
+        original_device_class="power",
+        unit_of_measurement="W",
     )
     await hass.async_block_till_done()
     result = await hass.config_entries.flow.async_configure(offered(hass)["Potenza Forno"]["flow_id"])
@@ -496,7 +513,12 @@ async def test_settings_with_supernotify(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     # a switch is only kept once it's been changed
-    assert entry.options == {"notify_end": False, "notify_progress": True, "start_message": "Dishwasher is go", **settings}
+    assert entry.options == {
+        "notify_end": False,
+        "notify_progress": True,
+        "start_message": "Dishwasher is go",
+        **settings,
+    }
     assert entry.runtime_data.notify_progress is True
     assert (entry.runtime_data.notify_start, entry.runtime_data.notify_end) == (False, False)
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -584,7 +606,9 @@ async def test_dashboard_is_chosen_from_those_there_are(hass: HomeAssistant) -> 
 
     # anything else is turned away
     with pytest.raises(InvalidData):
-        await hass.config_entries.options.async_configure(result["flow_id"], choice | {"dashboard": "https://example.com"})
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], choice | {"dashboard": "https://example.com"}
+        )
 
 
 async def test_dashboard_chosen_when_set_up_can_be_cleared(hass: HomeAssistant) -> None:

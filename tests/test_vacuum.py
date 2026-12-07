@@ -35,7 +35,9 @@ def add_vacuum(hass: HomeAssistant, name: str = "Bruno", platform: str = "roboro
     """Register a robot vacuum as any vendor integration would, returning its device and vacuum entity"""
     source = MockConfigEntry(domain=platform)
     source.add_to_hass(hass)
-    device = dr.async_get(hass).async_get_or_create(config_entry_id=source.entry_id, identifiers={(platform, name)}, name=name)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={(platform, name)}, name=name
+    )
     entity = er.async_get(hass).async_get_or_create(
         "vacuum", platform, name, suggested_object_id=name.lower(), device_id=device.id, config_entry=source
     )
@@ -81,7 +83,11 @@ def add_sensor(
 async def setup_vacuum(hass: HomeAssistant, device_id: str, **options: object) -> MockConfigEntry:
     assert await async_setup_component(hass, "notify", {})
     entry = MockConfigEntry(
-        domain=DOMAIN, title="Bruno", unique_id=device_id, data={"device_id": device_id, "type": "vacuum"}, options=options
+        domain=DOMAIN,
+        title="Bruno",
+        unique_id=device_id,
+        data={"device_id": device_id, "type": "vacuum"},
+        options=options,
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -114,7 +120,9 @@ async def test_vacuum_offered_keeps_its_type(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     await hass.config_entries.flow.async_configure(result["flow_id"], {"auto_discover": False})
     await hass.async_block_till_done()
-    flow = next(f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN) if f["context"]["unique_id"] == device_id)
+    flow = next(
+        f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN) if f["context"]["unique_id"] == device_id
+    )
     result = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
     assert result["data"] == {"device_id": device_id, "type": "vacuum"}
 
@@ -161,7 +169,10 @@ async def test_vacuum_cleaning_is_a_cycle(hass: HomeAssistant) -> None:
     assert len(told(calls)) == 3
     # the Live Activity told quietly as it paused, carried on and headed back
     assert [call.data["message"] for call in calls[1:4]] == ["paused", "Bruno started", "returning"]
-    assert told(calls)[1].data["extra_data"] == {"mobile_push_notification_tag": tag, "mobile_push_clear_notification": True}
+    assert told(calls)[1].data["extra_data"] == {
+        "mobile_push_notification_tag": tag,
+        "mobile_push_clear_notification": True,
+    }
     assert told(calls)[2].data == ended("Bruno", entry.entry_id, ICON, force_resend=True)
 
     # docked again is no new end
@@ -222,7 +233,9 @@ async def advance(hass: HomeAssistant, freezer: FrozenDateTimeFactory, seconds: 
     await hass.async_block_till_done()
 
 
-async def test_vacuum_back_to_wash_its_mop_is_the_same_cleaning(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_vacuum_back_to_wash_its_mop_is_the_same_cleaning(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
     device_id, vacuum = add_vacuum(hass)
     calls = mock_supernotify(hass)
     hass.states.async_set(vacuum, "docked")
@@ -242,7 +255,9 @@ async def test_vacuum_back_to_wash_its_mop_is_the_same_cleaning(hass: HomeAssist
     assert len(told(calls)) == 3
 
 
-async def test_vacuum_docked_as_it_sets_off_is_the_same_cleaning(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_vacuum_docked_as_it_sets_off_is_the_same_cleaning(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
     """A real Ecovacs cleaning, washing its mop after each room, which its integration reports docked within a second
     of most times it sets off, and keeps to while it cleans the room, until it's back for the next wash"""
     freezer.move_to("2026-10-15T12:46:00+00:00")
@@ -583,7 +598,9 @@ async def test_vacuum_wait_on_its_dock_is_a_setting(hass: HomeAssistant, freezer
     end = next(v for k, v in schema(result).items() if k == "end")
     assert next(k for k in end.schema.schema if k == "grace_period").default() == VACUUM_SETTLE
     form: dict[str, dict[str, object]] = {"start": {}, "notify": {}}
-    await hass.config_entries.options.async_configure(result["flow_id"], form | {"end": {"grace_period": VACUUM_SETTLE}})
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], form | {"end": {"grace_period": VACUUM_SETTLE}}
+    )
     await hass.async_block_till_done()
     assert entry.options == {}
 
@@ -847,7 +864,9 @@ async def test_vacuum_progress_back_from_unavailable_on_its_way_home(
         (["program"], "Bruno", "vac_and_mop"),
     ],
 )
-async def test_vacuum_shows_what_is_chosen(hass: HomeAssistant, show: list[str] | None, title: str, message: str) -> None:
+async def test_vacuum_shows_what_is_chosen(
+    hass: HomeAssistant, show: list[str] | None, title: str, message: str
+) -> None:
     device_id, vacuum, status, _, _ = add_roborock(hass)
     calls = mock_supernotify(hass)
     await setup_vacuum(hass, device_id, **({} if show is None else {"live_show": show}))
@@ -895,7 +914,9 @@ async def test_vacuum_live_activity_settings(hass: HomeAssistant) -> None:
     assert fields["live_show"].default() == ["program", "phase", "state"]
 
     form: dict[str, object] = {"start": {}, "end": {}, "notify": {}}
-    await hass.config_entries.options.async_configure(result["flow_id"], form | {"live_show": ["state", "phase", "program"]})
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], form | {"live_show": ["state", "phase", "program"]}
+    )
     await hass.async_block_till_done()
     assert entry.options == {}
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -930,7 +951,9 @@ async def test_vacuum_setting_off_is_one_update(hass: HomeAssistant, freezer: Fr
             await set_state(hass, status, state)
         assert [c.data["message"] for c in calls] == ["Bruno started"]
         await advance(hass, freezer, 14)
-        assert [(c.data["message"], c.data["extra_data"].get("progress")) for c in calls[1:]] == [("vac_and_mop · sweeping", 0)]
+        assert [(c.data["message"], c.data["extra_data"].get("progress")) for c in calls[1:]] == [
+            ("vac_and_mop · sweeping", 0)
+        ]
 
         # transitioning between rooms for a moment, which leaves it as it was, so nothing to send
         await set_state(hass, status, "transitioning")
