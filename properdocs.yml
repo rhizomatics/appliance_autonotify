@@ -65,7 +65,7 @@ plugins:
       sections:
         Start here:
           - index.md: What it does, requirements, installation, settings and notifications
-          - how_it_works.md: What gets sent when, how appliances are found through any integration, new integrations in beta, and the appliance's device
+          - usage/how_it_works.md: What gets sent when, how appliances are found through any integration, new integrations in beta, and the appliance's device
         Help:
           - help/faqs.md: Appliance not found, stuck on Retrying setup, nothing sent, and iPhone Live Activity quirks
           - help/troubleshooting.md: Repairs, logs, diagnostics and tools for finding out what went wrong, and known limitations by phone, appliance and integration

@@ -46,7 +46,7 @@ See also the [FAQs](./faqs.md).
 ## Known Limitations
 
 - On a Samsung phone, the status bar chip, the Now Bar and the appliance's colour only show with the developer option
-  *Live notifications for all apps* turned on. See [Android and iOS](../mobile_platforms.md) for everything each platform shows
+  *Live notifications for all apps* turned on. See [Android and iOS](../usage/mobile_platforms.md) for everything each platform shows
 - On Android the notifications go in their own *Appliances* channel, made with sound the first time, since a Live Update in the app's usual channel is silent. Its sound can be changed in the phone's settings for the Home Assistant app, and is kept from then on
 
 - Pre-heating is the only phase of a Home Connect appliance's cycle there is to tell of, since Home Connect reports none for a dishwasher or washer, such as pre-wash or rinse

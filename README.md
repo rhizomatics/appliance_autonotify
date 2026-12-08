@@ -37,7 +37,7 @@ When a dishwasher, washing machine, oven or other appliance starts a cycle, you'
 
 ### Others
 
-See [New Integrations](docs/how_it_works.md#new-integrations).
+See [New Integrations](usage/how_it_works.md#new-integrations).
 
 Any other appliance can be added by hand if it has a power monitor, such as a smart plug, and there's an option to submit your appliance data to the developers to help get it supported.
 
@@ -69,18 +69,7 @@ To stop the notifications for an appliance, disable it rather than delete it, si
 
 ### Appliance Not Found?
 
-If an appliance with its own integration isn't found, its integration may name its entities or states in a way that isn't known yet. In *Settings*, *Devices & services*, open *Appliance Auto Notify*, and on *Automatic discovery* choose ⋮ then *Download diagnostics*. It lists each device that looks like an appliance but wasn't found to be one, with its make, model, integration, and its entities' keys, options and states. Names, areas and entity ids are left out, since it's meant to be shared. [Open an issue](https://github.com/rhizomatics/appliance_autonotify/issues) asking for the integration to be supported and attach the file.
-
-Meanwhile, an appliance with a smart plug or other power monitor can be added by its power, see [Power Monitored Appliances](#power-monitored-appliances).
-
-### Removing
-
-1. In *Settings*, *Devices & services*, open *Appliance Auto Notify* and delete *Automatic discovery* first, so the
-   appliances aren't found and set up again, then delete each appliance. A cycle it was keeping through restarts is
-   deleted with it
-2. Remove *Appliance Auto Notify* in Marketplace and restart Home Assistant
-
-It adds no automations, scripts or YAML of its own, so there is nothing else to clear up.
+See [Appliance Not Found?](help/faqs.md#why-is-my-appliance-not-found) FAQ, and download the diagnostics of *Automatic discovery* to attach to an issue.
 
 ### Choosing Appliances Yourself
 
@@ -173,7 +162,7 @@ With the timer, the time left counts down on the Lock Screen of an iPhone in pla
 
 ## Notifications
 
-Nothing is polled: notifications go out as the appliance's own entities change. Their usual wording, and their buttons, are in the language of Home Assistant where there's a translation (English, Chinese, Dutch, French, German, Hindi, Italian, Polish and Spanish), such as "Spülmaschine ist fertig", and in English for any other. See [What Gets Sent](docs/how_it_works.md#what-gets-sent) for each notification and Live Activity update, with and without Supernotify.
+Nothing is polled: notifications go out as the appliance's own entities change. Their usual wording, and their buttons, are in the language of Home Assistant where there's a translation (English, Chinese, Dutch, French, German, Hindi, Italian, Polish and Spanish), such as "Spülmaschine ist fertig", and in English for any other. See [What Gets Sent](usage/how_it_works.md#what-gets-sent) for each notification and Live Activity update, with and without Supernotify.
 
 ### What a Cycle Came To
 
@@ -206,7 +195,7 @@ is sent as
 
 Each is replaced by nothing where it isn't known, such as the energy of an appliance with no meter, and a line left with nothing but its emoji, as "⚡" would be, is left out altogether. So is an energy or cost that rounds to nothing, such as 0.004 kWh. A reminder of the end says the same again, and so does one sent after Home Assistant has restarted.
 
-The duration is written in the language of Home Assistant, such as "1 Std. 40 Min." in German, and the cost in its currency, written as the language writes it, such as "$0.45" or "0,45 €". See [Cycle Totals](docs/how_it_works.md#cycle-totals) for how each is worked out.
+The duration is written in the language of Home Assistant, such as "1 Std. 40 Min." in German, and the cost in its currency, written as the language writes it, such as "$0.45" or "0,45 €". See [Cycle Totals](usage/how_it_works.md#cycle-totals) for how each is worked out.
 
 ### Buttons on the End Notification
 

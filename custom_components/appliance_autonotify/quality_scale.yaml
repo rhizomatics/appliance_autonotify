@@ -189,7 +189,7 @@ rules:
 
   docs-data-update:
     status: done
-    comment: docs/how_it_works.md "What Gets Sent" (event driven, nothing polled; added 2026-11-03).
+    comment: docs/usage/how_it_works.md "What Gets Sent" (event driven, nothing polled; added 2026-11-03).
 
   docs-examples:
     status: exempt
@@ -203,11 +203,11 @@ rules:
 
   docs-supported-devices:
     status: done
-    comment: README.md introduction and "What You Need"; docs/mobile_platforms.md for phones.
+    comment: README.md introduction and "What You Need"; docs/usage/mobile_platforms.md for phones.
 
   docs-supported-functions:
     status: done
-    comment: README.md "Settings" and docs/how_it_works.md "What Gets Sent".
+    comment: README.md "Settings" and docs/usage/how_it_works.md "What Gets Sent".
 
   docs-troubleshooting:
     status: done
