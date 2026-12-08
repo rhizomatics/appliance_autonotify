@@ -13,30 +13,30 @@ When a dishwasher, washing machine, oven or other appliance starts a cycle, you'
 
 ![Example Dishwasher Progress](https://appliance-autonotify.rhizomatics.org.uk/assets/images/dishwasher_progress.png)
 
-!!! info
+!!! tip "Quick Start"
     Use the [Quick Start](docs/configuration/quick_start.md) to get it up and running in your home.
 
 ## Supported Appliances
 
 ### Automatically Discovered and Configured
 
-- **Bosch**, **Neff** and **Siemens**
-  - Connected with the Home Assistant [Home Connect](https://www.home-assistant.io/integrations/home_connect/) integration
-  - Dishwashers through [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass), with its other appliances new and in beta
-- **Robot Vacuums**
-  - Any using the [Vacuum Integration](https://www.home-assistant.io/integrations/vacuum/), including popular brands like **Ecovacs** and **Roborock**
-- **Samsung**
-   - Washers, dryers and dishwashers through [SmartThings](https://www.home-assistant.io/integrations/smartthings/) or [LocalThings](https://github.com/mbillow/localthings)
-- **LG**
-  - Washers and dryers through [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/).
-  - Dishwasher support is new and in beta
-- **Miele**
-   - Appliances using [Miele Integration](https://www.home-assistant.io/integrations/miele/) is new and in beta
+- [Home Connect](https://www.home-assistant.io/integrations/home_connect/)
+- [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass)
+- [Vacuum Integration](https://www.home-assistant.io/integrations/vacuum/)
+- [SmartThings](https://www.home-assistant.io/integrations/smartthings/)
+- [LocalThings](https://github.com/mbillow/localthings)
+- [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/).
+- [Miele Integration](https://www.home-assistant.io/integrations/miele/)
+
+!!! note
+    Some of the appliance types are still in beta for some integrations, since there hasn't been enough confirmation yet of them working fully. See [Kitchen Appliances](docs/usage/kitchen_appliances.md#supported-integrations) for more details.
+
 
 ### Manually Added
 
 - **Power Monitors**
   - Use these to monitor any appliance - even an ancient one can drive a Live Activity on a phone based on power usage.
+    - More information at [Power Monitors](docs/usage/power_monitors.md)
 
 ### Others
 

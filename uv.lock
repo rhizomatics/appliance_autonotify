@@ -320,7 +320,6 @@ docs = [
     { name = "mkdocs-autorefs" },
     { name = "mkdocs-coverage" },
     { name = "mkdocs-git-revision-date-localized-plugin" },
-    { name = "mkdocs-homepage-copier" },
     { name = "mkdocs-htmlproofer-plugin" },
     { name = "mkdocs-llmstxt" },
     { name = "mkdocs-material-extensions" },
@@ -355,7 +354,6 @@ docs = [
     { name = "mkdocs-autorefs" },
     { name = "mkdocs-coverage" },
     { name = "mkdocs-git-revision-date-localized-plugin" },
-    { name = "mkdocs-homepage-copier" },
     { name = "mkdocs-htmlproofer-plugin" },
     { name = "mkdocs-llmstxt", specifier = ">=0.5.0,<0.6.0" },
     { name = "mkdocs-material-extensions" },
@@ -2197,17 +2195,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e0/70/71a1ac13164a1b5c45322c28f0af32fe0682fbc556e10b5386e60dc675f3/mkdocs_git_revision_date_localized_plugin-1.7.3.tar.gz", hash = "sha256:732ebc3aa56873cd7f02a4ea847fcbab37bcae2e7f11aed0f2a8aac6906e06ac", size = 85193, upload-time = "2026-11-30T15:23:59.078Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/5e/065ce20d217e6c1f03daae7050cc167dbda1d3a4929502b86ac99398316b/mkdocs_git_revision_date_localized_plugin-1.7.3-py3-none-any.whl", hash = "sha256:fcbdf32167458c3fc8983fc8fb41f06d87cb1975bd6cca9f8c203e3ae382e769", size = 31913, upload-time = "2026-11-30T15:23:58.103Z" },
-]
-
-[[package]]
-name = "mkdocs-homepage-copier"
-version = "1.0.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "mkdocs" },
-]
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f1/17/0507d12f9061d96b2ed8d5782af4bcef558d7f5852cca224d3d0c6904277/mkdocs_homepage_copier-1.0.0-py3-none-any.whl", hash = "sha256:4d97d530320fa6f1dc1ec3df066da51763dd0e21d9d8882978f7289559942220", size = 4079, upload-time = "2023-10-19T10:03:29.569Z" },
 ]
 
 [[package]]

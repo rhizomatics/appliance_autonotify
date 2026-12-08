@@ -14,9 +14,6 @@ junit/
 .agents
 site/
 .cache/
-# copied from README.md and CHANGELOG.md by mkdocs-homepage-copier
-docs/index.md
-docs/changelog.md
 support/
 
 # Claude Code: personal permissions stay local; share only deliberate project settings in settings.json

@@ -1,7 +1,3 @@
----
-title: What's New
----
-
 # 1.2.0
 ## ✨ Enhancements
 ### Robot Vacuum Fault Reporting

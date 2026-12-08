@@ -6,6 +6,11 @@ repo_name: rhizomatics/appliance_autonotify
 repo_url: https://github.com/rhizomatics/appliance_autonotify
 edit_uri: edit/main/docs/
 
+# included into docs/index.md and docs/changelog.md, so serve rebuilds when they change
+watch:
+  - README.md
+  - CHANGELOG.md
+
 theme:
   name: materialx
   custom_dir: docs/overrides
@@ -46,11 +51,6 @@ plugins:
   - tags
   - htmlproofer:
       skip_downloads: True
-  - mkdocs-homepage-copier:
-      extras:
-        - src: CHANGELOG.md
-          dest: docs/changelog.md
-          copy: true
   - llmstxt:
       base_url: https://appliance-autonotify.rhizomatics.org.uk/
       preprocess: docgen/llms_preprocess.py
@@ -109,13 +109,12 @@ extra_javascript:
 hooks:
   # records the site directory for the llmstxt preprocess
   - docgen/llms_preprocess.py
-  # the README's links to other pages, as from the repository root, made right for the home page
-  - docgen/readme_links.py
   # shared by every docs site, from hq (policies/docs_toolchain.md): child pills, external link icons, no link
-  # checker in serve
+  # checker in serve, README.md and CHANGELOG.md included with their docs/ links made right for the site
   - docs_hooks/child_pills.py
   - docs_hooks/external_links.py
   - docs_hooks/serve_link_check.py
+  - docs_hooks/root_includes.py
 
 
 markdown_extensions:

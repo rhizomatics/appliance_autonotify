@@ -7,16 +7,18 @@ description: How Appliance AutoNotify works with kitchen appliances, and guidanc
 
 ## Supported Integrations
 
-- [Home Connect](https://www.home-assistant.io/integrations/home_connect/)
-- [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass)
-- [Vacuum Integration](https://www.home-assistant.io/integrations/vacuum/)
-- [SmartThings](https://www.home-assistant.io/integrations/smartthings/)
-- [LocalThings](https://github.com/mbillow/localthings)
-- [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/).
-- [Miele Integration](https://www.home-assistant.io/integrations/miele/)
+- **Bosch**, **Neff** and **Siemens**
+  - Connected with the Home Assistant [Home Connect](https://www.home-assistant.io/integrations/home_connect/) integration
+  - Dishwashers through [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass), with its other appliances new and in beta
+- **Samsung**
+   - Washers, dryers and dishwashers through [SmartThings](https://www.home-assistant.io/integrations/smartthings/) or [LocalThings](https://github.com/mbillow/localthings)
+- **LG**
+  - Washers and dryers through [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/).
+  - Dishwasher support is new and in beta
+- **Miele**
+   - Appliances using [Miele Integration](https://www.home-assistant.io/integrations/miele/) is new and in beta
 
-!!! note
-    Some of the appliance types are still in beta for some integrations, since there hasn't been enough confirmation yet of them working fully. They will likely function, and on finding issues, raise a support query with a *Diagnostic Bundle* and it will be addressed - see [Help](../help/index.md) for more info.
+Appliances at beta state will likely function, however if you finding an issue, raise a support query with a *Diagnostic Bundle* and it will be addressed - see [Help](../help/index.md) for more info.
 
 Appliances without 'smart' integration can still be notified if they have a power monitor connected, see [Power Monitors](./power_monitors.md)
 
