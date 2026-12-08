@@ -64,15 +64,26 @@ plugins:
       full_output: llms-full.txt
       sections:
         Start here:
-          - index.md: What it does, requirements, installation, settings and notifications
+          - index.md: What it does, the appliances and integrations supported, and choosing appliances yourself
+          - configuration/quick_start.md: Requirements, installation from Marketplace, and an appliance not found
+          - configuration/settings.md: Every appliance setting, notification wording and targets, and what the Live Activity shows
           - usage/how_it_works.md: What gets sent when, how appliances are found through any integration, new integrations in beta, and the appliance's device
+        Usage:
+          - usage/notifications.md: Languages, the duration, energy and cost placeholders, and the end notification's buttons and reminders
+          - usage/mobile_platforms.md: What Android and iOS phones show for each field sent, Live Activities and Live Updates, phone settings that change them, and delivery limits such as the relay's 500 pushes a day
+          - usage/kitchen_appliances.md: Integrations for dishwashers, washers, dryers and ovens, and oven pre-heating and why it may not show
+          - usage/robot_vacuums.md: When a cleaning starts and ends, docking, mop washing, errors, and what its Live Activity shows
+          - usage/power_monitors.md: Adding any appliance with a power sensor or smart plug, its threshold, grace period and minimum running time
+          - usage/maintenance.md: Maintenance reminders counted by cycles or a part's life left, the to-do list, and resetting or snoozing them
         Help:
           - help/faqs.md: Appliance not found, stuck on Retrying setup, nothing sent, and iPhone Live Activity quirks
           - help/troubleshooting.md: Repairs, logs, diagnostics and tools for finding out what went wrong, and known limitations by phone, appliance and integration
+          - help/removal.md: Removing the integration and its appliances cleanly
         Optional:
           - help/roadmap.md: Planned enhancements
           - changelog.md: Release history
-        # developer pages left out - coverage reports are no use to an agent
+          - developer/ha_repl.md: Inspecting a running install with ha-repl, including from an AI coding agent
+        # other developer pages left out: coverage, policies and design principles are no use to an agent helping a user
   - minify:
       minify_html: true
   - git-revision-date-localized:

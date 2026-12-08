@@ -45,6 +45,7 @@ See also the [FAQs](./faqs.md).
 
 ## Known Limitations
 
+- Supernotify `v2.14.0` recommended as minimum, though most features will work with earlier releases
 - On a Samsung phone, the status bar chip, the Now Bar and the appliance's colour only show with the developer option
   *Live notifications for all apps* turned on. See [Android and iOS](../usage/mobile_platforms.md) for everything each platform shows
 - On Android the notifications go in their own *Appliances* channel, made with sound the first time, since a Live Update in the app's usual channel is silent. Its sound can be changed in the phone's settings for the Home Assistant app, and is kept from then on
@@ -56,7 +57,7 @@ See also the [FAQs](./faqs.md).
 - A cycle under way survives a Home Assistant restart: it isn't told of as started again, and the wait to see that it's over, or for a reminder, carries on from where it was, unless Home Assistant has been off for more than a day. A power monitored appliance that stopped while Home Assistant was off has its end told without `{duration}`, there being no knowing when it stopped, though the energy it used and its cost are still told
 - An appliance that stops without saying it has finished or been switched off is taken to be finished 10 seconds later, in case it carries on, as an oven does when its settings are changed
 - An oven has no pre-heating bar until Home Connect first reports its temperature, which isn't known after a restart of Home Assistant until the oven is next heating
-- An oven started from its own controls often has no pre-heating bar or pre-heated notification at all, since Home Connect may then never give Home Assistant the temperature it's set to, see [Oven Pre-heating](../index.md#oven-pre-heating)
+- An oven started from its own controls often has no pre-heating bar or pre-heated notification at all, since Home Connect may then never give Home Assistant the temperature it's set to, see [Oven Pre-heating](../usage/kitchen_appliances.md#pre-heating)
 - Progress, time remaining and the program are only shown where the appliance reports them, so never for a power monitored appliance
 - A robot vacuum that goes back to its dock to recharge part way through, saying it's on its way back as it does at the end, has two cleanings told if it charges for longer than its *Wait on the dock*, unless it has a sensor for whether it's cleaning, since otherwise there's no telling that dock from the last
 - A robot vacuum whose integration never says it's on its way back is told to be finished 30 minutes after it's back on its dock

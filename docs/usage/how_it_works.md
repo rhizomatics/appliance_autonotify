@@ -1,3 +1,8 @@
+---
+icon: material/cog-outline
+description: How Appliance AutoNotify tracks what appliances are doing and generates appropriate notifications and Live Activities/Updates
+---
+
 # How it Works
 
 What goes on behind the notifications, for the curious, and for anyone adding an integration or reporting an issue.

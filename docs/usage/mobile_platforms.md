@@ -1,3 +1,8 @@
+---
+icon: material/cellphone-message
+description: Mobile notifications for Android and Apple devices, including Live Activities/Updates
+---
+
 # Mobile Platforms
 
 ## Android and iOS

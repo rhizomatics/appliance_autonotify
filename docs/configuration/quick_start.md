@@ -1,0 +1,42 @@
+---
+title: Quick Start
+icon: material/rocket-launch
+description: Quickly install and get operational
+---
+
+# Quick Start
+
+## What You Need
+
+- Home Assistant 2026.6 or later
+- Any one of:
+  -  appliance set up with the Home Connect, SmartThings or LocalThings integration
+  -  robot vacuum of any make
+  -  power monitor
+- [Supernotify](https://supernotify.rhizomatics.org.uk) installed from Marketplace,
+  - Needed for Live Activities and for anything beyond a plain notification.
+  - Optional, however without Supernotify, it only sends a start and an end notification, to every phone with the Home Assistant app unless you choose other notify entities.
+- Home Assistant companion app installed on an Apple mobile device, minimum iOS 17.2, or on an Android one, where a
+  [Live Update](https://companion.home-assistant.io/docs/notifications/live-activities) needs Android 16 or later, and earlier versions show an ordinary notification with a progress bar.
+
+
+## Installation
+
+[![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rhizomatics&repository=appliance_autonotify&category=integration)
+
+1. Use the button above, or in Home Assistant Marketplace (previously *HACS*) search for *Appliance Auto Notify* and restart Home Assistant
+   - Appliance Auto Notify is in the default marketplace catalogue, so no need to add any custom repository
+2. In *Settings*, *Devices & services*, choose *Add integration* and pick *Appliance Auto Notify*
+3. Leave *Set up appliances automatically* on, and submit
+
+That's all. Every appliance with a cycle Home Assistant reports is set up straight away, and so is any you add later. Each is listed on the integration's page, alongside *Automatic discovery*, and notifies with no further settings.
+
+To stop the notifications for an appliance, disable it rather than delete it, since a deleted appliance is found and set up again.
+
+!!! tip
+    If you have 'non-smart' appliances, read the [Power Monitors](../usage/power_monitors.md) to understand how these can be integrated.
+
+
+## Appliance Not Found?
+
+See [Appliance Not Found?](../help/faqs.md#why-is-my-appliance-not-found) FAQ, and download the diagnostics of *Automatic discovery* to attach to an issue.
