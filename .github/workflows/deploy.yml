@@ -13,6 +13,12 @@ on:
 # Nothing by default; each job grants only what it needs (OpenSSF Scorecard Token-Permissions).
 permissions: {}
 
+# A newer push to a pull request cancels the run it supersedes. Other runs get a group of their own, so
+# they never cancel each other (one release run can call several of these workflows).
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('deploy-pr-{0}', github.event.pull_request.number) || format('deploy-{0}', github.run_id) }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,11 +35,14 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
+    # HACS can't load a pull request's merge ref ("Not Found"), so it validates main, tags and the schedule only (rhizomatics/hq#30)
     - name: Marketplace Action
+      if: github.event_name != 'pull_request'
       uses: "hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa"
       with:
         category: "integration"
     - name: Marketplace Hassfest
+      if: github.event_name != 'pull_request'
       uses: "home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235"
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -44,10 +53,13 @@ jobs:
     - name: Install dependencies
       run: uv sync
     - name: Ruff lint
+      if: github.event_name != 'pull_request'
       run: uv run ruff check custom_components tests
     - name: Ruff format
+      if: github.event_name != 'pull_request'
       run: uv run ruff format --check custom_components tests
     - name: Test with pytest
+      if: github.event_name != 'pull_request'
       run: |
         uv run pytest . --junitxml=junit/test-results-${{ matrix.python-version }}.xml --cov=custom_components.appliance_autonotify --cov-report=xml --cov-report=html
     - name: Generate badges
@@ -69,7 +81,7 @@ jobs:
         name: pytest-results-${{ matrix.python-version }}
         path: junit/test-results-${{ matrix.python-version }}.xml
         # Use always() to always run this step to publish test results when there are test failures
-      if: ${{ always() }}
+      if: ${{ always() && github.event_name != 'pull_request' }}
 
     - name: ProperDocs
       run:  |

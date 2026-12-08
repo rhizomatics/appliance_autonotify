@@ -1,0 +1,52 @@
+---
+tags:
+  - faq
+  - support
+  - help
+icon: material/frequently-asked-questions
+title: Frequently Asked Questions
+description: Answers to common questions, such as an appliance not found or a notification not sent
+---
+# Frequently Asked Questions
+
+## Why is my appliance not found?
+
+If an appliance with its own integration isn't found, its integration may name its entities or states in a way that isn't known yet. In *Settings*, *Devices & services*, open *Appliance Auto Notify*, and on *Automatic discovery* choose ⋮ then *Download diagnostics*. It lists each device that looks like an appliance but wasn't found to be one, with its make, model, integration, and its entities' keys, options and states. Names, areas and entity ids are left out, since it's meant to be shared. [Open an issue](https://github.com/rhizomatics/appliance_autonotify/issues) asking for the integration to be supported and attach the file.
+
+Meanwhile, an appliance with a smart plug or other power monitor can be added by its power, see [Power Monitored Appliances](#power-monitored-appliances).
+
+## Why is my appliance notification stuck on *Retrying setup*?
+
+An appliance's entry is set up only once its cycle state sensor is there, or a robot vacuum's vacuum entity. Until then the entry shows *Retrying setup*, and the log says `No cycle state entity found` or `No vacuum entity found`. This is normal for a minute or two while Home Assistant starts and the appliance's own integration connects, so it sorts itself out. If it doesn't:
+
+- Check that the appliance's own integration is loaded and its device is online
+- Check that its status sensor, such as *Operation state* or *Current status*, hasn't been disabled. A disabled entity is ignored
+- If the appliance has been removed from its integration, a repair in *Settings*, *System*, *Repairs* offers to remove it here too. If it's been added again as a new device, remove the old one, so the new device is found
+
+## Why was nothing sent?
+
+Notifications go through [Supernotify](https://supernotify.rhizomatics.org.uk) if it's installed, and through the notify entities of the Home Assistant app if not.
+
+- `Nothing to notify for …, choose targets in its settings`, also raised as a repair: without Supernotify, no *Targets* are chosen and no phone has the Home Assistant app set up for notifications. Install the app on a phone and sign in, or choose notify entities under *Notification targets* in the appliance's settings
+- `No mobile push delivery found for …, Live Activity not updated`: Supernotify has no mobile push delivery, or none left after the *Deliveries* chosen in the appliance's settings, so the Live Activity can't be updated. Add a mobile push delivery to Supernotify, or include it in *Deliveries*
+- `Supernotify notification failed for …`: Supernotify raised an error, which follows in the log. Check its configuration
+- If there's no warning, check that *Notify start* or *Notify end* is on as wanted. With them off, only the Live Activity is updated, silently, and only on phones
+- If the appliance's own entities are *Unavailable*, its integration can't reach it, often because it has dropped off Wi-Fi, so there's nothing to notify of. Reconnect it from its own app. *Notify offline after* tells you when this happens
+
+
+## Why is the progress bar falling behind the progress in the appliance's own app?
+
+The progress bar of the iPhone Live Activity can fall well behind, such as showing 40% while the appliance is at 74%.
+
+The likely cause is iOS. Progress is sent with `silent: true`, so that the phone doesn't alert every 5%, and the [Companion App](https://companion.home-assistant.io/docs/notifications/live-activities) sends silent updates at a lower priority, which iOS may delay, batch or drop. This is a theory, since it hasn't been tested by sending the updates without `silent`.
+
+Turning on *Notify progress* sends each update as an ordinary notification, without `silent`, so is worth trying if the bar matters more than the interruptions.
+
+One that stays where it started, and is still there after the end, is likely to be a different
+[issue of the Companion App](https://github.com/home-assistant/iOS/issues/5972), where the phone is slow to tell Home Assistant how to reach a new Live Activity. To make that less likely, nothing more is sent quietly for 3 minutes after the start. Swipe it away, or end it in the app, under Settings → Live Activities.
+
+## Why are seconds shown as dashes on iPhone?
+
+The time remaining sometimes has dashes in place of the seconds, such as `52:--` or `1:30:--`, on the Lock Screen while the Dynamic Island shows a full countdown at the same moment.
+
+The same finish time is sent however it ends up shown, and the Companion App has no setting for the format of the timer, so this is down to the phone. The likely reason is that the Lock Screen is redrawn less often while it's dimmed or always-on, so drops the seconds. This is also a theory, and nothing has been found that changes it.

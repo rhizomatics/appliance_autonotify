@@ -34,7 +34,10 @@ WASHER: dict[str, tuple[str, list[str] | None]] = {
     "spin_speed": ("sensor", None),
 }
 ENERGY = {"device_class": "energy", "state_class": "total_increasing", "unit_of_measurement": "kWh"}
-FRIDGE: dict[str, tuple[str, list[str] | None]] = {"status": ("sensor", STATUSES), "temperature_zone_2": ("sensor", None)}
+FRIDGE: dict[str, tuple[str, list[str] | None]] = {
+    "status": ("sensor", STATUSES),
+    "temperature_zone_2": ("sensor", None),
+}
 NOW = datetime.fromisoformat("2026-11-13T10:00:00+00:00")
 WASHING_MACHINE = "mdi:washing-machine"
 
@@ -153,7 +156,9 @@ async def test_energy_of_the_program(hass: HomeAssistant, freezer) -> None:
     """Miele's energy counts the program under way, so what it says at the end is what the cycle used, though as the
     cycle began it still said what the program before had"""
     freezer.move_to(NOW)
-    washer = miele_device(hass, "000987654321", "Washer", "Washing machine", WASHER | {"energy_consumption": ("sensor", None)})
+    washer = miele_device(
+        hass, "000987654321", "Washer", "Washing machine", WASHER | {"energy_consumption": ("sensor", None)}
+    )
     calls = mock_supernotify(hass)
     hass.states.async_set(washer["status"], "off")
     hass.states.async_set(washer["program_phase"], "not_running")

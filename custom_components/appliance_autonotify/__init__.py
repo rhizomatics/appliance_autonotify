@@ -98,7 +98,9 @@ def _register_services(hass: HomeAssistant, tracker: MaintenanceTracker) -> None
         key: str | None = call.data.get(ATTR_ITEM)
         if not tracker.tracked(entry_id):
             raise ServiceValidationError(
-                translation_domain=DOMAIN, translation_key="not_tracked", translation_placeholders={"entry_id": entry_id}
+                translation_domain=DOMAIN,
+                translation_key="not_tracked",
+                translation_placeholders={"entry_id": entry_id},
             )
         if key is not None and tracker.item(entry_id, key) is None:
             raise ServiceValidationError(
@@ -175,7 +177,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AppliancesConfigEntry) -
         # removed while Home Assistant was off, so kept retrying only in case it's added back, with a repair to say so
         async_report_removed(hass, entry)
         raise ConfigEntryNotReady(
-            translation_domain=DOMAIN, translation_key="appliance_removed", translation_placeholders={"name": entry.title}
+            translation_domain=DOMAIN,
+            translation_key="appliance_removed",
+            translation_placeholders={"name": entry.title},
         )
     watchers: dict[str | None, type[ApplianceWatcher]] = {TYPE_POWER: PowerWatcher, TYPE_VACUUM: VacuumWatcher}
     watcher = watchers.get(entry.data.get(CONF_TYPE), HomeConnectWatcher)(hass, entry)

@@ -155,7 +155,9 @@ async def test_in_the_language_of_home_assistant(hass: HomeAssistant, freezer: F
     ]
 
 
-async def test_vacuum_offline_told_once_whatever_the_restarts(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+async def test_vacuum_offline_told_once_whatever_the_restarts(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
     freezer.move_to(NOW)
     device_id, vacuum = add_vacuum(hass)
     calls = mock_supernotify(hass)

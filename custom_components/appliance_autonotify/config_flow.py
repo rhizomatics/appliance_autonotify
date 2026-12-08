@@ -164,7 +164,9 @@ async def settings_schema(
         fields[vol.Required(CONF_NOTIFY_PROGRESS, default=False)] = BooleanSelector()
     # none unless chosen, since an appliance switched off at the wall is unavailable too
     fields[vol.Required(CONF_OFFLINE_AFTER, default=0)] = NumberSelector(
-        NumberSelectorConfig(min=0, max=1440, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.MINUTES)
+        NumberSelectorConfig(
+            min=0, max=1440, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.MINUTES
+        )
     )
     if live and supernotify_available(hass):
         # only a Live Activity shows what the appliance is doing as the cycle goes on, and has a timer, which a
@@ -195,7 +197,9 @@ async def settings_schema(
         notify[vol.Optional(CONF_DELIVERIES)] = SelectSelector(SelectSelectorConfig(options=deliveries, multiple=True))
         # buttons and reminders go with the end notification, which only Supernotify can give buttons
         end[vol.Optional(CONF_REMINDER)] = NumberSelector(
-            NumberSelectorConfig(min=0, max=720, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.MINUTES)
+            NumberSelectorConfig(
+                min=0, max=720, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.MINUTES
+            )
         )
         end[vol.Required(CONF_REMINDER_REPEATS, default=DEFAULT_REMINDER_REPEATS)] = NumberSelector(
             NumberSelectorConfig(min=1, max=20, step=1, mode=NumberSelectorMode.BOX)
@@ -205,7 +209,9 @@ async def settings_schema(
     if settle:
         # a robot vacuum's wait on its dock before its cleaning is over, where its own progress doesn't say
         end[vol.Required(CONF_GRACE_PERIOD, default=VACUUM_SETTLE)] = NumberSelector(
-            NumberSelectorConfig(min=1, max=3600, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.SECONDS)
+            NumberSelectorConfig(
+                min=1, max=3600, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.SECONDS
+            )
         )
     sections: dict[str, dict[vol.Marker, Any]] = {
         SECTION_START: {
@@ -257,15 +263,21 @@ def power_schema(with_name: bool) -> vol.Schema:
     fields: dict[vol.Marker, Any] = {}
     if with_name:
         fields[vol.Required(CONF_NAME)] = TextSelector()
-    fields[vol.Required(CONF_POWER_ENTITY)] = EntitySelector(EntitySelectorConfig(domain="sensor", device_class="power"))
+    fields[vol.Required(CONF_POWER_ENTITY)] = EntitySelector(
+        EntitySelectorConfig(domain="sensor", device_class="power")
+    )
     fields[vol.Required(CONF_THRESHOLD, default=DEFAULT_THRESHOLD)] = NumberSelector(
         NumberSelectorConfig(min=0, step="any", mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfPower.WATT)
     )
     fields[vol.Required(CONF_GRACE_PERIOD, default=DEFAULT_GRACE_PERIOD)] = NumberSelector(
-        NumberSelectorConfig(min=0, max=3600, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.SECONDS)
+        NumberSelectorConfig(
+            min=0, max=3600, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.SECONDS
+        )
     )
     fields[vol.Required(CONF_MIN_DURATION, default=DEFAULT_MIN_DURATION)] = NumberSelector(
-        NumberSelectorConfig(min=0, max=3600, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.SECONDS)
+        NumberSelectorConfig(
+            min=0, max=3600, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement=UnitOfTime.SECONDS
+        )
     )
     fields[vol.Optional(CONF_SWITCH_ENTITY)] = EntitySelector(EntitySelectorConfig(domain="switch"))
     fields[vol.Required(CONF_SWITCH_OFF_BUTTON, default=True)] = BooleanSelector()

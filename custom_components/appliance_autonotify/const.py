@@ -258,8 +258,16 @@ ACTION_MAINTAINED: Final[str] = "APPLIANCE_MAINTAINED_"
 ACTION_MAINTENANCE_LATER: Final[str] = "APPLIANCE_MAINTENANCE_LATER_"
 ACTION_TRACK_MAINTENANCE: Final[str] = "APPLIANCE_TRACK_MAINTENANCE_"
 MAINTENANCE_ACTION_TITLES: Final[dict[str, dict[str, str]]] = {
-    "en": {ACTION_MAINTAINED: "Done", ACTION_MAINTENANCE_LATER: "In a Month", ACTION_TRACK_MAINTENANCE: "Track Maintenance"},
-    "it": {ACTION_MAINTAINED: "Fatto", ACTION_MAINTENANCE_LATER: "Tra un mese", ACTION_TRACK_MAINTENANCE: "Segui manutenzione"},
+    "en": {
+        ACTION_MAINTAINED: "Done",
+        ACTION_MAINTENANCE_LATER: "In a Month",
+        ACTION_TRACK_MAINTENANCE: "Track Maintenance",
+    },
+    "it": {
+        ACTION_MAINTAINED: "Fatto",
+        ACTION_MAINTENANCE_LATER: "Tra un mese",
+        ACTION_TRACK_MAINTENANCE: "Segui manutenzione",
+    },
     "de": {
         ACTION_MAINTAINED: "Erledigt",
         ACTION_MAINTENANCE_LATER: "In einem Monat",
@@ -270,15 +278,27 @@ MAINTENANCE_ACTION_TITLES: Final[dict[str, dict[str, str]]] = {
         ACTION_MAINTENANCE_LATER: "Over een maand",
         ACTION_TRACK_MAINTENANCE: "Onderhoud bijhouden",
     },
-    "es": {ACTION_MAINTAINED: "Hecho", ACTION_MAINTENANCE_LATER: "En un mes", ACTION_TRACK_MAINTENANCE: "Seguir mantenimiento"},
-    "fr": {ACTION_MAINTAINED: "Fait", ACTION_MAINTENANCE_LATER: "Dans un mois", ACTION_TRACK_MAINTENANCE: "Suivre l'entretien"},
+    "es": {
+        ACTION_MAINTAINED: "Hecho",
+        ACTION_MAINTENANCE_LATER: "En un mes",
+        ACTION_TRACK_MAINTENANCE: "Seguir mantenimiento",
+    },
+    "fr": {
+        ACTION_MAINTAINED: "Fait",
+        ACTION_MAINTENANCE_LATER: "Dans un mois",
+        ACTION_TRACK_MAINTENANCE: "Suivre l'entretien",
+    },
     "pl": {
         ACTION_MAINTAINED: "Zrobione",
         ACTION_MAINTENANCE_LATER: "Za miesiąc",
         ACTION_TRACK_MAINTENANCE: "Śledź konserwację",
     },
     "zh": {ACTION_MAINTAINED: "已完成", ACTION_MAINTENANCE_LATER: "一个月后", ACTION_TRACK_MAINTENANCE: "跟踪维护"},
-    "hi": {ACTION_MAINTAINED: "हो गया", ACTION_MAINTENANCE_LATER: "एक महीने में", ACTION_TRACK_MAINTENANCE: "रखरखाव ट्रैक करें"},
+    "hi": {
+        ACTION_MAINTAINED: "हो गया",
+        ACTION_MAINTENANCE_LATER: "एक महीने में",
+        ACTION_TRACK_MAINTENANCE: "रखरखाव ट्रैक करें",
+    },
 }
 # the name of each item, and what its notification says, by the language of Home Assistant as for the buttons
 MAINTENANCE_NAMES: Final[dict[str, dict[str, str]]] = {
@@ -417,16 +437,36 @@ DURATION_HOURS_MINUTES: Final[str] = "hours_minutes"
 DURATION_HOURS: Final[str] = "hours"
 DURATION_MINUTES: Final[str] = "minutes"
 DURATION_FORMATS: Final[dict[str, dict[str, str]]] = {
-    "en": {DURATION_HOURS_MINUTES: "{hours} h {minutes} min", DURATION_HOURS: "{hours} h", DURATION_MINUTES: "{minutes} min"},
-    "it": {DURATION_HOURS_MINUTES: "{hours} h {minutes} min", DURATION_HOURS: "{hours} h", DURATION_MINUTES: "{minutes} min"},
+    "en": {
+        DURATION_HOURS_MINUTES: "{hours} h {minutes} min",
+        DURATION_HOURS: "{hours} h",
+        DURATION_MINUTES: "{minutes} min",
+    },
+    "it": {
+        DURATION_HOURS_MINUTES: "{hours} h {minutes} min",
+        DURATION_HOURS: "{hours} h",
+        DURATION_MINUTES: "{minutes} min",
+    },
     "de": {
         DURATION_HOURS_MINUTES: "{hours} Std. {minutes} Min.",
         DURATION_HOURS: "{hours} Std.",
         DURATION_MINUTES: "{minutes} Min.",
     },
-    "nl": {DURATION_HOURS_MINUTES: "{hours} u {minutes} min", DURATION_HOURS: "{hours} u", DURATION_MINUTES: "{minutes} min"},
-    "es": {DURATION_HOURS_MINUTES: "{hours} h {minutes} min", DURATION_HOURS: "{hours} h", DURATION_MINUTES: "{minutes} min"},
-    "fr": {DURATION_HOURS_MINUTES: "{hours} h {minutes} min", DURATION_HOURS: "{hours} h", DURATION_MINUTES: "{minutes} min"},
+    "nl": {
+        DURATION_HOURS_MINUTES: "{hours} u {minutes} min",
+        DURATION_HOURS: "{hours} u",
+        DURATION_MINUTES: "{minutes} min",
+    },
+    "es": {
+        DURATION_HOURS_MINUTES: "{hours} h {minutes} min",
+        DURATION_HOURS: "{hours} h",
+        DURATION_MINUTES: "{minutes} min",
+    },
+    "fr": {
+        DURATION_HOURS_MINUTES: "{hours} h {minutes} min",
+        DURATION_HOURS: "{hours} h",
+        DURATION_MINUTES: "{minutes} min",
+    },
     "pl": {
         DURATION_HOURS_MINUTES: "{hours} godz. {minutes} min",
         DURATION_HOURS: "{hours} godz.",
@@ -538,7 +578,10 @@ ROLE_KEYS: Final[dict[str, str]] = {
     "finish_time": FINISH_TIME_KEY,
 }
 # beginnings of translation keys of an entity named per model
-ROLE_KEY_PREFIXES: Final[dict[str, str]] = {"washer_cycle_table": "selected_program", "dryer_cycle_table": "selected_program"}
+ROLE_KEY_PREFIXES: Final[dict[str, str]] = {
+    "washer_cycle_table": "selected_program",
+    "dryer_cycle_table": "selected_program",
+}
 # the type of appliance from the beginning of the translation key of any of its entities, for an integration that
 # names its entities for the type of appliance
 KEY_TYPE_PREFIXES: Final[dict[str, str]] = {"dishwasher_": "dishwasher", "washer_": "washer", "dryer_": "dryer"}

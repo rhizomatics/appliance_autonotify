@@ -6,7 +6,7 @@
 ![Coverage](https://raw.githubusercontent.com/rhizomatics/appliance_autonotify/refs/heads/badges/badges/coverage.svg)
 ![Tests](https://raw.githubusercontent.com/rhizomatics/appliance_autonotify/refs/heads/badges/badges/tests.svg)
 
-![Logo](https://appliance-autonotify.rhizomatics.org.uk/assets/images/icon.png)
+<img src="https://appliance-autonotify.rhizomatics.org.uk/assets/images/icon.png" width="128" height="128" alt="Appliance AutoNotify logo">
 Automatic notifications for household appliances in Home Assistant, with no automations or YAML.
 
 When a dishwasher, washing machine, oven or other appliance starts a cycle, you're told it started, your phone shows a [Live Activity](https://companion.home-assistant.io/docs/notifications/live-activities) with progress and time remaining while it runs, and you're told when it finishes, and if you like, how long it ran, the energy it used and what that cost.
@@ -37,7 +37,7 @@ When a dishwasher, washing machine, oven or other appliance starts a cycle, you'
 
 ### Others
 
-See [New Integrations](docs/how_it_works.md#new-integrations).
+See [New Integrations](usage/how_it_works.md#new-integrations).
 
 Any other appliance can be added by hand if it has a power monitor, such as a smart plug, and there's an option to submit your appliance data to the developers to help get it supported.
 
@@ -69,18 +69,7 @@ To stop the notifications for an appliance, disable it rather than delete it, si
 
 ### Appliance Not Found?
 
-If an appliance with its own integration isn't found, its integration may name its entities or states in a way that isn't known yet. In *Settings*, *Devices & services*, open *Appliance Auto Notify*, and on *Automatic discovery* choose ⋮ then *Download diagnostics*. It lists each device that looks like an appliance but wasn't found to be one, with its make, model, integration, and its entities' keys, options and states. Names, areas and entity ids are left out, since it's meant to be shared. [Open an issue](https://github.com/rhizomatics/appliance_autonotify/issues) asking for the integration to be supported and attach the file.
-
-Meanwhile, an appliance with a smart plug or other power monitor can be added by its power, see [Power Monitored Appliances](#power-monitored-appliances).
-
-### Removing
-
-1. In *Settings*, *Devices & services*, open *Appliance Auto Notify* and delete *Automatic discovery* first, so the
-   appliances aren't found and set up again, then delete each appliance. A cycle it was keeping through restarts is
-   deleted with it
-2. Remove *Appliance Auto Notify* in Marketplace and restart Home Assistant
-
-It adds no automations, scripts or YAML of its own, so there is nothing else to clear up.
+See [Appliance Not Found?](help/faqs.md#why-is-my-appliance-not-found) FAQ, and download the diagnostics of *Automatic discovery* to attach to an issue.
 
 ### Choosing Appliances Yourself
 
@@ -173,7 +162,7 @@ With the timer, the time left counts down on the Lock Screen of an iPhone in pla
 
 ## Notifications
 
-Nothing is polled: notifications go out as the appliance's own entities change. Their usual wording, and their buttons, are in the language of Home Assistant where there's a translation (English, Chinese, Dutch, French, German, Hindi, Italian, Polish and Spanish), such as "Spülmaschine ist fertig", and in English for any other. See [What Gets Sent](docs/how_it_works.md#what-gets-sent) for each notification and Live Activity update, with and without Supernotify.
+Nothing is polled: notifications go out as the appliance's own entities change. Their usual wording, and their buttons, are in the language of Home Assistant where there's a translation (English, Chinese, Dutch, French, German, Hindi, Italian, Polish and Spanish), such as "Spülmaschine ist fertig", and in English for any other. See [What Gets Sent](usage/how_it_works.md#what-gets-sent) for each notification and Live Activity update, with and without Supernotify.
 
 ### What a Cycle Came To
 
@@ -206,7 +195,7 @@ is sent as
 
 Each is replaced by nothing where it isn't known, such as the energy of an appliance with no meter, and a line left with nothing but its emoji, as "⚡" would be, is left out altogether. So is an energy or cost that rounds to nothing, such as 0.004 kWh. A reminder of the end says the same again, and so does one sent after Home Assistant has restarted.
 
-The duration is written in the language of Home Assistant, such as "1 Std. 40 Min." in German, and the cost in its currency, written as the language writes it, such as "$0.45" or "0,45 €". See [Cycle Totals](docs/how_it_works.md#cycle-totals) for how each is worked out.
+The duration is written in the language of Home Assistant, such as "1 Std. 40 Min." in German, and the cost in its currency, written as the language writes it, such as "$0.45" or "0,45 €". See [Cycle Totals](usage/how_it_works.md#cycle-totals) for how each is worked out.
 
 ### Buttons on the End Notification
 
@@ -248,18 +237,11 @@ The *Reset maintenance* action says it's done without the notification, or sets 
 
 ### Oven Pre-heating
 
-An oven with no timer set has no progress to report, so while it warms up, on any program, the bar is its
-temperature as a percentage of the one it's set to, and the message is the two of them, such as "Pre-heating, 150 of 200°C", or "Fast pre-heat" in place of "Pre-heating" while that is on.
+An oven with no timer set has no progress to report, so while it warms up, on any program, the bar is its temperature as a percentage of the one it's set to, and the message is the two of them, such as "Pre-heating, 150 of 200°C", or "Fast pre-heat" in place of "Pre-heating" while that is on.
 
-Once the oven is as hot as asked for, or reports that pre-heating is finished, "Oven is pre-heated" is sent
-everywhere as a notification of its own, unless *Notify phases* is off. The Live Activity stays until the oven is
-switched off, and goes straight on to the program and the temperature, such as "Pizza setting, 200°C", updated
-whenever the temperature has moved by 5 degrees. From then on the oven isn't taken to be warming up again,
-however its temperature wanders, until it has been off. With a timer set, the bar then goes on to the progress
-of the program.
+Once the oven is as hot as asked for, or reports that pre-heating is finished, "Oven is pre-heated" is sent everywhere as a notification of its own, unless *Notify phases* is off. The Live Activity stays until the oven is switched off, and goes straight on to the program and the temperature, such as "Pizza setting, 200°C", updated whenever the temperature has moved by 5 degrees. From then on the oven isn't taken to be warming up again, however its temperature wanders, until it has been off. With a timer set, the bar then goes on to the progress of the program.
 
-All of this depends on Home Connect telling Home Assistant the temperature the oven is set to, as its *Setpoint
-temperature* entity, or reporting that pre-heating is finished. Neither can be relied on:
+All of this depends on Home Connect telling Home Assistant the temperature the oven is set to, as its *Setpoint temperature* entity, or reporting that pre-heating is finished. Neither can be relied on:
 
 - An oven started with its own knobs or buttons, rather than from the Home Connect app or Home Assistant, often leaves *Setpoint temperature* unavailable for the whole cycle, even though Home Connect itself knows it
 - Many ovens send *Pre-heat finished* only now and then, or not at all
@@ -270,84 +252,13 @@ When neither is there, the oven is shown with its program and temperature as it 
 
 The icon of a notification follows the type of appliance: dishwasher, washer, dryer, washer dryer, oven, hob, hood, coffee maker, cleaning robot or air conditioner. A power monitored appliance has none to go by, so its name is used instead, as in "Washer" or "Kettle".
 
-## Known Limits
+## Help
 
-- On a Samsung phone, the status bar chip, the Now Bar and the appliance's colour only show with the developer option
-  *Live notifications for all apps* turned on. See [Android and iOS](docs/mobile_platforms.md) for everything each platform shows
-- On Android the notifications go in their own *Appliances* channel, made with sound the first time, since a Live Update in the app's usual channel is silent. Its sound can be changed in the phone's settings for the Home Assistant app, and is kept from then on
+- [FAQs](docs/help/faqs.md): an appliance not found, stuck on *Retrying setup*, nothing sent, and iPhone Live Activity quirks
+- [Troubleshooting](docs/help/troubleshooting.md): repairs, logs and diagnostics
+- [Known Limitations](docs/help/troubleshooting.md#known-limitations)
 
-- Pre-heating is the only phase of a Home Connect appliance's cycle there is to tell of, since Home Connect reports none for a dishwasher or washer, such as pre-wash or rinse
-- An appliance with a stage but no progress, such as a Samsung one through SmartThings, has its Live Activity brought up to date only as its stage changes, so its time remaining may lag a change of its finish time until then
-
-- If the appliance never reports the end of its cycle, the Live Activity stays on the phone until dismissed
-- A cycle under way survives a Home Assistant restart: it isn't told of as started again, and the wait to see that it's over, or for a reminder, carries on from where it was, unless Home Assistant has been off for more than a day. A power monitored appliance that stopped while Home Assistant was off has its end told without `{duration}`, there being no knowing when it stopped, though the energy it used and its cost are still told
-- An appliance that stops without saying it has finished or been switched off is taken to be finished 10 seconds later, in case it carries on, as an oven does when its settings are changed
-- An oven has no pre-heating bar until Home Connect first reports its temperature, which isn't known after a restart of Home Assistant until the oven is next heating
-- An oven started from its own controls often has no pre-heating bar or pre-heated notification at all, since Home Connect may then never give Home Assistant the temperature it's set to, see [Oven Pre-heating](#oven-pre-heating)
-- Progress, time remaining and the program are only shown where the appliance reports them, so never for a power monitored appliance
-- A robot vacuum that goes back to its dock to recharge part way through, saying it's on its way back as it does at the end, has two cleanings told if it charges for longer than its *Wait on the dock*, unless it has a sensor for whether it's cleaning, since otherwise there's no telling that dock from the last
-- A robot vacuum whose integration never says it's on its way back is told to be finished 30 minutes after it's back on its dock
-- Some integrations, such as Ecovacs, report a robot vacuum docked within a second of setting off and keep to that while it cleans, so being docked that soon is only believed after 3 hours with nothing else heard, which is when one stopped just as it set off is told to be finished
-- An oven still warming up when Home Assistant restarts is still shown as pre-heating, and told of once up to heat, unless it got there while Home Assistant was off. One switched on while Home Assistant was off isn't shown as pre-heating, since there's no knowing whether it has been up to heat, only with its program and temperature
-- An oven with no timer set reports its progress as 100%, so that is what the bar shows once it's up to heat
-
-## Troubleshooting
-
-Appliance Auto Notify logs a warning, starting `APPLIANCES`, whenever something stops a notification being sent. Look in *Settings*, *System*, *Logs*, and search for `APPLIANCES`.
-
-### Appliance not found
-
-See [Appliance Not Found?](#appliance-not-found), and download the diagnostics of *Automatic discovery* to attach to an issue.
-
-### Appliance stuck on *Retrying setup*
-
-An appliance's entry is set up only once its cycle state sensor is there, or a robot vacuum's vacuum entity. Until then the entry shows *Retrying setup*, and the log says `No cycle state entity found` or `No vacuum entity found`. This is normal for a minute or two while Home Assistant starts and the appliance's own integration connects, so it sorts itself out. If it doesn't:
-
-- Check that the appliance's own integration is loaded and its device is online
-- Check that its status sensor, such as *Operation state* or *Current status*, hasn't been disabled. A disabled entity is ignored
-- If the appliance has been removed from its integration, a repair in *Settings*, *System*, *Repairs* offers to remove it here too. If it's been added again as a new device, remove the old one, so the new device is found
-
-### Nothing sent
-
-Notifications go through [Supernotify](https://supernotify.rhizomatics.org.uk) if it's installed, and through the notify entities of the Home Assistant app if not.
-
-- `Nothing to notify for …, choose targets in its settings`, also raised as a repair: without Supernotify, no *Targets* are chosen and no phone has the Home Assistant app set up for notifications. Install the app on a phone and sign in, or choose notify entities under *Notification targets* in the appliance's settings
-- `No mobile push delivery found for …, Live Activity not updated`: Supernotify has no mobile push delivery, or none left after the *Deliveries* chosen in the appliance's settings, so the Live Activity can't be updated. Add a mobile push delivery to Supernotify, or include it in *Deliveries*
-- `Supernotify notification failed for …`: Supernotify raised an error, which follows in the log. Check its configuration
-- If there's no warning, check that *Notify start* or *Notify end* is on as wanted. With them off, only the Live Activity is updated, silently, and only on phones
-- If the appliance's own entities are *Unavailable*, its integration can't reach it, often because it has dropped off Wi-Fi, so there's nothing to notify of. Reconnect it from its own app. *Notify offline after* tells you when this happens
-
-## Known Issues
-
-Both of these have been seen on an iPhone, and neither has a confirmed cause yet.
-
-### Progress bar behind the appliance
-
-The progress bar of the Live Activity can fall well behind, such as showing 40% while the appliance is at 74%.
-
-The likely cause is iOS. Progress is sent with `silent: true`, so that the phone doesn't alert every 5%, and the
-[Companion App](https://companion.home-assistant.io/docs/notifications/live-activities) sends silent updates at a
-lower priority, which iOS may delay, batch or drop. This is a theory, since it hasn't been tested by sending the
-updates without `silent`.
-
-Turning on *Notify progress* sends each update as an ordinary notification, without `silent`, so is worth
-trying if the bar matters more than the interruptions.
-
-One that stays where it started, and is still there after the end, is likely to be a different
-[issue of the Companion App](https://github.com/home-assistant/iOS/issues/5972), where the phone is slow to tell Home
-Assistant how to reach a new Live Activity. To make that less likely, nothing more is sent quietly for 3 minutes after
-the start. Swipe it away, or end it in the app, under Settings → Live Activities.
-
-### Seconds shown as dashes
-
-The time remaining sometimes has dashes in place of the seconds, such as `52:--` or `1:30:--`, on the Lock Screen
-while the Dynamic Island shows a full countdown at the same moment.
-
-The same finish time is sent however it ends up shown, and the Companion App has no setting for the format of the
-timer, so this is down to the phone. The likely reason is that the Lock Screen is redrawn less often while it's
-dimmed or always-on, so drops the seconds. This is also a theory, and nothing has been found that changes it.
-
-## Other Apps
+## Other Apps from Rhizomatics
 
 - [Camera AutoNotify](https://camera-autonotify.rhizomatics.org.uk) - Instant notifications for Frigate (and other camera systems coming) with no config, no blueprints, no YAML, no automations.
 - [AutoArm](https://autoarm.rhizomatics.org.uk) - Automatically arm and disarm Home Assistant alarm control panels using physical buttons, presence, calendars, sun and more

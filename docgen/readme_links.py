@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from properdocs.structure.pages import Page
 
 # The README is copied as the site's home page, docs/index.md, unchanged. Its links to other pages are written
-# from the repository root, as docs/how_it_works.md, so they work on GitHub, and from the home page they're
+# from the repository root, as docs/usage/.md, so they work on GitHub, and from the home page they're
 # siblings, so the docs/ is dropped for the site.
 README_PAGE = "index.md"
 FROM_ROOT = "](docs/"

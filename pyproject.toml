@@ -59,7 +59,7 @@ include = ["custom_components", "README.md", "CHANGELOG.md", "LICENSE"]
 # a custom component is run from where it is, so there's nothing to install into the environment
 [tool.uv]
 package=false
-prerelease = "if-necessary"
+prerelease = "disallow"
 environments = [
     "python_full_version >= '3.14.2'",
 ]
@@ -72,7 +72,7 @@ add-bounds = "major"
 override-dependencies = ["uv>=0.13.4"]
 
 [tool.ruff]
-line-length = 128
+line-length = 120
 indent-width = 4
 target-version = "py314"
 

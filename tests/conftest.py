@@ -57,7 +57,17 @@ OVEN_ENTITIES = {
 
 
 # the states Home Connect lists for the state of an appliance's cycle
-OPERATION_STATES = ["inactive", "ready", "delayedstart", "run", "pause", "actionrequired", "finished", "error", "aborting"]
+OPERATION_STATES = [
+    "inactive",
+    "ready",
+    "delayedstart",
+    "run",
+    "pause",
+    "actionrequired",
+    "finished",
+    "error",
+    "aborting",
+]
 
 
 def add_appliance(

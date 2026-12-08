@@ -15,7 +15,9 @@ def supernotify_available(hass: HomeAssistant) -> bool:
 
 
 async def _enquire(hass: HomeAssistant, action: str, context: Context) -> dict[str, Any]:
-    response = await hass.services.async_call(SUPERNOTIFY_DOMAIN, action, blocking=True, context=context, return_response=True)
+    response = await hass.services.async_call(
+        SUPERNOTIFY_DOMAIN, action, blocking=True, context=context, return_response=True
+    )
     return dict(response) if response else {}
 
 

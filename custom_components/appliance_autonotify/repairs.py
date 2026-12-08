@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 REMOVED_ISSUE: Final[str] = "appliance_removed"
 NO_TARGETS_ISSUE: Final[str] = "no_targets"
-TROUBLESHOOTING_URL: Final[str] = "https://appliance-autonotify.rhizomatics.org.uk/#nothing-sent"
+TROUBLESHOOTING_URL: Final[str] = "https://appliance-autonotify.rhizomatics.org.uk/help/faqs/#why-was-nothing-sent"
 
 
 def removed_issue_id(entry_id: str) -> str:
@@ -101,7 +101,10 @@ def async_watch_removals(hass: HomeAssistant) -> None:
         if event.data["action"] not in ("create", "remove"):
             return
         for entry in hass.config_entries.async_entries(DOMAIN):
-            if entry.data.get(CONF_TYPE) == TYPE_POWER and entry.options.get(CONF_POWER_ENTITY) == event.data["entity_id"]:
+            if (
+                entry.data.get(CONF_TYPE) == TYPE_POWER
+                and entry.options.get(CONF_POWER_ENTITY) == event.data["entity_id"]
+            ):
                 changed(entry, event.data["action"] == "remove")
 
     hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, device_updated)

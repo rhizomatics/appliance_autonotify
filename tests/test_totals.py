@@ -117,7 +117,10 @@ async def test_price_from_an_entity(hass: HomeAssistant, freezer: FrozenDateTime
     hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
     # per MWh, and set the way it was before grid connections, one price per meter
     hass.states.async_set("sensor.tariff", "300", {"unit_of_measurement": "GBP/MWh"})
-    source = {"type": "grid", "flow_from": [{"stat_energy_from": "sensor.meter", "entity_energy_price": "sensor.tariff"}]}
+    source = {
+        "type": "grid",
+        "flow_from": [{"stat_energy_from": "sensor.meter", "entity_energy_price": "sensor.tariff"}],
+    }
     with priced(hass, source):
         await setup_power_watcher(hass, grace_period=120, end_message="{energy}, {cost}")
         await wash(hass, freezer, 2000)
@@ -300,7 +303,9 @@ async def test_totals_carried_through_a_restart(hass: HomeAssistant, freezer: Fr
     calls = mock_supernotify(hass)
     hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
     with priced(hass, {"type": "grid", "number_energy_price": 0.25, "entity_energy_price": None}):
-        entry = await setup_power_watcher(hass, grace_period=120, end_message="{start_time} · {duration} · {energy} · {cost}")
+        entry = await setup_power_watcher(
+            hass, grace_period=120, end_message="{start_time} · {duration} · {energy} · {cost}"
+        )
         await set_state(hass, POWER, "1800")
         await tick(hass, freezer, 40 * 60)
         await restart(hass, entry, freezer, off_for=60)

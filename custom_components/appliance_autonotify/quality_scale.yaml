@@ -13,6 +13,7 @@
 # 2026-11-03: first file. Silver met once docs-removal-instructions is done (same change).
 # 2026-11-08: maintenance, with the integration's first entity (a to-do list) and two actions.
 # 2026-11-19: docs-troubleshooting done (README "Troubleshooting") for 1.0.0.
+# 2026-12-07: troubleshooting, FAQs and known limitations moved from README to docs/help/.
 # 2026-11-19: exception-translations, repair-issues and stale-devices done, so Gold is met, for 1.0.0.
 
 rules:
@@ -188,7 +189,7 @@ rules:
 
   docs-data-update:
     status: done
-    comment: docs/how_it_works.md "What Gets Sent" (event driven, nothing polled; added 2026-11-03).
+    comment: docs/usage/how_it_works.md "What Gets Sent" (event driven, nothing polled; added 2026-11-03).
 
   docs-examples:
     status: exempt
@@ -198,22 +199,23 @@ rules:
 
   docs-known-limitations:
     status: done
-    comment: README.md "Known Limits" and "Known Issues".
+    comment: docs/help/troubleshooting.md "Known Limitations"; the two iPhone known issues in docs/help/faqs.md.
 
   docs-supported-devices:
     status: done
-    comment: README.md introduction and "What You Need"; docs/mobile_platforms.md for phones.
+    comment: README.md introduction and "What You Need"; docs/usage/mobile_platforms.md for phones.
 
   docs-supported-functions:
     status: done
-    comment: README.md "Settings" and docs/how_it_works.md "What Gets Sent".
+    comment: README.md "Settings" and docs/usage/how_it_works.md "What Gets Sent".
 
   docs-troubleshooting:
     status: done
     comment: |
-      README.md "Troubleshooting": an appliance not found (with "Appliance Not Found?" and the automatic
-      discovery diagnostics), stuck on Retrying setup ("No cycle state entity found"), and nothing sent
-      (each warning watcher.py logs). "Known Issues" covers two iPhone symptoms.
+      docs/help/troubleshooting.md for repairs, logs and diagnostics. docs/help/faqs.md: an appliance not
+      found (with README "Appliance Not Found?" and the automatic discovery diagnostics), stuck on Retrying
+      setup ("No cycle state entity found"), and nothing sent (each warning watcher.py logs), plus two
+      iPhone symptoms.
 
   docs-use-cases:
     status: done

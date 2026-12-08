@@ -334,7 +334,9 @@ class ApplianceWatcher:
         self._reminder_due: datetime | None = None
         # the cycle as kept through a restart of Home Assistant: what was found from before it, what was last kept,
         # and what is to be written, None till anything has changed
-        self._store: Store[dict[str, Any]] = Store(hass, CYCLE_STORE_VERSION, CYCLE_STORE.format(entry_id=entry.entry_id))
+        self._store: Store[dict[str, Any]] = Store(
+            hass, CYCLE_STORE_VERSION, CYCLE_STORE.format(entry_id=entry.entry_id)
+        )
         self._restored: dict[str, Any] = {}
         # minutes the appliance must be unavailable before it's told of as offline, none unless chosen, and since when
         # it has been, and whether that's been told, to tell it's back
@@ -649,7 +651,9 @@ class ApplianceWatcher:
         self._cycle_forgotten()
 
     @callback
-    def _end_at(self, due: datetime, then: Callable[[Context, datetime], Coroutine[Any, Any, None]], context: Context) -> None:
+    def _end_at(
+        self, due: datetime, then: Callable[[Context, datetime], Coroutine[Any, Any, None]], context: Context
+    ) -> None:
         """Wait to see that the appliance doesn't carry on, till a time kept through a restart"""
         self._end_due = due
         self._cancel_end = async_call_later(self.hass, _seconds_to(due), partial(then, context))
@@ -733,12 +737,18 @@ class ApplianceWatcher:
             self._live_opening = None
             # resent, since to Supernotify a second cycle soon after the first is a repeat to be dropped
             await self._tell(
-                self._text(CONF_START_MESSAGE, self._texts[TEXT_START]), self.notify_start, context, resend=True, at_once=True
+                self._text(CONF_START_MESSAGE, self._texts[TEXT_START]),
+                self.notify_start,
+                context,
+                resend=True,
+                at_once=True,
             )
             # whatever comes next waits, the first progress being only moments behind the start
             self._live_opening = dt_util.utcnow() + timedelta(seconds=LIVE_SETTLE)
 
-    async def _tell(self, message: str, ordinary: bool, context: Context, resend: bool = False, at_once: bool = False) -> None:
+    async def _tell(
+        self, message: str, ordinary: bool, context: Context, resend: bool = False, at_once: bool = False
+    ) -> None:
         """Notify of a cycle under way, either everywhere or with no more than its Live Activity brought up to date,
         which waits to send only the latest unless it's the start"""
         # a Live Activity keeps the title it started with
@@ -816,7 +826,10 @@ class ApplianceWatcher:
         if not timer:
             return title, message
         details = [detail for detail in self._details() if detail not in title]
-        while len(details) > 1 and len(LIVE_TITLE.format(title=title, phase=LIVE_SEPARATOR.join(details))) > LIVE_TITLE_ROOM:
+        while (
+            len(details) > 1
+            and len(LIVE_TITLE.format(title=title, phase=LIVE_SEPARATOR.join(details))) > LIVE_TITLE_ROOM
+        ):
             details.pop(0)
         if not details:
             return title, message
@@ -1053,7 +1066,9 @@ class ApplianceWatcher:
             started = self.cycle_started or totals.started
             values[START_TIME_PLACEHOLDER] = format_time(started) if started else ""
         if DURATION_PLACEHOLDER in text:
-            values[DURATION_PLACEHOLDER] = "" if totals.duration is None else format_duration(self.hass, totals.duration)
+            values[DURATION_PLACEHOLDER] = (
+                "" if totals.duration is None else format_duration(self.hass, totals.duration)
+            )
         for placeholder, amount, written in (
             (ENERGY_PLACEHOLDER, totals.energy, format_energy),
             (COST_PLACEHOLDER, totals.cost, format_cost),
@@ -1223,7 +1238,9 @@ class ApplianceWatcher:
         entity = er.async_get(self.hass).async_get(state.entity_id)
         if entity is None:
             return state.state
-        return async_translate_state(self.hass, state.state, state.domain, entity.platform, entity.translation_key, None)
+        return async_translate_state(
+            self.hass, state.state, state.domain, entity.platform, entity.translation_key, None
+        )
 
     def _tap_actions(self) -> list[dict[str, str]]:
         """Where a tap on the notification goes, if a dashboard has been chosen, as a notification level action
@@ -1279,7 +1296,9 @@ class ApplianceWatcher:
                 mobile = (await deliveries_by_transport(self.hass, context)).get(MOBILE_PUSH_TRANSPORT, [])
                 deliveries = [d for d in mobile if not deliveries or d in deliveries]
                 if not deliveries:
-                    _LOGGER.warning("APPLIANCES No mobile push delivery found for %s, Live Activity not updated", self.name)
+                    _LOGGER.warning(
+                        "APPLIANCES No mobile push delivery found for %s, Live Activity not updated", self.name
+                    )
                     return
                 data["delivery_selection"] = "fixed"
                 data["force_resend"] = True
@@ -1354,7 +1373,9 @@ class HomeConnectWatcher(ApplianceWatcher):
                 self.entity_ids[key] = entity.entity_id
         if self.cycle_entity_id is None:
             raise ConfigEntryNotReady(
-                translation_domain=DOMAIN, translation_key="no_cycle_entity", translation_placeholders={"name": self.name}
+                translation_domain=DOMAIN,
+                translation_key="no_cycle_entity",
+                translation_placeholders={"name": self.name},
             )
         # the same appliance through another integration, heard from only while this one can't be
         cycles = cycle_entities(self.hass)
@@ -1515,7 +1536,9 @@ class HomeConnectWatcher(ApplianceWatcher):
         # only as it happens, since the sensor may still be telling of the last time the oven was heated
         if self.running and not self.preheated and new_state is not None and new_state.state in STATES_EVENT_ON:
             self._forget_preheated()
-            self._cancel_preheated = async_call_later(self.hass, PREHEAT_SETTLE, partial(self._preheat_settled, event.context))
+            self._cancel_preheated = async_call_later(
+                self.hass, PREHEAT_SETTLE, partial(self._preheat_settled, event.context)
+            )
 
     async def _preheat_settled(self, context: Context, now: datetime) -> None:
         self._cancel_preheated = None
@@ -1899,12 +1922,18 @@ class VacuumWatcher(ApplianceWatcher):
         if device is not None:
             self.name = device.name_by_user or device.name or self.name
         self.cycle_entity_id = next(
-            (e.entity_id for e in er.async_entries_for_device(er.async_get(self.hass), device_id) if e.domain == TYPE_VACUUM),
+            (
+                e.entity_id
+                for e in er.async_entries_for_device(er.async_get(self.hass), device_id)
+                if e.domain == TYPE_VACUUM
+            ),
             None,
         )
         if self.cycle_entity_id is None:
             raise ConfigEntryNotReady(
-                translation_domain=DOMAIN, translation_key="no_vacuum_entity", translation_placeholders={"name": self.name}
+                translation_domain=DOMAIN,
+                translation_key="no_vacuum_entity",
+                translation_placeholders={"name": self.name},
             )
         vacuum = er.async_get(self.hass).async_get(self.cycle_entity_id)
         self.profile = profile_for(vacuum.platform if vacuum is not None else None)
@@ -1912,11 +1941,18 @@ class VacuumWatcher(ApplianceWatcher):
         self.icon = TYPE_ICONS[self.appliance_type]
         # a cleaning under way at startup still has its Live Activity closed when it ends
         state = self.hass.states.get(self.cycle_entity_id)
-        self.running = state is not None and state.state not in (*VACUUM_DONE, VACUUM_ERROR, STATE_UNAVAILABLE, STATE_UNKNOWN)
+        self.running = state is not None and state.state not in (
+            *VACUUM_DONE,
+            VACUUM_ERROR,
+            STATE_UNAVAILABLE,
+            STATE_UNKNOWN,
+        )
         # with nothing to go by yet, or an error that some integrations report again on reconnecting, whatever it says
         # next tells whether a cleaning was under way
         self._unsure = state is None or state.state in (VACUUM_ERROR, STATE_UNAVAILABLE, STATE_UNKNOWN)
-        self.entry.async_on_unload(async_track_state_change_event(self.hass, self.cycle_entity_id, self._activity_changed))
+        self.entry.async_on_unload(
+            async_track_state_change_event(self.hass, self.cycle_entity_id, self._activity_changed)
+        )
         entities = er.async_entries_for_device(er.async_get(self.hass), device_id)
         percentages = [
             e.entity_id
@@ -1930,7 +1966,8 @@ class VacuumWatcher(ApplianceWatcher):
         self._runnings = [
             e.entity_id
             for e in entities
-            if e.domain == "binary_sensor" and (e.device_class or e.original_device_class) == BinarySensorDeviceClass.RUNNING
+            if e.domain == "binary_sensor"
+            and (e.device_class or e.original_device_class) == BinarySensorDeviceClass.RUNNING
         ]
         if self._runnings:
             self.entry.async_on_unload(async_track_state_change_event(self.hass, self._runnings, self._running_changed))
@@ -1958,7 +1995,10 @@ class VacuumWatcher(ApplianceWatcher):
                 (
                     e.entity_id
                     for e in entities
-                    if e.domain == domain and not e.disabled and e.translation_key in keys and e.translation_key not in own
+                    if e.domain == domain
+                    and not e.disabled
+                    and e.translation_key in keys
+                    and e.translation_key not in own
                 ),
                 None,
             ):
@@ -1985,7 +2025,9 @@ class VacuumWatcher(ApplianceWatcher):
         device_ids = [device_id]
         device = devices.async_get(device_id)
         for domain, identifier in device.identifiers if device is not None and vacuum.config_entry_id else ():
-            dock = device_by_identifier(devices, (domain, f"{identifier}{VACUUM_DOCK_SUFFIX}"), vacuum.config_entry_id or "")
+            dock = device_by_identifier(
+                devices, (domain, f"{identifier}{VACUUM_DOCK_SUFFIX}"), vacuum.config_entry_id or ""
+            )
             if dock is not None:
                 device_ids.append(dock.id)
         self.fault_ids = {
@@ -2000,7 +2042,9 @@ class VacuumWatcher(ApplianceWatcher):
         if not self.fault_ids or not self.notify_fault:
             return
         kept = self._restored.get("faults")
-        self._faults_told = {k: str(v) for k, v in kept.items() if k in self.fault_ids} if isinstance(kept, dict) else {}
+        self._faults_told = (
+            {k: str(v) for k, v in kept.items() if k in self.fault_ids} if isinstance(kept, dict) else {}
+        )
         self.entry.async_on_unload(
             async_track_state_change_event(self.hass, list(self.fault_ids.values()), self._fault_changed)
         )
@@ -2081,7 +2125,10 @@ class VacuumWatcher(ApplianceWatcher):
                     self.name,
                     context,
                     mobile_only=True,
-                    extra_data={"mobile_push_notification_tag": self._fault_tag(key), "mobile_push_clear_notification": True},
+                    extra_data={
+                        "mobile_push_notification_tag": self._fault_tag(key),
+                        "mobile_push_clear_notification": True,
+                    },
                 )
 
     @callback
