@@ -285,5 +285,5 @@ rules:
     comment: Makes no HTTP requests.
 
   strict-typing:
-    status: todo
-    comment: mypy runs in CI, but without strict = true in pyproject.toml.
+    status: done
+    comment: mypy strict = true in pyproject.toml for the integration, run in CI and by the prek hook.

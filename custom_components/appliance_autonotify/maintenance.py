@@ -133,10 +133,12 @@ class MaintenanceTracker:
         return remove
 
     def _entry(self, entry_id: str) -> dict[str, Any]:
-        return self._data["entries"].setdefault(entry_id, {"items": {}})
+        entries: dict[str, dict[str, Any]] = self._data["entries"]
+        return entries.setdefault(entry_id, {"items": {}})
 
     def _state(self, entry_id: str, key: str) -> dict[str, Any]:
-        return self._entry(entry_id)["items"].setdefault(key, {})
+        items: dict[str, dict[str, Any]] = self._entry(entry_id)["items"]
+        return items.setdefault(key, {})
 
     @callback
     def _changed(self) -> None:
