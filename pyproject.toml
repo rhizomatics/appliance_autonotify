@@ -117,6 +117,20 @@ addopts = [
     "--cov-fail-under=90",
 ]
 
+[tool.mypy]
+# strict for the integration (quality scale strict-typing); the tests as they were, as in camera_autonotify
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_any_generics = false
+warn_return_any = false
+# an entry's state, narrowed by one assert, changed by a reload before the next
+strict_equality = false
+
 [[tool.mypy.overrides]]
 module = ["pytest_homeassistant_custom_component.*", "pytest_homeassistant.*"]
 follow_untyped_imports = true
