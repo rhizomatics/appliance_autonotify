@@ -134,6 +134,16 @@
                             "maintenance_machine_clean": "Czyszczenie urządzenia",
                             "maintenance_condenser": "Czyszczenie skraplacza"
                         }
+                    },
+                    "advanced": {
+                        "name": "Zaawansowane",
+                        "description": "Wczesny dostęp do tego, co jest jeszcze testowane.",
+                        "data": {
+                            "live_actions": "Aktywność na żywo przez akcje na żywo Supernotify (wczesny dostęp)"
+                        },
+                        "data_description": {
+                            "live_actions": "Rozpoczyna, aktualizuje i kończy Aktywność na żywo akcjami na żywo Supernotify, które dbają o jej otwarcie i zamknięcie, zamiast jako część powiadomień. Zawsze jest cicha, więc powiadomienia o starcie i końcu są wysyłane obok niej, jak wybrano powyżej. Wczesny dostęp, do wypróbowania."
+                        }
                     }
                 }
             },

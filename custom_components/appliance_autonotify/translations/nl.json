@@ -134,6 +134,16 @@
                             "maintenance_machine_clean": "Machine reinigen",
                             "maintenance_condenser": "Condensor reinigen"
                         }
+                    },
+                    "advanced": {
+                        "name": "Geavanceerd",
+                        "description": "Vroege toegang tot wat nog wordt uitgeprobeerd.",
+                        "data": {
+                            "live_actions": "Live Activity via de live-acties van Supernotify (vroege toegang)"
+                        },
+                        "data_description": {
+                            "live_actions": "Start, werk bij en beëindig de Live Activity met de live-acties van Supernotify, die het openen en sluiten regelen, in plaats van als deel van de meldingen. Hij is altijd stil, dus start- en eindmeldingen worden ernaast verzonden zoals hierboven gekozen. Vroege toegang, om uit te proberen."
+                        }
                     }
                 }
             },

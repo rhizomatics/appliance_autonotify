@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
-from datetime import timedelta
+from datetime import UTC, timedelta
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
@@ -52,6 +52,7 @@ from .const import (
     CONF_END_MESSAGE,
     CONF_END_TITLE,
     CONF_GRACE_PERIOD,
+    CONF_LIVE_ACTIONS,
     CONF_LIVE_SHOW,
     CONF_LIVE_TIMER,
     CONF_MAINTENANCE,
@@ -183,7 +184,7 @@ from .discovery import companions, cycle_entities, device_type, integration_name
 from .maintenance import DATA_MAINTENANCE, MaintenanceItem, MaintenanceTracker, maintenance_items, translated
 from .platforms import GENERIC, PlatformProfile, profile_for
 from .repairs import async_forget_no_targets, async_report_no_targets
-from .supernotify_api import deliveries_by_transport, supernotify_available
+from .supernotify_api import deliveries_by_transport, live_actions_available, supernotify_available
 from .totals import (
     CycleTotals,
     counts_program,
@@ -280,6 +281,9 @@ class ApplianceWatcher:
         self.notify_progress: bool = entry.options.get(CONF_NOTIFY_PROGRESS, False)
         self.live_timer: bool = entry.options.get(CONF_LIVE_TIMER, LIVE_DEFAULTS[CONF_LIVE_TIMER])
         self.live_show: list[str] = list(entry.options.get(CONF_LIVE_SHOW, LIVE_DEFAULTS[CONF_LIVE_SHOW]))
+        # early access: the Live Activity through Supernotify's live actions, and whether this cycle's has been started
+        self.live_actions: bool = entry.options.get(CONF_LIVE_ACTIONS, LIVE_DEFAULTS[CONF_LIVE_ACTIONS])
+        self._live_started: bool = False
         # the state last shown on the Live Activity, so it's brought up to date as the appliance pauses and carries on
         self.state_shown: str | None = None
         # the program last known, since an appliance may no longer report one by the time its end is told
@@ -735,6 +739,7 @@ class ApplianceWatcher:
             self._stop_live()
             self._live_sent = None
             self._live_opening = None
+            self._live_started = False
             # resent, since to Supernotify a second cycle soon after the first is a repeat to be dropped
             await self._tell(
                 self._text(CONF_START_MESSAGE, self._texts[TEXT_START]),
@@ -743,8 +748,10 @@ class ApplianceWatcher:
                 resend=True,
                 at_once=True,
             )
-            # whatever comes next waits, the first progress being only moments behind the start
-            self._live_opening = dt_util.utcnow() + timedelta(seconds=LIVE_SETTLE)
+            # whatever comes next waits, the first progress being only moments behind the start, which Supernotify's
+            # live actions do for themselves
+            if not self._live_actions:
+                self._live_opening = dt_util.utcnow() + timedelta(seconds=LIVE_SETTLE)
 
     async def _tell(
         self, message: str, ordinary: bool, context: Context, resend: bool = False, at_once: bool = False
@@ -762,10 +769,13 @@ class ApplianceWatcher:
         if ordinary:
             # everywhere, opening or updating the Live Activity on phones as it goes, and not what was sent quietly
             self._live_sent = None
-            await self._supernotify(
-                message, title, context, resend=resend, extra_data=self._live_data(), actions=self._tap_actions()
-            )
-            return
+            if not self._live_actions:
+                await self._supernotify(
+                    message, title, context, resend=resend, extra_data=self._live_data(), actions=self._tap_actions()
+                )
+                return
+            # with the live actions, the Live Activity is no part of the notification, and is brought up to date below
+            await self._supernotify(message, title, context, resend=resend, actions=self._tap_actions())
         self._live_pending = (message, context)
         now = dt_util.utcnow()
         if at_once:
@@ -798,6 +808,9 @@ class ApplianceWatcher:
         if (title, message, data) == self._live_sent:
             return
         self._live_sent = (title, message, data)
+        if self._live_actions:
+            await self._tell_live_action(title, message, data, context)
+            return
         # with nothing to hear, and nothing sent anywhere but to phones
         await self._supernotify(
             message,
@@ -853,11 +866,13 @@ class ApplianceWatcher:
                 integration_name(self.hass, self.profile.platform),
                 self.profile.issue_url,
             )
-        await self._tell_ended(notify, title, message, context)
+        await self._tell_ended(notify, title, message, context, finished=finished)
         if finished:
             await self._maintenance_due(context)
 
-    async def _tell_ended(self, notify: bool, title: str, message: str, context: Context) -> None:
+    async def _tell_ended(
+        self, notify: bool, title: str, message: str, context: Context, finished: bool = True
+    ) -> None:
         async with self._sending:
             # an update sent after the end would open the Live Activity again
             self._stop_live()
@@ -866,14 +881,20 @@ class ApplianceWatcher:
                 if notify:
                     await self._send_message(message, title, context)
                 return
-            # closing the Live Activity is not a notification in itself, so the end is told separately
-            await self._supernotify(
-                message,
-                title,
-                context,
-                mobile_only=True,
-                extra_data={"mobile_push_notification_tag": self.tag, "mobile_push_clear_notification": True},
-            )
+            if self._live_actions:
+                # finished, the Live Activity shows the end for a moment, and aborted it's closed straight away
+                end: dict[str, Any] = {"id": self._live_id} | ({"title": title, "message": message} if finished else {})
+                await self._live_action("live_end", end, context)
+                self._live_started = False
+            else:
+                # closing the Live Activity is not a notification in itself, so the end is told separately
+                await self._supernotify(
+                    message,
+                    title,
+                    context,
+                    mobile_only=True,
+                    extra_data={"mobile_push_notification_tag": self.tag, "mobile_push_clear_notification": True},
+                )
             if notify:
                 tracker = self._tracker
                 # offered once, so anyone who'd want it needn't go looking, and nobody's bothered who wouldn't
@@ -1273,6 +1294,43 @@ class ApplianceWatcher:
             # short, since a longer text leaves the chip with only its icon
             data["critical_text"] = PROGRESS_CHIP.format(progress=progress)
         return data
+
+    @property
+    def _live_actions(self) -> bool:
+        """Whether the Live Activity goes through Supernotify's live actions, which own its opening, updating and
+        closing, as chosen and where Supernotify has them"""
+        return self.live_actions and live_actions_available(self.hass)
+
+    @property
+    def _live_id(self) -> str:
+        """What ties the live actions of a cycle together: the appliance's device, which does one thing at a time and
+        is unique already, or its tag where there's no device"""
+        return self.entry.data.get(CONF_DEVICE_ID) or self.tag
+
+    async def _tell_live_action(self, title: str, message: str, data: dict[str, Any], context: Context) -> None:
+        """The Live Activity as it is now, through Supernotify's live actions, started if it's yet to be this cycle,
+        from what the mobile app would otherwise have been sent"""
+        fields: dict[str, Any] = {"id": self._live_id, "title": title, "message": message, "icon": self.icon}
+        if "progress" in data:
+            fields["progress"] = data["progress"]
+        if "when" in data:
+            fields["finish_at"] = dt_util.utc_from_timestamp(data["when"]).astimezone(UTC).isoformat()
+        if url := dashboard_url(self.hass, self.entry.options.get(CONF_DASHBOARD)):
+            fields["url"] = url
+        if self._live_started:
+            await self._live_action("live_update", fields, context)
+            return
+        if target := self.entry.options.get(CONF_TARGET):
+            fields["target"] = target
+        self._live_started = await self._live_action("live_start", fields, context)
+
+    async def _live_action(self, action: str, data: dict[str, Any], context: Context) -> bool:
+        try:
+            await self.hass.services.async_call(SUPERNOTIFY_DOMAIN, action, data, blocking=True, context=context)
+        except HomeAssistantError:
+            _LOGGER.exception("APPLIANCES Supernotify %s failed for %s", action, self.name)
+            return False
+        return True
 
     async def _supernotify(
         self,

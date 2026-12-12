@@ -49,3 +49,18 @@ What the *Live Activity shows* is whichever of the program, the phase and the st
 Any that says no more than another is left out, such as a vacuum's status of "Returning home" beside its "Returning".
 
 With the timer, the time left counts down on the Lock Screen of an iPhone in place of the message, so what's shown goes in the title beside the name, such as "Dishwasher · Eco 50ºC · Main wash", as much as fits: the program is left out first, then the phase, while the state, there least often and most worth knowing when it is, stays. The message has the progress, such as "40% complete". Turn the timer off to have the name alone as the title, and what's shown in the message, where there's room for all of it.
+
+## Advanced
+
+*Live Activity through Supernotify's live actions* is early access, for trying out, and off by default. It's offered
+with Supernotify v2.21.0 or later. Switched on, the Live Activity is started, updated and ended with Supernotify's
+`live_start`, `live_update` and `live_end` actions, rather than as part of the notifications, and Supernotify takes
+care of opening and closing it, see [Live Activities](https://supernotify.rhizomatics.org.uk/latest/usage/live_activities/).
+
+- The Live Activity is always quiet. *Notify start* and *Notify end* send their notifications beside it, so a phone
+  shows the notification and the Live Activity as two items
+- At the end, the Live Activity shows the end message for 30 seconds before it's closed, or is closed straight away
+  when a cycle is abandoned
+- It goes to the people or phones in *Targets*, where chosen, and otherwise to every phone that can show one.
+  *Deliveries* and *Custom targets* don't apply to it
+- Progress updates leave nothing in Supernotify's archive

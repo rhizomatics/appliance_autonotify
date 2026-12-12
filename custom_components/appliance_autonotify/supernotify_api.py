@@ -14,6 +14,12 @@ def supernotify_available(hass: HomeAssistant) -> bool:
     return hass.services.has_service(SUPERNOTIFY_DOMAIN, "notify")
 
 
+@callback
+def live_actions_available(hass: HomeAssistant) -> bool:
+    """Whether Supernotify has the live actions, from v2.21.0"""
+    return hass.services.has_service(SUPERNOTIFY_DOMAIN, "live_start")
+
+
 async def _enquire(hass: HomeAssistant, action: str, context: Context) -> dict[str, Any]:
     response = await hass.services.async_call(
         SUPERNOTIFY_DOMAIN, action, blocking=True, context=context, return_response=True

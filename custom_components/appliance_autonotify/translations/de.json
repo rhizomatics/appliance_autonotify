@@ -134,6 +134,16 @@
                             "maintenance_machine_clean": "Maschinenreinigung",
                             "maintenance_condenser": "Kondensatorreinigung"
                         }
+                    },
+                    "advanced": {
+                        "name": "Erweitert",
+                        "description": "Früher Zugang zu dem, was noch ausprobiert wird.",
+                        "data": {
+                            "live_actions": "Live-Aktivität über die Live-Aktionen von Supernotify (früher Zugang)"
+                        },
+                        "data_description": {
+                            "live_actions": "Startet, aktualisiert und beendet die Live-Aktivität mit den Live-Aktionen von Supernotify, die sich um das Öffnen und Schließen kümmern, statt als Teil der Benachrichtigungen. Sie ist immer leise, daher werden Start- und End-Benachrichtigungen wie oben gewählt daneben gesendet. Früher Zugang, zum Ausprobieren."
+                        }
                     }
                 }
             },

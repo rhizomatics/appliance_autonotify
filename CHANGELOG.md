@@ -1,3 +1,11 @@
+# 1.3.0
+## ✨ Enhancements
+### Live Activity through Supernotify's live actions (early access)
+- A new *Advanced* section in an appliance's settings can switch its Live Activity over to Supernotify's live actions, from Supernotify v2.21.0, see [Settings](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#advanced)
+  - Supernotify then looks after opening, updating and closing the Live Activity, its wait for an iPhone to be ready included, and progress updates leave nothing in its archive
+  - The Live Activity is always quiet, the start and end notifications being sent beside it as chosen
+  - Off by default, with the Live Activity as before
+
 # 1.2.0
 ## ✨ Enhancements
 ### Robot Vacuum Fault Reporting

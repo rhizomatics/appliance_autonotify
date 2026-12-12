@@ -134,6 +134,16 @@
                             "maintenance_machine_clean": "Limpieza de la máquina",
                             "maintenance_condenser": "Limpieza del condensador"
                         }
+                    },
+                    "advanced": {
+                        "name": "Avanzado",
+                        "description": "Acceso anticipado a lo que aún se está probando.",
+                        "data": {
+                            "live_actions": "Actividad en vivo con las acciones en vivo de Supernotify (acceso anticipado)"
+                        },
+                        "data_description": {
+                            "live_actions": "Inicia, actualiza y termina la Actividad en vivo con las acciones en vivo de Supernotify, que se encargan de abrirla y cerrarla, en lugar de como parte de las notificaciones. Siempre es silenciosa, así que las notificaciones de inicio y fin se envían junto a ella según lo elegido arriba. Acceso anticipado, para probar."
+                        }
                     }
                 }
             },

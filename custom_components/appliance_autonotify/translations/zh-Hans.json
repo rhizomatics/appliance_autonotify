@@ -134,6 +134,16 @@
                             "maintenance_machine_clean": "机器清洁",
                             "maintenance_condenser": "冷凝器清洁"
                         }
+                    },
+                    "advanced": {
+                        "name": "高级",
+                        "description": "抢先体验仍在试用中的功能。",
+                        "data": {
+                            "live_actions": "通过 Supernotify 的实时操作显示实时活动（抢先体验）"
+                        },
+                        "data_description": {
+                            "live_actions": "用 Supernotify 的实时操作开始、更新和结束实时活动，由它负责打开和关闭，而不是作为通知的一部分。它始终静音，因此开始和结束通知会按上面的选择在它旁边发送。抢先体验，供试用。"
+                        }
                     }
                 }
             },
