@@ -134,6 +134,16 @@
                             "maintenance_machine_clean": "Machine clean",
                             "maintenance_condenser": "Condenser clean"
                         }
+                    },
+                    "advanced": {
+                        "name": "Advanced",
+                        "description": "Early access to what's still being tried out.",
+                        "data": {
+                            "live_actions": "Live Activity through Supernotify's live actions (early access)"
+                        },
+                        "data_description": {
+                            "live_actions": "Start, update and end the Live Activity with Supernotify's live actions, which take care of opening and closing it, rather than as part of the notifications. It's always quiet, so start and end notifications are sent beside it as chosen above. Early access, for trying out."
+                        }
                     }
                 }
             },

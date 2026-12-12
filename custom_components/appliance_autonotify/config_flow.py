@@ -35,6 +35,7 @@ from .const import (
     CONF_END_MESSAGE,
     CONF_END_TITLE,
     CONF_GRACE_PERIOD,
+    CONF_LIVE_ACTIONS,
     CONF_LIVE_SHOW,
     CONF_LIVE_TIMER,
     CONF_MAINTENANCE,
@@ -86,7 +87,7 @@ from .dashboards import dashboards
 from .discovery import appliance_beta, appliance_profile, find_appliances, integration_name, plug_switch
 from .maintenance import translated
 from .platforms import profile_for
-from .supernotify_api import deliveries_by_transport, supernotify_available
+from .supernotify_api import deliveries_by_transport, live_actions_available, supernotify_available
 from .words import DATA_WORDS, async_load_words
 
 STEP_POWER = "power"
@@ -95,6 +96,7 @@ STEP_SETTINGS = "settings"
 SECTION_START = "start"
 SECTION_END = "end"
 SECTION_NOTIFY = "notify"
+SECTION_ADVANCED = "advanced"
 SECTION_MAINTENANCE = "maintenance_items"
 
 # a switch or a choice left as it comes isn't a setting either
@@ -221,6 +223,11 @@ async def settings_schema(
         SECTION_END: end,
         SECTION_NOTIFY: notify,
     }
+    if live and live_actions_available(hass):
+        # early access, so out of the way
+        sections[SECTION_ADVANCED] = {
+            vol.Required(CONF_LIVE_ACTIONS, default=LIVE_DEFAULTS[CONF_LIVE_ACTIONS]): BooleanSelector()
+        }
     if maintenance:
         # 0 for an item not to be tracked
         sections[SECTION_MAINTENANCE] = {

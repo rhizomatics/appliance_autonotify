@@ -134,6 +134,16 @@
                             "maintenance_machine_clean": "Pulizia della macchina",
                             "maintenance_condenser": "Pulizia del condensatore"
                         }
+                    },
+                    "advanced": {
+                        "name": "Avanzate",
+                        "description": "Accesso anticipato a ciò che è ancora in prova.",
+                        "data": {
+                            "live_actions": "Attività in tempo reale con le azioni live di Supernotify (accesso anticipato)"
+                        },
+                        "data_description": {
+                            "live_actions": "Avvia, aggiorna e termina l'Attività in tempo reale con le azioni live di Supernotify, che si occupano di aprirla e chiuderla, invece che come parte delle notifiche. È sempre silenziosa, quindi le notifiche di inizio e fine vengono inviate accanto come scelto sopra. Accesso anticipato, da provare."
+                        }
                     }
                 }
             },

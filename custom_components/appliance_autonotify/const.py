@@ -35,7 +35,14 @@ LIVE_SHOW_PROGRAM: Final[str] = "program"
 LIVE_SHOW_PHASE: Final[str] = "phase"
 LIVE_SHOW_STATE: Final[str] = "state"
 LIVE_SHOWS: Final[tuple[str, ...]] = (LIVE_SHOW_PROGRAM, LIVE_SHOW_PHASE, LIVE_SHOW_STATE)
-LIVE_DEFAULTS: Final[dict[str, Any]] = {CONF_LIVE_TIMER: True, CONF_LIVE_SHOW: list(LIVE_SHOWS)}
+# early access: the Live Activity through Supernotify's live actions, which own opening, updating and closing it, in
+# place of mobile push data on its notifications, see Supernotify RFC0005
+CONF_LIVE_ACTIONS: Final[str] = "live_actions"
+LIVE_DEFAULTS: Final[dict[str, Any]] = {
+    CONF_LIVE_TIMER: True,
+    CONF_LIVE_SHOW: list(LIVE_SHOWS),
+    CONF_LIVE_ACTIONS: False,
+}
 # the choices these took over from, the title and what was shown in place of the time left
 CONF_LIVE_TITLE: Final[str] = "live_title"
 CONF_LIVE_DETAIL: Final[str] = "live_detail"
