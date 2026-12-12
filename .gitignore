@@ -18,5 +18,6 @@ support/
 
 # Claude Code: personal permissions stay local; share only deliberate project settings in settings.json
 .claude/settings.local.json
+.vscode/settings.json
 
 **/.DS_Store
