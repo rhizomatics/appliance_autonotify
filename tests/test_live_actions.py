@@ -11,6 +11,8 @@ import yaml
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import device_registry as dr
 
+from custom_components.appliance_autonotify.compat import LINKED_DEVICES
+
 from .conftest import FakeAppliance, add_appliance, mock_supernotify, schema, setup_watcher
 
 # shared with Supernotify, whose tests check it accepts these calls and what it sends phones for them
@@ -38,10 +40,11 @@ async def set_state(hass: HomeAssistant, entity_id: str, state: str) -> None:
 
 
 def _tracker(hass: HomeAssistant) -> dict[str, str]:
-    """The tracker of the one appliance set up: its own device, as the entry registered it"""
+    """The tracker of the one appliance set up: its own device, as the entry registered it, or before Home Assistant
+    had one for each entry, the appliance's"""
     entry = hass.config_entries.async_entries("appliance_autonotify")[0]
-    (own,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
-    return {"tracker_device_id": own.id}
+    own = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return {"tracker_device_id": own[0].id if own else entry.data["device_id"]}
 
 
 async def _setup(
@@ -139,6 +142,7 @@ async def test_with_a_timer_the_program_in_the_title_and_the_message_as_started(
     assert live[1].data == {**_tracker(hass), "progress": 12}
 
 
+@pytest.mark.skipif(not LINKED_DEVICES, reason="no device of its own before a device belonged to one config entry")
 async def test_tracker_is_its_own_device_not_the_integrations(hass: HomeAssistant) -> None:
     appliance, _notified, live = await _setup(hass)
 
@@ -148,8 +152,19 @@ async def test_tracker_is_its_own_device_not_the_integrations(hass: HomeAssistan
     assert "tracker_id" not in live[0].data
 
 
-async def test_tracker_is_its_tag_with_no_device_of_its_own(hass: HomeAssistant) -> None:
+async def test_tracker_is_the_appliances_device_with_none_of_its_own(hass: HomeAssistant) -> None:
     with patch("custom_components.appliance_autonotify.device.LINKED_DEVICES", False):
+        appliance, _notified, live = await _setup(hass)
+        await set_state(hass, appliance.cycle, "run")
+
+    assert live[0].data["tracker_device_id"] == appliance.device_id
+
+
+async def test_tracker_is_its_tag_with_no_device_at_all(hass: HomeAssistant) -> None:
+    with (
+        patch("custom_components.appliance_autonotify.device.LINKED_DEVICES", False),
+        patch("custom_components.appliance_autonotify.watcher.source_device", return_value=None),
+    ):
         appliance, _notified, live = await _setup(hass)
         await set_state(hass, appliance.cycle, "run")
 
