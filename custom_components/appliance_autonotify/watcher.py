@@ -898,7 +898,7 @@ class ApplianceWatcher:
             if self._live_actions:
                 # finished, the Live Activity shows the end for a moment, unless the notification below tells it, and
                 # aborted it's closed straight away
-                end: dict[str, Any] = {"id": self._live_id}
+                end: dict[str, Any] = dict(self._live_tracker)
                 if notify:
                     end["grace_period"] = 0
                 elif finished:
@@ -1321,10 +1321,12 @@ class ApplianceWatcher:
         return self.live_actions and live_actions_available(self.hass)
 
     @property
-    def _live_id(self) -> str:
-        """What ties the live actions of a cycle together: the appliance's device, which does one thing at a time and
-        is unique already, or its tag where there's no device"""
-        return self.entry.data.get(CONF_DEVICE_ID) or self.tag
+    def _live_tracker(self) -> dict[str, str]:
+        """What ties the live actions of a cycle together: the entry's own device for the appliance, which Home
+        Assistant keeps unique and which does one thing at a time, or where there's none, as before Home Assistant had
+        a device for each config entry, its tag"""
+        own = dr.async_entries_for_config_entry(dr.async_get(self.hass), self.entry.entry_id)
+        return {"tracker_device_id": own[0].id} if own else {"tracker_id": self.tag}
 
     async def _tell_live_action(self, title: str, message: str, data: dict[str, Any], context: Context) -> None:
         """The Live Activity as it is now, through Supernotify's live actions, started if it's yet to be this cycle,
@@ -1339,10 +1341,10 @@ class ApplianceWatcher:
         if self._live_started:
             # Supernotify keeps the rest
             changed = {k: v for k, v in fields.items() if self._live_fields.get(k) != v}
-            if changed and await self._live_action("live_update", {"id": self._live_id} | changed, context):
+            if changed and await self._live_action("live_update", self._live_tracker | changed, context):
                 self._live_fields |= changed
             return
-        start = {"id": self._live_id} | fields
+        start = self._live_tracker | fields
         if target := self.entry.options.get(CONF_TARGET):
             start["target"] = target
         self._live_started = await self._live_action("live_start", start, context)

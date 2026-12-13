@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import device_registry as dr
 
 from .conftest import FakeAppliance, add_appliance, mock_supernotify, schema, setup_watcher
 
@@ -36,6 +37,13 @@ async def set_state(hass: HomeAssistant, entity_id: str, state: str) -> None:
     await hass.async_block_till_done()
 
 
+def _tracker(hass: HomeAssistant) -> dict[str, str]:
+    """The tracker of the one appliance set up: its own device, as the entry registered it"""
+    entry = hass.config_entries.async_entries("appliance_autonotify")[0]
+    (own,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return {"tracker_device_id": own.id}
+
+
 async def _setup(
     hass: HomeAssistant, options: dict[str, Any] | None = None
 ) -> tuple[FakeAppliance, list[ServiceCall], list[ServiceCall]]:
@@ -53,7 +61,7 @@ async def test_cycle_through_live_actions(hass: HomeAssistant) -> None:
 
     assert [c.service for c in live] == ["live_start"]
     assert live[0].data == {
-        "id": appliance.device_id,
+        **_tracker(hass),
         "title": "Dishwasher",
         "message": "Dishwasher started",
         "icon": "mdi:dishwasher",
@@ -67,7 +75,7 @@ async def test_cycle_through_live_actions(hass: HomeAssistant) -> None:
 
     update = live[-1]
     assert update.service == "live_update"
-    assert update.data["id"] == appliance.device_id
+    assert update.data["tracker_device_id"] == _tracker(hass)["tracker_device_id"]
     assert update.data["progress"] == 12
     assert update.data["finish_at"] == "2026-10-06T21:44:16+00:00"
     # no quiet notification of its own any more
@@ -77,7 +85,7 @@ async def test_cycle_through_live_actions(hass: HomeAssistant) -> None:
     await set_state(hass, appliance.cycle, "finished")
 
     # closed at once, the end notification being what's seen
-    assert [(c.service, c.data) for c in live] == [("live_end", {"id": appliance.device_id, "grace_period": 0})]
+    assert [(c.service, c.data) for c in live] == [("live_end", {**_tracker(hass), "grace_period": 0})]
     # the end notification as before, and nothing sent to clear the Live Activity
     assert [c.data["message"] for c in notified[1:]] == ["Dishwasher is finished"]
     assert not any("mobile_push_clear_notification" in c.data.get("extra_data", {}) for c in notified)
@@ -90,7 +98,7 @@ async def test_finished_with_no_end_notification_shows_the_end(hass: HomeAssista
     await set_state(hass, appliance.cycle, "finished")
 
     assert [(c.service, c.data) for c in live[1:]] == [
-        ("live_end", {"id": appliance.device_id, "title": "Dishwasher", "message": "Dishwasher is finished"})
+        ("live_end", {**_tracker(hass), "title": "Dishwasher", "message": "Dishwasher is finished"})
     ]
     assert notified == []
 
@@ -104,8 +112,8 @@ async def test_updates_have_only_what_has_changed(hass: HomeAssistant) -> None:
 
     assert [c.service for c in live] == ["live_start", "live_update", "live_update"]
     # with no phase, the message stays the one it started with, the bar showing how far along it is
-    assert live[1].data == {"id": appliance.device_id, "progress": 12}
-    assert live[2].data == {"id": appliance.device_id, "progress": 40}
+    assert live[1].data == {**_tracker(hass), "progress": 12}
+    assert live[2].data == {**_tracker(hass), "progress": 40}
 
 
 async def test_update_message_is_what_it_is_doing(hass: HomeAssistant) -> None:
@@ -115,7 +123,7 @@ async def test_update_message_is_what_it_is_doing(hass: HomeAssistant) -> None:
     hass.states.async_set(appliance.program, "Eco")
     await set_state(hass, appliance.progress, "12")
 
-    assert live[-1].data == {"id": appliance.device_id, "message": "Eco", "progress": 12}
+    assert live[-1].data == {**_tracker(hass), "message": "Eco", "progress": 12}
 
 
 async def test_with_a_timer_the_program_in_the_title_and_the_message_as_started(hass: HomeAssistant) -> None:
@@ -128,7 +136,25 @@ async def test_with_a_timer_the_program_in_the_title_and_the_message_as_started(
 
     assert (live[0].data["title"], live[0].data["message"]) == ("Dishwasher · Eco", "Dishwasher started")
     # no "12% complete", the bar showing that already
-    assert live[1].data == {"id": appliance.device_id, "progress": 12}
+    assert live[1].data == {**_tracker(hass), "progress": 12}
+
+
+async def test_tracker_is_its_own_device_not_the_integrations(hass: HomeAssistant) -> None:
+    appliance, _notified, live = await _setup(hass)
+
+    await set_state(hass, appliance.cycle, "run")
+
+    assert live[0].data["tracker_device_id"] != appliance.device_id
+    assert "tracker_id" not in live[0].data
+
+
+async def test_tracker_is_its_tag_with_no_device_of_its_own(hass: HomeAssistant) -> None:
+    with patch("custom_components.appliance_autonotify.device.LINKED_DEVICES", False):
+        appliance, _notified, live = await _setup(hass)
+        await set_state(hass, appliance.cycle, "run")
+
+    assert "tracker_device_id" not in live[0].data
+    assert live[0].data["tracker_id"]
 
 
 async def test_start_is_only_the_live_activity_unless_asked_for(hass: HomeAssistant) -> None:
@@ -146,7 +172,7 @@ async def test_aborted_cycle_closes_the_live_activity(hass: HomeAssistant) -> No
     await set_state(hass, appliance.cycle, "run")
     await set_state(hass, appliance.cycle, "aborting")
 
-    assert [(c.service, c.data) for c in live[1:]] == [("live_end", {"id": appliance.device_id})]
+    assert [(c.service, c.data) for c in live[1:]] == [("live_end", _tracker(hass))]
     assert notified == []
 
 
