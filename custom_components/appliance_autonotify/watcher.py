@@ -180,6 +180,7 @@ from .const import (
     VACUUM_STATUS_KEYS,
 )
 from .dashboards import dashboard_url
+from .device import source_device
 from .discovery import companions, cycle_entities, device_type, integration_name, is_cycle_entity, role_key
 from .maintenance import DATA_MAINTENANCE, MaintenanceItem, MaintenanceTracker, maintenance_items, translated
 from .platforms import GENERIC, PlatformProfile, profile_for
@@ -1322,11 +1323,12 @@ class ApplianceWatcher:
 
     @property
     def _live_tracker(self) -> dict[str, str]:
-        """What ties the live actions of a cycle together: the entry's own device for the appliance, which Home
-        Assistant keeps unique and which does one thing at a time, or where there's none, as before Home Assistant had
-        a device for each config entry, its tag"""
+        """What ties the live actions of a cycle together: a device Home Assistant keeps unique, which does one thing
+        at a time. The entry's own device for the appliance, or where there's none, as before a device belonged to a
+        single config entry, the one it's watched through, and failing both, its tag"""
         own = dr.async_entries_for_config_entry(dr.async_get(self.hass), self.entry.entry_id)
-        return {"tracker_device_id": own[0].id} if own else {"tracker_id": self.tag}
+        device = own[0] if own else source_device(self.hass, self.entry)
+        return {"tracker_device_id": device.id} if device is not None else {"tracker_id": self.tag}
 
     async def _tell_live_action(self, title: str, message: str, data: dict[str, Any], context: Context) -> None:
         """The Live Activity as it is now, through Supernotify's live actions, started if it's yet to be this cycle,
