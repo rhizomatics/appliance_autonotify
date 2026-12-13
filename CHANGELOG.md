@@ -4,6 +4,7 @@
 - A new *Advanced* section in an appliance's settings can switch its Live Activity over to Supernotify's live actions, from Supernotify v2.21.0, see [Settings](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#advanced)
   - Supernotify then looks after opening, updating and closing the Live Activity, its wait for an iPhone to be ready included, and progress updates leave nothing in its archive
   - The Live Activity is always quiet, the start and end notifications being sent beside it as chosen
+  - Each appliance's Live Activity is tracked by Appliance Auto Notify's own device for it
   - Off by default, with the Live Activity as before
   - Updates have only what has changed, with the phase as the message, or the start message where there's no phase, rather than the percentage the bar already shows, and with *Notify end* on, the Live Activity closes as the end notification arrives, rather than staying beside it for 30 seconds
 
