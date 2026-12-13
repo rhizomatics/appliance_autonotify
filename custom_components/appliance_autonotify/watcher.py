@@ -284,6 +284,8 @@ class ApplianceWatcher:
         # early access: the Live Activity through Supernotify's live actions, and whether this cycle's has been started
         self.live_actions: bool = entry.options.get(CONF_LIVE_ACTIONS, LIVE_DEFAULTS[CONF_LIVE_ACTIONS])
         self._live_started: bool = False
+        # what the live actions were last given, so an update need only say what has changed
+        self._live_fields: dict[str, Any] = {}
         # the state last shown on the Live Activity, so it's brought up to date as the appliance pauses and carries on
         self.state_shown: str | None = None
         # the program last known, since an appliance may no longer report one by the time its end is told
@@ -804,7 +806,15 @@ class ApplianceWatcher:
             return
         message, context = pending
         data = self._live_data()
-        title, message = self._live_title(self._text(CONF_START_TITLE, DEFAULT_TITLE), message, timer="when" in data)
+        fallback = None
+        if self._live_actions:
+            # the bar already shows how far along it is, so the message says what it's doing, or failing that, what it
+            # started with
+            fallback = self._text(CONF_START_MESSAGE, self._texts[TEXT_START])
+            message = self._phase() or fallback
+        title, message = self._live_title(
+            self._text(CONF_START_TITLE, DEFAULT_TITLE), message, timer="when" in data, fallback=fallback
+        )
         if (title, message, data) == self._live_sent:
             return
         self._live_sent = (title, message, data)
@@ -832,10 +842,11 @@ class ApplianceWatcher:
             self._live_pending = None
             self._live_waiting = None
 
-    def _live_title(self, title: str, message: str, timer: bool) -> tuple[str, str]:
+    def _live_title(self, title: str, message: str, timer: bool, fallback: str | None = None) -> tuple[str, str]:
         """The title of a quiet Live Activity update, and its message. With a timer there's no message on the iOS Lock
         Screen, so what's shown goes in the title, as much as there's room for, leaving out the program first and then
-        the phase, and the message has the progress in its place. With no timer the message has it all"""
+        the phase, and the message has the progress in its place, or the fallback where there is one. With no timer the
+        message has it all"""
         if not timer:
             return title, message
         details = [detail for detail in self._details() if detail not in title]
@@ -846,8 +857,11 @@ class ApplianceWatcher:
             details.pop(0)
         if not details:
             return title, message
-        if message == self._phase() and (progress := self._progress()) is not None:
-            message = self._progress_message(progress)
+        if message == self._phase():
+            if fallback is not None:
+                message = fallback
+            elif (progress := self._progress()) is not None:
+                message = self._progress_message(progress)
         return LIVE_TITLE.format(title=title, phase=LIVE_SEPARATOR.join(details)), message
 
     async def _ended(self, finished: bool, context: Context) -> None:
@@ -882,8 +896,13 @@ class ApplianceWatcher:
                     await self._send_message(message, title, context)
                 return
             if self._live_actions:
-                # finished, the Live Activity shows the end for a moment, and aborted it's closed straight away
-                end: dict[str, Any] = {"id": self._live_id} | ({"title": title, "message": message} if finished else {})
+                # finished, the Live Activity shows the end for a moment, unless the notification below tells it, and
+                # aborted it's closed straight away
+                end: dict[str, Any] = {"id": self._live_id}
+                if notify:
+                    end["grace_period"] = 0
+                elif finished:
+                    end |= {"title": title, "message": message}
                 await self._live_action("live_end", end, context)
                 self._live_started = False
             else:
@@ -1310,7 +1329,7 @@ class ApplianceWatcher:
     async def _tell_live_action(self, title: str, message: str, data: dict[str, Any], context: Context) -> None:
         """The Live Activity as it is now, through Supernotify's live actions, started if it's yet to be this cycle,
         from what the mobile app would otherwise have been sent"""
-        fields: dict[str, Any] = {"id": self._live_id, "title": title, "message": message, "icon": self.icon}
+        fields: dict[str, Any] = {"title": title, "message": message, "icon": self.icon}
         if "progress" in data:
             fields["progress"] = data["progress"]
         if "when" in data:
@@ -1318,11 +1337,16 @@ class ApplianceWatcher:
         if url := dashboard_url(self.hass, self.entry.options.get(CONF_DASHBOARD)):
             fields["url"] = url
         if self._live_started:
-            await self._live_action("live_update", fields, context)
+            # Supernotify keeps the rest
+            changed = {k: v for k, v in fields.items() if self._live_fields.get(k) != v}
+            if changed and await self._live_action("live_update", {"id": self._live_id} | changed, context):
+                self._live_fields |= changed
             return
+        start = {"id": self._live_id} | fields
         if target := self.entry.options.get(CONF_TARGET):
-            fields["target"] = target
-        self._live_started = await self._live_action("live_start", fields, context)
+            start["target"] = target
+        self._live_started = await self._live_action("live_start", start, context)
+        self._live_fields = fields if self._live_started else {}
 
     async def _live_action(self, action: str, data: dict[str, Any], context: Context) -> bool:
         try:
