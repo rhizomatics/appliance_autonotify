@@ -5,6 +5,7 @@
   - Supernotify then looks after opening, updating and closing the Live Activity, its wait for an iPhone to be ready included, and progress updates leave nothing in its archive
   - The Live Activity is always quiet, the start and end notifications being sent beside it as chosen
   - Off by default, with the Live Activity as before
+  - Updates have only what has changed, with the phase as the message, or the start message where there's no phase, rather than the percentage the bar already shows, and with *Notify end* on, the Live Activity closes as the end notification arrives, rather than staying beside it for 30 seconds
 
 # 1.2.0
 ## ✨ Enhancements

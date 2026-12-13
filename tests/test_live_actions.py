@@ -76,12 +76,59 @@ async def test_cycle_through_live_actions(hass: HomeAssistant) -> None:
 
     await set_state(hass, appliance.cycle, "finished")
 
-    assert [(c.service, c.data) for c in live] == [
-        ("live_end", {"id": appliance.device_id, "title": "Dishwasher", "message": "Dishwasher is finished"})
-    ]
+    # closed at once, the end notification being what's seen
+    assert [(c.service, c.data) for c in live] == [("live_end", {"id": appliance.device_id, "grace_period": 0})]
     # the end notification as before, and nothing sent to clear the Live Activity
     assert [c.data["message"] for c in notified[1:]] == ["Dishwasher is finished"]
     assert not any("mobile_push_clear_notification" in c.data.get("extra_data", {}) for c in notified)
+
+
+async def test_finished_with_no_end_notification_shows_the_end(hass: HomeAssistant) -> None:
+    appliance, notified, live = await _setup(hass, {"notify_end": False})
+
+    await set_state(hass, appliance.cycle, "run")
+    await set_state(hass, appliance.cycle, "finished")
+
+    assert [(c.service, c.data) for c in live[1:]] == [
+        ("live_end", {"id": appliance.device_id, "title": "Dishwasher", "message": "Dishwasher is finished"})
+    ]
+    assert notified == []
+
+
+async def test_updates_have_only_what_has_changed(hass: HomeAssistant) -> None:
+    appliance, _notified, live = await _setup(hass, {"dashboard": None})
+
+    await set_state(hass, appliance.cycle, "run")
+    await set_state(hass, appliance.progress, "12")
+    await set_state(hass, appliance.progress, "40")
+
+    assert [c.service for c in live] == ["live_start", "live_update", "live_update"]
+    # with no phase, the message stays the one it started with, the bar showing how far along it is
+    assert live[1].data == {"id": appliance.device_id, "progress": 12}
+    assert live[2].data == {"id": appliance.device_id, "progress": 40}
+
+
+async def test_update_message_is_what_it_is_doing(hass: HomeAssistant) -> None:
+    appliance, _notified, live = await _setup(hass, {"dashboard": None})
+    await set_state(hass, appliance.cycle, "run")
+
+    hass.states.async_set(appliance.program, "Eco")
+    await set_state(hass, appliance.progress, "12")
+
+    assert live[-1].data == {"id": appliance.device_id, "message": "Eco", "progress": 12}
+
+
+async def test_with_a_timer_the_program_in_the_title_and_the_message_as_started(hass: HomeAssistant) -> None:
+    appliance, _notified, live = await _setup(hass, {"dashboard": None})
+    hass.states.async_set(appliance.program, "Eco")
+    hass.states.async_set(appliance.finish_time, "2026-10-06T21:44:16+00:00")
+    await set_state(hass, appliance.cycle, "run")
+
+    await set_state(hass, appliance.progress, "12")
+
+    assert (live[0].data["title"], live[0].data["message"]) == ("Dishwasher · Eco", "Dishwasher started")
+    # no "12% complete", the bar showing that already
+    assert live[1].data == {"id": appliance.device_id, "progress": 12}
 
 
 async def test_start_is_only_the_live_activity_unless_asked_for(hass: HomeAssistant) -> None:
@@ -180,17 +227,17 @@ def _shape(steps: list[dict[str, Any]]) -> tuple[list[str], dict[str, set[str]]]
 
 
 @pytest.mark.parametrize(
-    ("cycle", "finish_time", "progress", "finished"),
+    ("cycle", "finish_time", "progress", "finished", "notify_end"),
     [
-        ("finish_time", "2026-10-06T21:44:16+00:00", "40", True),
-        ("progress_only", None, "60", True),
-        ("neither", None, None, False),
+        ("finish_time", "2026-10-06T21:44:16+00:00", "40", True, False),
+        ("progress_only", None, "60", True, True),
+        ("neither", None, None, False, True),
     ],
 )
 async def test_calls_have_the_shape_shared_with_supernotify(
-    hass: HomeAssistant, cycle: str, finish_time: str | None, progress: str | None, finished: bool
+    hass: HomeAssistant, cycle: str, finish_time: str | None, progress: str | None, finished: bool, notify_end: bool
 ) -> None:
-    appliance, _notified, live = await _setup(hass, {"dashboard": None})
+    appliance, _notified, live = await _setup(hass, {"dashboard": None, "notify_end": notify_end})
     expected_actions, expected_fields = _shape(LIVE_CALLS[cycle])
 
     await set_state(hass, appliance.cycle, "run")
@@ -211,6 +258,7 @@ async def test_calls_have_the_shape_shared_with_supernotify(
     assert ("finish_at" in updates) is ("finish_at" in expected_fields["live_update"])
     assert ("progress" in updates) is ("progress" in expected_fields["live_update"])
     assert ("message" in fields["live_end"]) is ("message" in expected_fields["live_end"])
+    assert ("grace_period" in fields["live_end"]) is ("grace_period" in expected_fields["live_end"])
 
 
 def test_shared_calls_kept_in_step_with_supernotify() -> None:

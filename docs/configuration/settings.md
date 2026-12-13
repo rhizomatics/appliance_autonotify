@@ -59,8 +59,11 @@ care of opening and closing it, see [Live Activities](https://supernotify.rhizom
 
 - The Live Activity is always quiet. *Notify start* and *Notify end* send their notifications beside it, so a phone
   shows the notification and the Live Activity as two items
-- At the end, the Live Activity shows the end message for 30 seconds before it's closed, or is closed straight away
-  when a cycle is abandoned
+- At the end, the Live Activity is closed straight away when *Notify end* sends its notification, which is what's
+  seen and kept. Otherwise it shows the end message for 30 seconds before it's closed. A cycle abandoned closes it
+  straight away
+- Each update sends Supernotify only what has changed, such as the progress or the phase. The message says what the
+  appliance is doing, or where it doesn't say, keeps the start message, the bar already showing how far along it is
 - It goes to the people or phones in *Targets*, where chosen, and otherwise to every phone that can show one.
   *Deliveries* and *Custom targets* don't apply to it
 - Progress updates leave nothing in Supernotify's archive
