@@ -8,6 +8,14 @@
 // appliance's config entry, worked out in strategy.py, so a tap on a
 // notification opens it and renaming the appliance doesn't break that.
 //
+// Each tab is meant as a version of the appliance's device page in Settings for
+// the whole household, not only admins, with some tweaks for appliances.
+//
+// At the top of each tab, badges of what the appliance is doing, as near the same
+// for every appliance as it has something to show (strategy.py's badges), and for
+// a robot vacuum, Vacuum Card (denysdovhan/vacuum-card) as its main card where
+// it's installed, or else a tile with its controls.
+//
 // The integration never writes to a dashboard. "Take control" turns this into an
 // ordinary dashboard with the same cards, which is then the user's, and which
 // gets no tabs for appliances added after.
@@ -24,6 +32,42 @@ const section = (heading, cards) =>
   cards.length ? [{ type: "grid", cards: [{ type: "heading", heading, heading_style: "title" }, ...cards] }] : [];
 
 const markdown = (content) => ({ type: "markdown", text_only: true, content });
+
+const entityBadge = (entity) => ({
+  type: "entity",
+  entity,
+  show_name: true,
+  show_state: true,
+  show_icon: true,
+  name: { type: "entity" },
+});
+
+const VACUUM_CARD = "vacuum-card";
+const VACUUM_COMMANDS = ["start_pause", "stop", "return_home", "locate", "clean_spot"];
+
+/** A robot vacuum's main card, and the entities it shows, so they aren't shown again */
+function vacuumCards(hass, vacuum, cards) {
+  if (!vacuum || !hass.states[vacuum.entity]) return { cards: [], shown: [] };
+  const shown = [vacuum.entity];
+  const found = [];
+  if (cards.includes(VACUUM_CARD) || customElements.get(VACUUM_CARD)) {
+    found.push({
+      type: `custom:${VACUUM_CARD}`,
+      entity: vacuum.entity,
+      ...(vacuum.battery ? { battery_entity: vacuum.battery } : {}),
+      ...(vacuum.camera ? { map: vacuum.camera } : {}),
+    });
+    if (vacuum.camera) shown.push(vacuum.camera);
+  } else {
+    found.push({ ...tile(vacuum.entity), features: [{ type: "vacuum-commands", commands: VACUUM_COMMANDS }] });
+  }
+  // a map that's only an image, which Vacuum Card can't show
+  if (vacuum.map && !vacuum.camera && hass.states[vacuum.map]) {
+    found.push({ type: "picture-entity", entity: vacuum.map, show_state: false, show_name: false });
+    shown.push(vacuum.map);
+  }
+  return { cards: found, shown };
+}
 
 // Shown on every tab, so it is still there, and still true, once the user takes control
 const NOTE = markdown(
@@ -47,22 +91,58 @@ const navigateBadge = (text, icon, path) => ({
   tap_action: { action: "navigate", navigation_path: path },
 });
 
+// Grouped as a device's page in Settings groups them (the frontend's
+// computeDeviceEntityCategory, with its SENSOR_ENTITIES and ASSIST_ENTITIES),
+// with its section names, in its order
+const SENSOR_DOMAINS = ["sensor", "binary_sensor", "calendar", "camera", "device_tracker", "image", "weather"];
+const ASSIST_DOMAINS = ["assist_satellite", "conversation", "stt", "tts"];
+const SECTIONS = [
+  ["control", "Controls"],
+  ["sensor", "Sensors"],
+  ["notify", "Notifiers"],
+  ["event", "Events"],
+  ["assist", "Assist"],
+  ["config", "Configuration"],
+  ["diagnostic", "Diagnostic"],
+];
+
+function entityCategory(entity) {
+  const domain = entity.entity_id.split(".")[0];
+  if (ASSIST_DOMAINS.includes(domain)) return "assist";
+  if (domain === "event" || domain === "notify") return domain;
+  if (entity.entity_category) return entity.entity_category;
+  return SENSOR_DOMAINS.includes(domain) ? "sensor" : "control";
+}
+
+// The device page's Activity: the logbook of the devices, their own entries and
+// their entities', over the last day, each named by its entity
+const ACTIVITY_HOURS = 24;
+const activity = (hass, deviceIds) =>
+  deviceIds.length && (hass.config?.components || []).includes("logbook")
+    ? [{ type: "logbook", target: { device_id: deviceIds }, hours_to_show: ACTIVITY_HOURS, name_detail: "entity" }]
+    : [];
+
 /** The entities of these devices that are shown, as the frontend's registry has them, by category */
 function deviceEntities(hass, deviceIds) {
-  const found = { primary: [], config: [], diagnostic: [] };
+  const found = Object.fromEntries(SECTIONS.map(([category]) => [category, []]));
   for (const entity of Object.values(hass.entities || {})) {
     if (!deviceIds.includes(entity.device_id) || entity.hidden || !hass.states[entity.entity_id]) continue;
-    (found[entity.entity_category] || found.primary).push(entity.entity_id);
+    (found[entityCategory(entity)] || found.control).push(entity.entity_id);
   }
   return found;
 }
 
-function applianceView(hass, appliance, maintenanceEntity) {
+function applianceView(hass, appliance, maintenanceEntity, cards) {
   const deviceIds = [appliance.device_id, ...appliance.own_device_ids].filter(Boolean);
   const entities = deviceEntities(hass, deviceIds);
   const admin = Boolean(hass.user && hass.user.is_admin);
+  const states = (appliance.badges || []).filter((id) => hass.states[id]);
+  const main = vacuumCards(hass, appliance.vacuum, cards);
+  // what's in a badge or the main card isn't repeated as a tile
+  const shown = new Set([...states, ...main.shown]);
+  const tiles = (ids) => ids.filter((id) => !shown.has(id)).map(tile);
   // pages in Settings, which only an admin can open
-  const badges = admin
+  const links = admin
     ? [
         ...(appliance.device_id
           ? [navigateBadge("Device", "mdi:devices", `/config/devices/device/${appliance.device_id}`)]
@@ -75,6 +155,7 @@ function applianceView(hass, appliance, maintenanceEntity) {
         helpBadge,
       ]
     : [helpBadge];
+  const badges = [...states.map(entityBadge), ...links];
   const maintenance =
     appliance.maintenance && maintenanceEntity && hass.states[maintenanceEntity]
       ? [{ type: "todo-list", entity: maintenanceEntity, hide_completed: true }]
@@ -90,10 +171,13 @@ function applianceView(hass, appliance, maintenanceEntity) {
     badges,
     sections: [
       ...gone,
-      ...section("Status", entities.primary.map(tile)),
-      ...section("Maintenance", maintenance),
-      ...section("Settings", entities.config.map(tile)),
-      ...section("Diagnostics", entities.diagnostic.map(tile)),
+      ...(main.cards.length ? [{ type: "grid", column_span: 2, cards: main.cards }] : []),
+      ...SECTIONS.flatMap(([category, heading]) => [
+        ...section(heading, tiles(entities[category])),
+        // the maintenance list with what the appliance reports, ahead of its settings
+        ...(category === "sensor" ? section("Maintenance", maintenance) : []),
+      ]),
+      ...section("Activity", activity(hass, deviceIds)),
       { type: "grid", column_span: 4, cards: [NOTE] },
     ],
   };
@@ -135,7 +219,8 @@ class ApplianceAutoNotifyDashboardStrategy extends HTMLElement {
         ],
       };
     }
-    return { title, views: found.appliances.map((a) => applianceView(hass, a, found.maintenance_entity)) };
+    const cards = found.cards || [];
+    return { title, views: found.appliances.map((a) => applianceView(hass, a, found.maintenance_entity, cards)) };
   }
 }
 

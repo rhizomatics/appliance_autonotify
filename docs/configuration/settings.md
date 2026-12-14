@@ -37,7 +37,23 @@ Appliance AutoNotify offers a dashboard with a tab for each appliance, from Home
 1. Go to **Settings → Dashboards**, or follow the link in an appliance's settings: [![Open your Home Assistant instance and show your dashboards.](https://my.home-assistant.io/badges/lovelace_dashboards.svg)](https://my.home-assistant.io/redirect/lovelace_dashboards/)
 2. Choose **Add dashboard**, and under **Community dashboards**, *Appliance AutoNotify*. It comes titled *Appliances*, which can be changed.
 
-Each appliance's tab has what its own device has: its state and other sensors, its settings, its diagnostics, and its maintenance list where *Maintenance* is on. For admins, there are also links to the appliance's device page and to its Appliance AutoNotify settings.
+Each appliance's tab has, at the top, badges of what it's doing, as near the same for every appliance as it has something to show:
+
+| Appliance | Badges |
+| --- | --- |
+| Robot vacuum | the vacuum, its status, battery, cleaning mode, cleaning time, area cleaned, progress and the room it's in |
+| Others | their state, stage, program, time taken, progress and when they'll finish, and a battery where they have one |
+| Known by its power | the power, its smart plug, and the energy it has used where the plug measures that |
+
+For admins, links to the appliance's device page and to its Appliance AutoNotify settings follow them.
+
+A robot vacuum's main card is [Vacuum Card](https://github.com/denysdovhan/vacuum-card), where it's installed from the Marketplace, with its battery and, for a vacuum whose map is a camera, its map. Without it, it's a tile with the vacuum's controls. A map that's only an image, as Roborock's is, is shown beside it.
+
+The rest of the appliance's entities follow, grouped as on its device page in Settings: *Controls*, such as switches and buttons, then *Sensors*, its maintenance list where *Maintenance* is on, and then *Configuration* and *Diagnostic*. Nothing in a badge or the main card is shown again.
+
+Last comes *Activity*, as on the device page: what the appliance and its entities have done over the last day.
+
+So each tab is much like the appliance's device page in Settings, which only admins can open, for everyone in the household.
 
 Taps go to an appliance's own tab without anything being chosen, see [Picked Up Later](#picked-up-later). A tab's address comes from the appliance's entry in Appliance AutoNotify, not its name, so renaming an appliance doesn't break it.
 

@@ -561,6 +561,16 @@ VACUUM_PROGRAM_KEYS: Final[tuple[str, ...]] = ("cleaning_mode",)
 # translation keys of a vacuum's progress, as Roborock's Cleaning progress is, which it leaves at 100 from the cleaning
 # before till a moment after setting off
 VACUUM_PROGRESS_KEYS: Final[tuple[str, ...]] = ("clean_percent",)
+# translation keys of how long a vacuum's cleaning has taken, the area it has cleaned and the room it's in, as Roborock
+# has them, shown on its tab of the appliance dashboard
+VACUUM_CLEANING_TIME_KEYS: Final[tuple[str, ...]] = ("cleaning_time",)
+VACUUM_AREA_KEYS: Final[tuple[str, ...]] = ("cleaning_area",)
+VACUUM_ROOM_KEYS: Final[tuple[str, ...]] = ("current_room",)
+# translation keys of an image of a vacuum's map, as Roborock's is
+VACUUM_MAP_KEYS: Final[tuple[str, ...]] = ("map",)
+# cards from the Marketplace the appliance dashboard makes use of where they're installed, by the file each is loaded
+# from as a dashboard resource: Vacuum Card (denysdovhan/vacuum-card) as a vacuum's main card
+CUSTOM_CARDS: Final[dict[str, str]] = {"vacuum-card": "vacuum-card.js"}
 # sensors of what's wrong with the vacuum or its dock, by translation key, as Roborock has them
 VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
 # added to the identifier of a vacuum for that of its dock, where that's a device of its own, as Roborock has it

@@ -26,6 +26,10 @@ app opens wherever it was last.
 - **Never written to**. The integration never writes to a dashboard, so nothing the user has changed is ever
   overwritten. With the built-in **Take control**, Home Assistant replaces the strategy with an ordinary dashboard
   holding the same cards, which is then the user's to edit.
+- **The device page for everyone**. Each tab is meant as a version of the appliance's device page in Settings,
+  which only admins can open, for the whole household, with some tweaks for appliances: badges of what it's doing
+  at the top, a better main card where there's one, such as Vacuum Card for a robot vacuum, its entities grouped as
+  the device page groups them, and its Activity.
 - **A tab for each appliance**. Each appliance gets its own tab, or *view*, built from the appliance's own device and
   the Appliance AutoNotify device linked to it. A view has its own URL, `/<dashboard>/<view>`, so a tap can open the
   right tab and one dashboard can serve every appliance, with no clutter of one dashboard per appliance in the

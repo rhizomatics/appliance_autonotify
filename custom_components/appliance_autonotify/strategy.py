@@ -3,25 +3,50 @@ for each appliance each time the dashboard opens, so that nothing is ever writte
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlparse
 
 from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import CONF_TYPE
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
 
 from .compat import DASHBOARD_STRATEGIES, vol
-from .const import CONF_MAINTENANCE, DOMAIN
+from .const import (
+    CONF_MAINTENANCE,
+    CUSTOM_CARDS,
+    DOMAIN,
+    ELAPSED_TIME_KEY,
+    FINISH_TIME_KEY,
+    LOVELACE_DOMAIN,
+    PROGRAM_KEYS,
+    PROGRESS_KEY,
+    REMAINING_TIME_KEY,
+    STAGE_KEY,
+    TOTAL_TIME_KEY,
+    TYPE_POWER,
+    TYPE_VACUUM,
+    VACUUM_AREA_KEYS,
+    VACUUM_CLEANING_TIME_KEYS,
+    VACUUM_MAP_KEYS,
+    VACUUM_ROOM_KEYS,
+)
 from .dashboards import appliance_entries, appliance_name, appliance_tab
 from .device import source_device
+from .totals import energy_entity_id
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from homeassistant.components.websocket_api import ActiveConnection
+    from homeassistant.config_entries import ConfigEntry
 
 STRATEGY_JS = Path(__file__).parent / "frontend" / "appliance-autonotify-dashboard.js"
 STRATEGY_URL = f"/{DOMAIN}/appliance-autonotify-dashboard.js"
@@ -40,9 +65,103 @@ async def async_register_strategy(hass: HomeAssistant) -> None:
     add_extra_js_url(hass, f"{STRATEGY_URL}?v={integration.version}")
 
 
-def appliances(hass: HomeAssistant) -> dict[str, Any]:
+async def installed_cards(hass: HomeAssistant) -> list[str]:
+    """Which of the cards the dashboard makes use of are installed, by their being loaded as dashboard resources, which
+    is how the Marketplace installs them"""
+    resources = getattr(hass.data.get(LOVELACE_DOMAIN), "resources", None)
+    if resources is None:
+        return []
+    try:
+        await resources.async_get_info()
+        urls = [str(item.get("url") or "") for item in resources.async_items() or []]
+    except HomeAssistantError:
+        return []
+    files = {PurePosixPath(urlparse(url).path).name for url in urls}
+    return [card for card, file in CUSTOM_CARDS.items() if file in files]
+
+
+def _keyed(entities: Iterable[er.RegistryEntry], domain: str, keys: tuple[str, ...]) -> str | None:
+    """The entity of a domain with one of these translation keys"""
+    return next((e.entity_id for e in entities if e.domain == domain and e.translation_key in keys), None)
+
+
+def _battery(entities: Iterable[er.RegistryEntry]) -> str | None:
+    return next(
+        (
+            e.entity_id
+            for e in entities
+            if e.domain == "sensor" and (e.device_class or e.original_device_class) == SensorDeviceClass.BATTERY
+        ),
+        None,
+    )
+
+
+def badges(hass: HomeAssistant, entry: ConfigEntry) -> list[str]:
+    """What the appliance is doing, at the top of its tab, as near the same for every appliance as there's something
+    of its to show: for a robot vacuum, itself, its status, battery, cleaning mode, cleaning time, the area cleaned, its
+    progress and the room it's in; for others, their state, stage, battery, program, time taken, progress and when
+    they'll finish; and for one known by its power, the power, its plug and the energy it has used"""
+    watcher = getattr(entry, "runtime_data", None)
+    source = source_device(hass, entry)
+    if watcher is None or source is None:
+        return []
+    entities = [e for e in er.async_entries_for_device(er.async_get(hass), source.id) if not e.disabled]
+    ids: dict[str, str] = getattr(watcher, "entity_ids", {})
+    program = next((ids[key] for key in PROGRAM_KEYS if key in ids), None)
+    kind = entry.data.get(CONF_TYPE)
+    if kind == TYPE_POWER:
+        found = [
+            getattr(watcher, "power_entity_id", None),
+            getattr(watcher, "switch_entity_id", None),
+            _battery(entities),
+            energy_entity_id(hass, source.id),
+        ]
+    elif kind == TYPE_VACUUM:
+        found = [
+            watcher.cycle_entity_id,
+            ids.get(STAGE_KEY),
+            _battery(entities),
+            program,
+            _keyed(entities, "sensor", VACUUM_CLEANING_TIME_KEYS),
+            _keyed(entities, "sensor", VACUUM_AREA_KEYS),
+            ids.get(PROGRESS_KEY),
+            _keyed(entities, "sensor", VACUUM_ROOM_KEYS),
+        ]
+    else:
+        found = [
+            watcher.cycle_entity_id,
+            ids.get(STAGE_KEY),
+            _battery(entities),
+            program,
+            ids.get(ELAPSED_TIME_KEY) or ids.get(TOTAL_TIME_KEY),
+            ids.get(PROGRESS_KEY),
+            ids.get(FINISH_TIME_KEY) or ids.get(REMAINING_TIME_KEY),
+        ]
+    # each once, the stage of some being the state itself
+    return list(dict.fromkeys(entity_id for entity_id in found if entity_id))
+
+
+def vacuum_card(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str] | None:
+    """What a robot vacuum's main card shows: the vacuum, its battery, and its map, as a camera where Vacuum Card can
+    stream it, or else an image"""
+    watcher = getattr(entry, "runtime_data", None)
+    source = source_device(hass, entry)
+    if entry.data.get(CONF_TYPE) != TYPE_VACUUM or watcher is None or source is None or not watcher.cycle_entity_id:
+        return None
+    entities = [e for e in er.async_entries_for_device(er.async_get(hass), source.id) if not e.disabled]
+    card = {
+        "entity": watcher.cycle_entity_id,
+        "battery": _battery(entities),
+        "camera": next((e.entity_id for e in entities if e.domain == "camera"), None),
+        "map": _keyed(entities, "image", VACUUM_MAP_KEYS),
+    }
+    return {key: value for key, value in card.items() if value}
+
+
+async def appliances(hass: HomeAssistant) -> dict[str, Any]:
     """What the strategy builds its tabs from: each appliance, with the device it's watched through and the device of
-    its own linked to it, and the maintenance list they share"""
+    its own linked to it, what it's doing for its badges, and the maintenance list they share, with the cards installed
+    that it can make use of"""
     devices = dr.async_get(hass)
     found: list[dict[str, Any]] = []
     for entry in appliance_entries(hass):
@@ -57,13 +176,16 @@ def appliances(hass: HomeAssistant) -> dict[str, Any]:
             "device_id": source.id if source is not None else None,
             "own_device_ids": own,
             "maintenance": bool(entry.options.get(CONF_MAINTENANCE)),
+            "badges": badges(hass, entry),
+            "vacuum": vacuum_card(hass, entry),
         })
     maintenance = er.async_get(hass).async_get_entity_id("todo", DOMAIN, "maintenance")
-    return {"appliances": found, "maintenance_entity": maintenance}
+    return {"appliances": found, "maintenance_entity": maintenance, "cards": await installed_cards(hass)}
 
 
 @websocket_api.websocket_command({vol.Required("type"): WS_APPLIANCES})
-@callback
-def ws_appliances(hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]) -> None:
-    """For any user, since the dashboard is for the household: only names and devices the frontend already has"""
-    connection.send_result(msg["id"], appliances(hass))
+@websocket_api.async_response
+async def ws_appliances(hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]) -> None:
+    """For any user, since the dashboard is for the household: only names, devices and entities the frontend already
+    has"""
+    connection.send_result(msg["id"], await appliances(hass))

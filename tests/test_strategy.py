@@ -3,22 +3,33 @@ JavaScript, so it isn't tested here."""
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantHTTP
 from homeassistant.config_entries import ConfigEntryDisabler
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from custom_components.appliance_autonotify import strategy
 from custom_components.appliance_autonotify.compat import LINKED_DEVICES
 from custom_components.appliance_autonotify.const import DOMAIN
-from custom_components.appliance_autonotify.strategy import STRATEGY_JS, STRATEGY_URL, ws_appliances
+from custom_components.appliance_autonotify.strategy import (
+    STRATEGY_JS,
+    STRATEGY_URL,
+    badges,
+    installed_cards,
+    vacuum_card,
+    ws_appliances,
+)
 from tests.ha_testing import MockConfigEntry, WebSocketGenerator
 
 from .conftest import add_appliance, setup_watcher
+from .test_vacuum import add_sensor, add_vacuum, setup_vacuum
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -88,6 +99,14 @@ async def test_appliances_are_listed_for_the_strategy(hass: HomeAssistant, hass_
                 "device_id": dishwasher_appliance.device_id,
                 "own_device_ids": own[dishwasher.entry_id],
                 "maintenance": False,
+                # its state, program, progress and when it'll finish, as a robot vacuum has its own
+                "badges": [
+                    dishwasher_appliance.cycle,
+                    dishwasher_appliance.program,
+                    dishwasher_appliance.progress,
+                    dishwasher_appliance.finish_time,
+                ],
+                "vacuum": None,
             },
             {
                 "entry_id": washer.entry_id,
@@ -98,9 +117,92 @@ async def test_appliances_are_listed_for_the_strategy(hass: HomeAssistant, hass_
                 "device_id": washer_appliance.device_id,
                 "own_device_ids": own[washer.entry_id],
                 "maintenance": True,
+                "badges": [
+                    washer_appliance.cycle,
+                    washer_appliance.program,
+                    washer_appliance.progress,
+                    washer_appliance.finish_time,
+                ],
+                "vacuum": None,
             },
         ],
         "maintenance_entity": None,
+        "cards": [],
     }
     # the device of its own, linked to the appliance's, where devices are linked
     assert bool(own[dishwasher.entry_id]) is LINKED_DEVICES
+
+
+async def test_vacuum_has_badges_and_a_main_card(hass: HomeAssistant) -> None:
+    device_id, vacuum = add_vacuum(hass)
+    # as Roborock has them
+    status = add_sensor(hass, device_id, "sensor", "status", "enum", translation_key="status")
+    battery = add_sensor(hass, device_id, "sensor", "battery", "battery", "%")
+    mode = add_sensor(hass, device_id, "select", "cleaning_mode", None, translation_key="cleaning_mode")
+    time = add_sensor(hass, device_id, "sensor", "cleaning_time", "duration", "min", translation_key="cleaning_time")
+    area = add_sensor(hass, device_id, "sensor", "cleaning_area", None, "m²", translation_key="cleaning_area")
+    progress = add_sensor(hass, device_id, "sensor", "clean_percent", None, "%", translation_key="clean_percent")
+    room = add_sensor(hass, device_id, "sensor", "current_room", "enum", translation_key="current_room")
+    picture = add_sensor(hass, device_id, "image", "map", None, translation_key="map")
+    entry = await setup_vacuum(hass, device_id)
+
+    assert badges(hass, entry) == [vacuum, status, battery, mode, time, area, progress, room]
+    # its map only an image, which Vacuum Card can't stream
+    assert vacuum_card(hass, entry) == {"entity": vacuum, "battery": battery, "map": picture}
+
+    # or one it can
+    camera = add_sensor(hass, device_id, "camera", "live_map", None)
+    assert vacuum_card(hass, entry) == {"entity": vacuum, "battery": battery, "camera": camera, "map": picture}
+
+
+async def test_power_monitored_appliance_has_its_power_for_badges(hass: HomeAssistant) -> None:
+    plug = MockConfigEntry(domain="shelly")
+    plug.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=plug.entry_id, identifiers={("shelly", "plug")})
+    entities = er.async_get(hass)
+    power = entities.async_get_or_create(
+        "sensor", "shelly", "power", device_id=device.id, config_entry=plug, original_device_class="power"
+    ).entity_id
+    switch = entities.async_get_or_create("switch", "shelly", "relay", device_id=device.id, config_entry=plug).entity_id
+    hass.states.async_set(power, "0", {"device_class": "power", "unit_of_measurement": "W"})
+    hass.states.async_set(switch, "on")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Tumble Dryer",
+        data={"type": "power"},
+        options={"power_entity": power, "switch_entity": switch},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert badges(hass, entry) == [power, switch]
+    assert vacuum_card(hass, entry) is None
+
+    # nor any for an appliance that isn't running
+    stopped = MockConfigEntry(domain=DOMAIN, title="Iron", data={"type": "power"}, options={"power_entity": power})
+    stopped.add_to_hass(hass)
+    assert badges(hass, stopped) == []
+
+
+async def test_vacuum_card_is_found_installed(hass: HomeAssistant) -> None:
+    items = [{"url": "/local/community/button-card/button-card.js?v=1"}]
+
+    async def async_get_info() -> dict[str, int]:
+        return {"resources": len(items)}
+
+    hass.data["lovelace"] = SimpleNamespace(
+        resources=SimpleNamespace(async_get_info=async_get_info, async_items=lambda: items)
+    )
+    assert await installed_cards(hass) == []
+    # as the Marketplace installs it
+    items.append({"url": "/local/community/vacuum-card/vacuum-card.js?v=2612912952120"})
+    assert await installed_cards(hass) == ["vacuum-card"]
+
+    async def unreadable() -> dict[str, int]:
+        raise HomeAssistantError
+
+    hass.data["lovelace"].resources.async_get_info = unreadable
+    assert await installed_cards(hass) == []
+    del hass.data["lovelace"]
+    assert await installed_cards(hass) == []
