@@ -7,6 +7,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from homeassistant.components.lovelace.const import ConfigNotFound
 from homeassistant.const import CONF_DEVICE_ID
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import device_registry as dr
@@ -124,8 +125,18 @@ def mock_dashboards(hass: HomeAssistant) -> None:
     )
 
 
-def mock_dashboard(hass: HomeAssistant, url_path: str, title: str) -> None:
-    hass.data["lovelace"].dashboards[url_path] = SimpleNamespace(config={"title": title, "url_path": url_path})
+def mock_dashboard(hass: HomeAssistant, url_path: str, title: str, saved: dict[str, Any] | None = None) -> None:
+    """A dashboard, with what's saved of it, its views or the strategy that builds them, and nothing saved for one Home
+    Assistant makes up as it goes"""
+
+    async def async_load(force: bool) -> dict[str, Any]:
+        if saved is None:
+            raise ConfigNotFound
+        return saved
+
+    hass.data["lovelace"].dashboards[url_path] = SimpleNamespace(
+        config={"title": title, "url_path": url_path}, async_load=async_load
+    )
 
 
 def mock_supernotify(hass: HomeAssistant) -> list[ServiceCall]:

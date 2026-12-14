@@ -31,6 +31,8 @@ from .const import (
     CONF_AUTO_DISCOVER,
     CONF_CUSTOM_TARGET,
     CONF_DASHBOARD,
+    CONF_DASHBOARD_CHOSEN,
+    CONF_DASHBOARD_TAB,
     CONF_DELIVERIES,
     CONF_END_MESSAGE,
     CONF_END_TITLE,
@@ -83,7 +85,7 @@ from .const import (
     TYPE_VACUUM,
     VACUUM_SETTLE,
 )
-from .dashboards import dashboards
+from .dashboards import as_choice, dashboard_choices, dashboards, from_choice, tap_target
 from .discovery import appliance_beta, appliance_profile, find_appliances, integration_name, plug_switch
 from .maintenance import translated
 from .platforms import profile_for
@@ -122,6 +124,11 @@ def default_texts(hass: HomeAssistant) -> dict[str, str]:
 
 def supernotify_status(hass: HomeAssistant) -> str:
     return SUPERNOTIFY_PRESENT if supernotify_available(hass) else SUPERNOTIFY_MISSING
+
+
+def dashboard_offered(hass: HomeAssistant) -> bool:
+    """Whether there's a choice of where a tap goes, which only Supernotify sends"""
+    return supernotify_available(hass) and bool(dashboards(hass))
 
 
 def beta_notice(hass: HomeAssistant, device_id: str | None) -> str:
@@ -186,8 +193,11 @@ async def settings_schema(
         vol.Optional(CONF_END_MESSAGE): TextSelector(TextSelectorConfig(multiline=True)),
     }
     if supernotify_available(hass):
-        # a choice of what's there, and not a box to type in, so a notification can't be made to open anything else
-        choices = [SelectOptionDict(value=path, label=title) for path, title in dashboards(hass).items()]
+        # a choice of what's there, and not a box to type in, so a notification can't be made to open anything else,
+        # each dashboard with its tabs below it
+        choices = [
+            SelectOptionDict(value=value, label=label) for value, label in (await dashboard_choices(hass)).items()
+        ]
         if choices:
             fields[vol.Optional(CONF_DASHBOARD)] = SelectSelector(
                 SelectSelectorConfig(options=choices, mode=SelectSelectorMode.DROPDOWN)
@@ -420,6 +430,33 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             return usual
         return None
 
+    async def _tap_choice(self) -> str | None:
+        """Where a tap goes now, as it's chosen in the settings"""
+        target = await tap_target(self.hass, self.config_entry, self._name())
+        return as_choice(*target) if target is not None else None
+
+    async def _dashboard_settings(self, picked: str | None) -> dict[str, Any]:
+        """Where a tap goes, as picked: once it's been changed from what was shown, or cleared, it's the user's choice
+        from then on, and never chosen for them again"""
+        options = self.config_entry.options
+        if not dashboard_offered(self.hass):
+            # not on the form, so kept as it was
+            return {
+                key: options[key]
+                for key in (CONF_DASHBOARD, CONF_DASHBOARD_TAB, CONF_DASHBOARD_CHOSEN)
+                if key in options
+            }
+        settled = bool(options.get(CONF_DASHBOARD_CHOSEN)) or picked != await self._tap_choice()
+        settings: dict[str, Any] = {CONF_DASHBOARD_CHOSEN: True} if settled else {}
+        # one picked up since the appliance was set up, and left as it was, is still only picked up, so a better one
+        # added later can be in its place
+        if picked and (settled or options.get(CONF_DASHBOARD)):
+            dashboard, tab = from_choice(picked)
+            settings[CONF_DASHBOARD] = dashboard
+            if tab:
+                settings[CONF_DASHBOARD_TAB] = tab
+        return settings
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if self.config_entry.data.get(CONF_TYPE) == TYPE_DISCOVERY:
             return await self.async_step_discovery()
@@ -457,6 +494,8 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             if self.config_entry.options.get(CONF_MAINTENANCE) is None:
                 unset[CONF_MAINTENANCE] = False
             chosen = flattened(user_input)
+            # set apart, being two settings, and only a setting at all once it's been chosen
+            picked = chosen.pop(CONF_DASHBOARD, None)
             if CONF_LIVE_SHOW in chosen:
                 # in the order they're shown, so as ticked is the same whatever order they were ticked in
                 chosen[CONF_LIVE_SHOW] = [show for show in LIVE_SHOWS if show in chosen[CONF_LIVE_SHOW]]
@@ -472,6 +511,7 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
                 settings = {
                     key: value for key, value in self.config_entry.options.items() if key.startswith(CONF_MAINTENANCE)
                 } | settings
+            settings |= await self._dashboard_settings(picked)
             if self.config_entry.data.get(CONF_TYPE) == TYPE_POWER:
                 self._settings = settings
                 return await self.async_step_power()
@@ -489,9 +529,10 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             fault=bool(getattr(getattr(self.config_entry, "runtime_data", None), "fault_ids", None)),
         )
         shown = dict(self.config_entry.options)
-        if shown.get(CONF_DASHBOARD) not in dashboards(self.hass):
-            # removed since it was chosen
-            shown.pop(CONF_DASHBOARD, None)
+        # where a tap goes now, so one removed since it was chosen isn't shown, and one picked up since is
+        shown.pop(CONF_DASHBOARD, None)
+        if (tap := await self._tap_choice()) is not None:
+            shown[CONF_DASHBOARD] = tap
         for key, text in defaults.items():
             shown[key] = str(shown.get(key) or text).replace(NAME_PLACEHOLDER, name)
         return self.async_show_form(

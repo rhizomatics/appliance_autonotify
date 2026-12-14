@@ -47,7 +47,6 @@ from .const import (
     ANDROID_CHANNEL,
     CAVITY_TEMPERATURE_KEY,
     CONF_CUSTOM_TARGET,
-    CONF_DASHBOARD,
     CONF_DELIVERIES,
     CONF_END_MESSAGE,
     CONF_END_TITLE,
@@ -179,7 +178,7 @@ from .const import (
     VACUUM_SETTLE,
     VACUUM_STATUS_KEYS,
 )
-from .dashboards import dashboard_url
+from .dashboards import tap_url
 from .device import source_device
 from .discovery import companions, cycle_entities, device_type, integration_name, is_cycle_entity, role_key
 from .maintenance import DATA_MAINTENANCE, MaintenanceItem, MaintenanceTracker, maintenance_items, translated
@@ -543,7 +542,7 @@ class ApplianceWatcher:
                     context,
                     resend=True,
                     extra_data={"notification_icon": self.icon, "mobile_push_notification_tag": self.offline_tag},
-                    actions=self._tap_actions(),
+                    actions=await self._tap_actions(),
                 )
             else:
                 await self._send_message(message, title, context)
@@ -774,11 +773,16 @@ class ApplianceWatcher:
             self._live_sent = None
             if not self._live_actions:
                 await self._supernotify(
-                    message, title, context, resend=resend, extra_data=self._live_data(), actions=self._tap_actions()
+                    message,
+                    title,
+                    context,
+                    resend=resend,
+                    extra_data=self._live_data(),
+                    actions=await self._tap_actions(),
                 )
                 return
             # with the live actions, the Live Activity is no part of the notification, and is brought up to date below
-            await self._supernotify(message, title, context, resend=resend, actions=self._tap_actions())
+            await self._supernotify(message, title, context, resend=resend, actions=await self._tap_actions())
         self._live_pending = (message, context)
         now = dt_util.utcnow()
         if at_once:
@@ -830,7 +834,7 @@ class ApplianceWatcher:
             mobile_only=True,
             extra_data=data | {"silent": True, "alert_once": True},
             # iOS forgets where a tap goes unless told again on every update
-            actions=self._tap_actions(),
+            actions=await self._tap_actions(),
         )
 
     @callback
@@ -960,7 +964,7 @@ class ApplianceWatcher:
                 self.name,
                 context,
                 resend=True,
-                actions=actions + self._tap_actions(),
+                actions=actions + await self._tap_actions(),
                 extra_data={
                     "notification_icon": "mdi:wrench-clock",
                     "mobile_push_notification_tag": self._maintenance_tag(item),
@@ -1013,7 +1017,7 @@ class ApplianceWatcher:
             self._text(CONF_END_TITLE, DEFAULT_TITLE),
             context,
             resend=resend,
-            actions=self._end_actions() + self._tap_actions(),
+            actions=self._end_actions() + await self._tap_actions(),
             extra_data={"notification_icon": self.icon, "mobile_push_notification_tag": self.end_tag},
         )
 
@@ -1283,10 +1287,10 @@ class ApplianceWatcher:
             self.hass, state.state, state.domain, entity.platform, entity.translation_key, None
         )
 
-    def _tap_actions(self) -> list[dict[str, str]]:
+    async def _tap_actions(self) -> list[dict[str, str]]:
         """Where a tap on the notification goes, if a dashboard has been chosen, as a notification level action
         that Supernotify sends as `url` to iOS and `clickAction` to Android"""
-        url = dashboard_url(self.hass, self.entry.options.get(CONF_DASHBOARD))
+        url = await tap_url(self.hass, self.entry, self.name)
         return [{"level": "notification", "uri": url}] if url else []
 
     def _live_data(self) -> dict[str, Any]:
@@ -1338,7 +1342,7 @@ class ApplianceWatcher:
             fields["progress"] = data["progress"]
         if "when" in data:
             fields["finish_at"] = dt_util.utc_from_timestamp(data["when"]).astimezone(UTC).isoformat()
-        if url := dashboard_url(self.hass, self.entry.options.get(CONF_DASHBOARD)):
+        if url := await tap_url(self.hass, self.entry, self.name):
             fields["url"] = url
         if self._live_started:
             # Supernotify keeps the rest
@@ -1669,7 +1673,7 @@ class HomeConnectWatcher(ApplianceWatcher):
                     context,
                     resend=True,
                     extra_data={"notification_icon": self.icon},
-                    actions=self._tap_actions(),
+                    actions=await self._tap_actions(),
                 )
             else:
                 await self._send_message(message, title, context)
@@ -2198,7 +2202,7 @@ class VacuumWatcher(ApplianceWatcher):
         async with self._sending:
             if supernotify_available(self.hass):
                 await self._supernotify(
-                    message, title, context, resend=True, extra_data=extra_data, actions=self._tap_actions()
+                    message, title, context, resend=True, extra_data=extra_data, actions=await self._tap_actions()
                 )
             else:
                 await self._send_message(message, title, context)

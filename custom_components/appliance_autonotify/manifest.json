@@ -3,8 +3,10 @@
     "name": "Appliance Auto Notify",
     "after_dependencies": [
         "energy",
+        "frontend",
         "home_connect",
         "homeconnect_ws",
+        "http",
         "lg_thinq",
         "localthings",
         "miele",

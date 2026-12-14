@@ -10,15 +10,20 @@ try:
         async_fire_time_changed,
         async_mock_service,
     )
+    from pytest_homeassistant.typing import WebSocketGenerator  # type: ignore[import-not-found,unused-ignore]
 except ImportError:
     from pytest_homeassistant_custom_component.common import (  # type: ignore[import-untyped,import-not-found,no-redef,unused-ignore]
         MockConfigEntry,
         async_fire_time_changed,
         async_mock_service,
     )
+    from pytest_homeassistant_custom_component.typing import (  # type: ignore[import-untyped,import-not-found,no-redef,unused-ignore]
+        WebSocketGenerator,
+    )
 
 __all__ = [
     "MockConfigEntry",
+    "WebSocketGenerator",
     "async_fire_time_changed",
     "async_mock_service",
 ]

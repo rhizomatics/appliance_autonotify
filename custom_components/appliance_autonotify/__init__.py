@@ -13,6 +13,7 @@ from homeassistant.helpers.storage import Store
 from .compat import vol
 from .const import (
     CONF_DASHBOARD,
+    CONF_DASHBOARD_CHOSEN,
     CONF_DASHBOARD_FOUND,
     CONF_LIVE_DETAIL,
     CONF_LIVE_SHOW,
@@ -41,6 +42,7 @@ from .repairs import (
     async_report_removed,
     async_watch_removals,
 )
+from .strategy import async_register_strategy
 from .trace import TRACE_STORE, TRACE_STORE_VERSION, async_forget_feedback
 from .watcher import ApplianceWatcher, HomeConnectWatcher, PowerWatcher, VacuumWatcher
 from .words import async_load_words
@@ -86,6 +88,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     _register_services(hass, tracker)
     async_start_discovery(hass)
     async_watch_removals(hass)
+    await async_register_strategy(hass)
     return True
 
 
@@ -204,7 +207,11 @@ def _choose_dashboard(hass: HomeAssistant, entry: AppliancesConfigEntry, watcher
     """A dashboard named for the appliance or its type, chosen as it's first set up, once its type is known, to be
     changed or cleared in its settings like one chosen by hand"""
     options = dict(entry.options)
-    if not options.get(CONF_DASHBOARD) and (match := matching_dashboard(hass, watcher.name, watcher.appliance_type)):
+    if (
+        not options.get(CONF_DASHBOARD)
+        and not options.get(CONF_DASHBOARD_CHOSEN)
+        and (match := matching_dashboard(hass, watcher.name, watcher.appliance_type))
+    ):
         options[CONF_DASHBOARD] = match
     hass.config_entries.async_update_entry(entry, data=entry.data | {CONF_DASHBOARD_FOUND: True}, options=options)
 

@@ -10,10 +10,14 @@ device, so an appliance's device is only made where devices are linked, and earl
 
 So voluptuous is still what is imported at runtime, whichever library that turns out to be, while
 type checking is against probatio, since that is what the current Home Assistant type hints expect.
+
+Home Assistant 2026.12 fills in the title and icon of a dashboard picked from Community dashboards, so the appliance
+dashboard is only offered from then on.
 """
 
 from typing import TYPE_CHECKING
 
+from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 from homeassistant.helpers import device_registry as dr
 
 if TYPE_CHECKING:
@@ -23,6 +27,8 @@ else:
 
 # only there once a device belongs to a single config entry
 LINKED_DEVICES: bool = hasattr(dr.DeviceRegistry, "async_get_device_by_identifier")
+# a dashboard strategy's own title and icon, as it's added from Community dashboards
+DASHBOARD_STRATEGIES: bool = (MAJOR_VERSION, MINOR_VERSION) >= (2026, 12)
 
 
 def all_devices(registry: dr.DeviceRegistry) -> list[dr.DeviceEntry]:
@@ -44,4 +50,4 @@ def device_by_identifier(
     return registry.async_get_device(identifiers={identifier})
 
 
-__all__ = ["LINKED_DEVICES", "all_devices", "device_by_identifier", "vol"]
+__all__ = ["DASHBOARD_STRATEGIES", "LINKED_DEVICES", "all_devices", "device_by_identifier", "vol"]
