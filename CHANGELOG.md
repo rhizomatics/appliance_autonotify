@@ -1,3 +1,13 @@
+# 1.4.0
+## ✨ Enhancements
+### Appliance Dashboard
+- Badges at the top of each tab of what the appliance is doing, rather than tiles among the rest
+  - For a robot vacuum: itself, its status, battery, cleaning mode, cleaning time, area cleaned, progress and the room it's in
+  - For other appliances, as near the same as they have: their state, stage, program, time taken, progress and when they'll finish, and for one known by its power, the power, its plug and its energy
+- A robot vacuum's main card is [Vacuum Card](https://github.com/denysdovhan/vacuum-card) where it's installed from the Marketplace, or else a tile with its controls, with its map beside it where that's only an image, as Roborock's is
+- The rest grouped as on a device's page in Settings, *Controls*, *Sensors*, *Configuration* and *Diagnostic*, so switches are apart from sensors
+- *Activity* last, as on the device page: what the appliance and its entities have done over the last day
+
 # 1.3.0
 ## ✨ Enhancements
 ### Live Activity through Supernotify's live actions

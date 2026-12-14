@@ -23,3 +23,19 @@ rather than matching the wording of the message, which changes with phrasing
 and with translation.
 
 Supernotify needs no knowledge of what the facts mean, so this keeps domain logic out of it while still letting delivery depend on the domain.
+
+## Appliance Dashboard
+
+Each tab of the appliance dashboard is the appliance's device page in Settings, which only admins can open, made for
+everyone in the household, with some limited tweaking for appliances.
+
+- **Follow the device page**. Its entities are grouped as the device page groups them, with the same rules and
+  section names (*Controls*, *Sensors*, *Configuration*, *Diagnostic* and the rest) and its *Activity*, so it looks
+  and behaves as Home Assistant does, and changes with it. Admins get links to the device page and the settings.
+- **Tweak only for appliances**. What's added is what an appliance needs that a device page doesn't have: badges of
+  what it's doing at the top, the same set for every appliance as near as it has something to show, and a better
+  main card where one is installed, such as Vacuum Card for a robot vacuum, never one it must have.
+- **One source of what an entity does**. Which entity is the state, the program or the progress comes from the
+  integration's Python, as the notifications use it, never worked out again in the dashboard's JavaScript.
+- **Never written to**. It's a dashboard strategy, built afresh each time it opens, and the integration never writes
+  to a dashboard, see [RFC 0001](rfcs/rfc0001_appliance_dashboards.md).
