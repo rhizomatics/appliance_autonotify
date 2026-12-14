@@ -1,33 +1,36 @@
 # 1.3.1
 ## ✨ Enhancements
 ### Appliance Dashboard
-- Badges at the top of each tab of what the appliance is doing, rather than tiles among the rest
-  - For a robot vacuum: itself, its status, battery, cleaning mode, cleaning time, area cleaned, progress and the room it's in
-  - For other appliances, as near the same as they have: their state, stage, program, time taken, progress and when they'll finish, and for one known by its power, the power, its plug and its energy
-- A robot vacuum's main card is [Vacuum Card](https://github.com/denysdovhan/vacuum-card) where it's installed from the Marketplace, or else a tile with its controls, with its map beside it where that's only an image, as Roborock's is
-- The rest grouped as on a device's page in Settings, *Controls*, *Sensors*, *Configuration* and *Diagnostic*, so switches are apart from sensors
-- *Activity* last, as on the device page: what the appliance and its entities have done over the last day
+- Key entities picked out as badges at the top of each tab of what the appliance is doing
+  - For a robot vacuum: main entity, status, battery, cleaning mode, cleaning time, area cleaned, progress and the current room
+  - For other appliances similar: main entity state, stage, program, time taken, progress and ETA
+  - For power monitors its plug, power and energy
+- A robot vacuum tab will automatically include a [Vacuum Card](https://github.com/denysdovhan/vacuum-card) if installed from the Marketplace
+- Entities are grouped in same way as on the Device page, into *Controls*, *Sensors*, *Configuration* and *Diagnostic*
+- *Activity* widget included, to see what' happened in the past day
 
 # 1.3.0
 ## ✨ Enhancements
-### Live Activity through Supernotify's live actions
-- With Supernotify v2.21.0 or later, an appliance's Live Activity goes through Supernotify's live actions, see [Settings](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#advanced)
-  - Supernotify then looks after opening, updating and closing the Live Activity, its wait for an iPhone to be ready included, and progress updates leave nothing in its archive
-  - The Live Activity is always quiet, the start and end notifications being sent beside it as chosen
-  - Each appliance's Live Activity is tracked by Appliance Auto Notify's own device for it
-  - On by default. A new *Advanced* section in an appliance's settings can switch it off, as a fallback to the Live Activity as before should there be new problems with it
-  - Updates have only what has changed, with the phase as the message, or the start message where there's no phase, rather than the percentage the bar already shows, and with *Notify end* on, the Live Activity closes as the end notification arrives, rather than staying beside it for 30 seconds
+### Live Activity through Supernotify's Live Actions
+- Supernotify v2.21.0 introduced enhanced Live Activity support with new actions and managing the lifecycle. Appliance Autonotify now takes full advantage of that.
+  - Supernotify looks after opening, updating and closing the Live Activity, manages mobile app discovery, supports snoozing and can leave out idle devices
+  - The frequent %age updates no longer clutter up the Supernotify archive
+  - Updates without their own messages don't duplicate the percentage now
+  - With *Notify end* on, the Live Activity closes as the end notification arrives, rather than staying beside it for 30 seconds. If *Notify end* is off, the live activity will linger for 30 seconds with the closing message
+  - There's a fall back switch in case it seems not to work as well
+    - See [Settings](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#advanced)
 ### Appliance Dashboard
-- A dashboard with a tab for each appliance, to add from *Community dashboards* in **Settings → Dashboards**, from Home Assistant 2026.12, see [Dashboard to Open](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#dashboard-to-open) (#93)
+- A dashboard with a tab for each appliance can be automatically built and kepy up to date
+  - Add from *Community dashboards* in **Settings → Dashboards**
+    - From Home Assistant 2026.12, see [Dashboard to Open](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#dashboard-to-open)
   - Each tab has the appliance's own sensors, settings and diagnostics, its maintenance list, and for admins, links to its device and its settings
-  - Built afresh each time it opens, so an appliance added gets its tab at once, and nothing is ever written to it. *Take control* makes it a copy of your own, which appliances added later don't reach
-- A tap opens an appliance's own tab on it, with nothing to choose
+  - Built afresh each time it opens, so an appliance added gets its tab at once, and nothing is ever written to it.
+  - Alternatively, use *Take control* to make it your own, which won't get overwritten by Appliance AutoNotify
 - *Dashboard to open* lists each dashboard's tabs below it, so several appliances can share a dashboard with each tap going to the right tab
   - Only tabs with a URL of their own, the others being opened by their position
   - Worked out as each notification is sent, a tab that's gone falling back to its dashboard
-- Until *Dashboard to open* is set or cleared, a dashboard added since the appliance was set up is picked up, one titled with its name, or else its tab on the appliance dashboard, or else the *Appliances* tab of the [Supernotify Cards](https://github.com/lollox80/supernotify-cards) dashboard, also listed in *Dashboard to open*
-  - Shown in the settings, where clearing it means nothing is picked up again
-- Settings link to **Settings → Dashboards**
+- If there's no *Dashboard to open* set, it will automatically look for a dashboard with the appliance name, or as a tab
+- Settings page has a quick link to **Settings → Dashboards**
 
 # 1.2.0
 ## ✨ Enhancements
