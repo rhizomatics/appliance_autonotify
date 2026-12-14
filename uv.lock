@@ -1594,7 +1594,7 @@ wheels = [
 
 [[package]]
 name = "homeassistant-repl"
-version = "1.3.0"
+version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "homeassistant-api" },
@@ -1606,9 +1606,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rich" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d1/d1/c9fae11f540aae2082d76b00fe080d0cf134e06dc1bce2d1a89f6d3dee6c/homeassistant_repl-1.3.0.tar.gz", hash = "sha256:d4aca9f3b9394fa68e31164034aedbbea8df4807c52d07d4e135fe393663f069", size = 87133, upload-time = "2026-12-08T13:44:43.672Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/8d/6cdf95bf918c0b0573bebd8bf86923382c09cbd6d9a54e8bbe753b153ee1/homeassistant_repl-1.4.0.tar.gz", hash = "sha256:882a1216603599402dcb961fa60ebd01739ec2e14468279111456116ebf575fa", size = 88082, upload-time = "2026-12-14T15:11:18.439Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c8/d2/c17e78621b88f14bda00237d96c48c2672117f1fbaa7e1e37ef93c534056/homeassistant_repl-1.3.0-py3-none-any.whl", hash = "sha256:7fdae0be38ddea86874cce5b798b98ee708a904277831794b613bdc11ee5eb91", size = 94755, upload-time = "2026-12-08T13:44:42.412Z" },
+    { url = "https://files.pythonhosted.org/packages/85/af/dfc296e7a0be59e844e494fa04cd10bc373233e4929bfd2a1baf8b727788/homeassistant_repl-1.4.0-py3-none-any.whl", hash = "sha256:82dba582da735bb9db2756a707d25cef2ebf6d24dd8d7a70e6217d5d3c41d783", size = 95603, upload-time = "2026-12-14T15:11:17.302Z" },
 ]
 
 [[package]]
