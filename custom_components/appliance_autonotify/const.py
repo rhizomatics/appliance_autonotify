@@ -53,10 +53,25 @@ LIVE_TITLE_ROOM: Final[int] = 40
 CONF_PROGRAM_IN_TITLE: Final[str] = "program_in_title"
 # path of the dashboard opened by a tap on a notification, the app is opened where it was last if there's none
 CONF_DASHBOARD: Final[str] = "dashboard"
+# path of the tab, or view, of that dashboard to open, its first if there's none or it's gone
+CONF_DASHBOARD_TAB: Final[str] = "dashboard_tab"
+# whether the dashboard to open has been set or cleared in the settings, after which it's never chosen for the user
+CONF_DASHBOARD_CHOSEN: Final[str] = "dashboard_chosen"
 # whether a dashboard named for the appliance has been looked for, which is done once, as it's first set up, so
 # whatever is chosen after is left alone
 CONF_DASHBOARD_FOUND: Final[str] = "dashboard_found"
+# between a dashboard's path and its tab's in the choice of where a tap goes, neither path having one of its own
+TAB_SEPARATOR: Final[str] = "/"
 LOVELACE_DOMAIN: Final[str] = "lovelace"
+# the dashboard strategy, offered under Community dashboards, which builds a tab for each appliance as it opens
+STRATEGY_TYPE: Final[str] = "appliance-autonotify"
+# as a saved dashboard names it
+STRATEGY: Final[str] = f"custom:{STRATEGY_TYPE}"
+# the dashboard of Supernotify Cards (lollox80/supernotify-cards), whose Appliances tab, from its 0.91.0, has a card of
+# every appliance, shown while there's one, and opened by its path, as English names it in every language
+SUPERNOTIFY_CARDS_STRATEGY: Final[str] = "custom:supernotify"
+SUPERNOTIFY_CARDS_TAB: Final[str] = "appliances"
+SUPERNOTIFY_CARDS_TAB_TITLE: Final[str] = "Appliances"
 # the dashboard Home Assistant starts with has no path of its own in the list of them
 DEFAULT_DASHBOARD: Final[str] = "lovelace"
 DEFAULT_DASHBOARD_TITLE: Final[str] = "Overview"

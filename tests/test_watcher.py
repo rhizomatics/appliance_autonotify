@@ -760,6 +760,82 @@ async def test_tap_goes_nowhere_but_a_dashboard(hass: HomeAssistant) -> None:
     assert not any(action.get("level") == "notification" for call in calls for action in call.data.get("actions", []))
 
 
+def taps(calls: list[ServiceCall]) -> list[str]:
+    return [a["uri"] for c in calls for a in c.data.get("actions", []) if a.get("level") == "notification"]
+
+
+async def test_tap_opens_chosen_tab(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    calls = mock_supernotify(hass)
+    mock_dashboards(hass)
+    views = [{"title": "Kitchen", "path": "kitchen"}, {"title": "Utility", "path": "utility"}]
+    mock_dashboard(hass, "dashboard-home", "Home", {"views": views})
+    await setup_watcher(hass, appliance, {"dashboard": "dashboard-home", "dashboard_tab": "utility"})
+
+    await set_state(hass, appliance.cycle, "run")
+    assert taps(calls) == ["/dashboard-home/utility"]
+
+    # worked out as it's sent, so a tab that's gone falls back to its dashboard
+    views.pop()
+    await set_state(hass, appliance.cycle, "finished")
+    assert taps(calls)[-1] == "/dashboard-home"
+
+
+async def test_dashboard_added_later_is_picked_up(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    calls = mock_supernotify(hass)
+    mock_dashboards(hass)
+    entry = await setup_watcher(hass, appliance)
+    assert entry.options == {}
+
+    # the appliance dashboard, at the appliance's own tab
+    mock_dashboard(hass, "dashboard-appliances", "Appliances", {"strategy": {"type": "custom:appliance-autonotify"}})
+    await set_state(hass, appliance.cycle, "run")
+    assert taps(calls) == [f"/dashboard-appliances/{entry.entry_id.lower()}"]
+
+    # ahead of which, one titled with the appliance's name, as only it can be
+    mock_dashboard(hass, "dashboard-dw", "Dishwasher")
+    await set_state(hass, appliance.cycle, "finished")
+    assert taps(calls)[-1] == "/dashboard-dw"
+    # and nothing is written to the settings, so it's still only picked up
+    assert entry.options == {}
+
+
+async def test_supernotify_cards_appliances_tab_is_picked_up(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    calls = mock_supernotify(hass)
+    mock_dashboards(hass)
+    # left out of one, by its options
+    mock_dashboard(
+        hass, "dashboard-hidden", "Hidden", {"strategy": {"type": "custom:supernotify", "hide": ["appliances"]}}
+    )
+    mock_dashboard(hass, "dashboard-few", "Few", {"strategy": {"type": "custom:supernotify", "views": ["home"]}})
+    entry = await setup_watcher(hass, appliance)
+    await set_state(hass, appliance.cycle, "run")
+    assert taps(calls) == []
+
+    mock_dashboard(hass, "dashboard-notify", "Notifications", {"strategy": {"type": "custom:supernotify"}})
+    await set_state(hass, appliance.cycle, "finished")
+    assert taps(calls) == ["/dashboard-notify/appliances"]
+
+    # behind the appliance dashboard, which has a tab for the appliance alone
+    mock_dashboard(hass, "dashboard-appliances", "Appliances", {"strategy": {"type": "custom:appliance-autonotify"}})
+    await set_state(hass, appliance.cycle, "run")
+    assert taps(calls)[-1] == f"/dashboard-appliances/{entry.entry_id.lower()}"
+
+
+async def test_dashboard_cleared_is_never_picked_up(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    calls = mock_supernotify(hass)
+    mock_dashboards(hass)
+    mock_dashboard(hass, "dashboard-dw", "Dishwasher")
+    mock_dashboard(hass, "dashboard-appliances", "Appliances", {"strategy": {"type": "custom:appliance-autonotify"}})
+    await setup_watcher(hass, appliance, {"dashboard_chosen": True})
+
+    await set_state(hass, appliance.cycle, "run")
+    assert taps(calls) == []
+
+
 async def test_progress_known_at_start_is_not_repeated(hass: HomeAssistant) -> None:
     appliance = add_appliance(hass)
     calls = mock_supernotify(hass)

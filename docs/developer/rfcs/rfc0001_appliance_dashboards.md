@@ -5,7 +5,7 @@ description: "A dashboard for each appliance, offered under Home Assistant's Com
 
 # RFC 0001 - Appliance Dashboards
 
-**Status**: Proposed, 2026-12-13.
+**Status**: Implemented in 1.3.0, 2026-12-14, but for the device page for admins, which waits on Supernotify.
 **Source**: [issue #93](https://github.com/rhizomatics/appliance_autonotify/issues/93).
 
 A tap on a notification or Live Activity should open a page about that appliance, without the user having to build
@@ -33,25 +33,17 @@ app opens wherever it was last.
 - **A link to where it's added**. The appliance's settings screen links to **Settings → Dashboards**
   (`/config/lovelace/dashboards`), where *Add dashboard* is. The docs do the same with a
   [My Home Assistant](https://my.home-assistant.io/) link. Neither can open the *Add dashboard* dialog itself.
+- **Default Name and Icon**. Use ability added in 2026.12 to preload defaults for the Add Dashboard dialog
 
 ## Keeping Up With Appliances
 
-While the dashboard is still the strategy, it is built afresh each time it opens. An appliance added or removed gets
-or loses its tab the next time anyone opens it, and a newer layout from an upgrade shows at once. There's nothing to
-remove when an appliance goes, so the issue's repair for a dashboard left behind isn't needed.
+While the dashboard is still the strategy, it is built afresh each time it opens. An appliance added or removed gets or loses its tab the next time anyone opens it, and a newer layout from an upgrade shows at once. There's nothing to remove when an appliance goes, so the issue's repair for a dashboard left behind isn't needed.
 
-Once the user takes control, it is a one-off copy. New appliances get no tab, removed ones leave theirs behind, and
-later layouts never reach it. To get them, add it again from *Community dashboards* and delete the old one. This
-stays so until Home Assistant itself has better ways to manage dashboards automatically. The docs must say so
-plainly, where they describe taking control.
+Once the user takes control, it is a one-off copy. New appliances get no tab, removed ones leave theirs behind, and later layouts never reach it. To get them, add it again from *Community dashboards* and delete the old one. This stays so until Home Assistant itself has better ways to manage dashboards automatically. The docs must say so plainly, where they describe taking control - make sure this is visible in small text on the dashboard.
 
 ## Choosing Where a Tap Goes
 
-- **Dashboard and tab**. *Dashboard to open* lists each dashboard, and under each one its tabs, so a user can put
-  several appliances on one dashboard and send each tap to the right tab. Tabs come from the dashboard's views: for
-  dashboards kept by Home Assistant or in YAML, read from its saved config by their title and `path`. For an
-  Appliance AutoNotify dashboard still on its strategy, Appliance AutoNotify works the tabs out itself, since it
-  names them.
+- **Dashboard and tab**. *Dashboard to open* lists each dashboard, and under each one its tabs, so a user can put several appliances on one dashboard and send each tap to the right tab. Tabs come from the dashboard's views: for dashboards kept by Home Assistant or in YAML, read from its saved config by their title and `path`. For an Appliance AutoNotify dashboard still on its strategy, Appliance AutoNotify works the tabs out itself, since it names them.
 - **URLs always computed**. Settings store the dashboard and the tab's path, never a URL. The URL is worked out each
   time a notification is sent, and only for a dashboard and tab that exist then. That keeps the rule that a tap
   never goes to a URL of anyone's making. A tab that has gone falls back to its dashboard.
@@ -79,21 +71,35 @@ whether that user is an admin, which Supernotify would have to support.
   Assistant gives them.
 - **Not unit tested**. The strategy is JavaScript, outside pytest and the coverage figure. It could later be tested
   in a test environment along with the rest of the integration.
-- **Manifest**. `http` and `frontend` are added to `dependencies`, to serve the strategy and load it into the
-  frontend.
+- **Manifest**. `http` and `frontend` are added to `after_dependencies`, rather than `dependencies`, as Home
+  Assistant REPL does: they're there on any Home Assistant with a frontend to show a dashboard in, and the strategy
+  isn't registered where there's none, so they needn't be forced on, nor on every test.
 - **Docs**. *Dashboard to open* in [Settings](../../configuration/settings.md) is rewritten: the Community dashboard,
   choosing a tab, matching later, taking control and its caveat, and the device page for admins.
 
+## Decisions
+
+The open questions, as settled for 1.3.0:
+
+- **One dashboard per appliance**. One dashboard, with a tab each. A tap goes to the appliance's own tab while
+  *Dashboard to open* has never been set, as the second choice of *Matching later*, after a dashboard titled with
+  the appliance's name, so there's no need for an entry per appliance. That could still come later.
+- **Reading tabs**. Through lovelace's dashboard objects in `hass.data`, by their `async_load`, as `dashboards.py`
+  already did for titles. It's read-only, and anything that can't be read has no tabs.
+- **Telling a change apart**. Checked each time a notification is sent, so nothing is written to the settings, and
+  what's picked up is always what's there now. The settings show it, so clearing it there is the deliberate *none*,
+  recorded as `dashboard_chosen`. Entries from before have no record, so are taken as never set.
+- **Supernotify Cards**. Its dashboard, strategy `custom:supernotify`, has an *Appliances* tab, path `appliances`,
+  with every appliance on it, from its 0.91.0, while there's an appliance and unless its `hide` or `views` leave it
+  out. It's third in *Matching later*, after the Appliance AutoNotify dashboard, and its tab is offered in
+  *Dashboard to open*. It finds appliances with `config_entries/get`, which isn't admin-only, so the tab is there
+  for everyone a tap is sent to. Read from its source, not yet checked against a home's saved dashboard.
+- **Strategy data**. The strategy asks `appliance_autonotify/appliances`, a websocket command open to any user,
+  for the appliances and their devices, so the tab paths are worked out in one place, in Python, for both the
+  strategy and the URL of a tap.
+
 ## Open Questions
 
-- **One dashboard per appliance**. A strategy added from *Community dashboards* gets no options, so it can't be told
-  which appliance it is for, short of editing its YAML. That gives everything on one dashboard with a tab each.
-  Should the strategy instead list one entry per appliance, such as *Appliance AutoNotify: Dishwasher*, titled with
-  the appliance's name so that matching later picks it up? The appliances would need to be known when the list is
-  drawn.
-- **Reading tabs**. A dashboard's saved views are read through lovelace's dashboard objects in `hass.data`, as
-  `dashboards.py` already does for titles. That's read-only, but it isn't a formal public API either.
-- **Telling a change apart**. Picking up a later dashboard needs a signal that one was added. Either the
-  `panels_updated` event, or checking each time a notification is sent.
 - **Tap by recipient**. Can Supernotify send a different `url` or `clickAction` to each recipient, as the device page
-  for admins needs?
+  for admins needs? Not yet, so the device page is left for a later release. Meanwhile each tab has a link to the
+  device page for admins.

@@ -600,7 +600,8 @@ async def test_dashboard_is_chosen_from_those_there_are(hass: HomeAssistant) -> 
     result = await hass.config_entries.options.async_configure(result["flow_id"], choice)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options == {"dashboard": "dashboard-kitchen"}
+    # and from now on it's the user's choice, never one made for them
+    assert entry.options == {"dashboard": "dashboard-kitchen", "dashboard_chosen": True}
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert suggested(result)["dashboard"] == "dashboard-kitchen"
 
@@ -626,6 +627,94 @@ async def test_dashboard_chosen_when_set_up_can_be_cleared(hass: HomeAssistant) 
     assert "dashboard" not in entry.options
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert "dashboard" not in suggested(result)
+
+
+async def test_a_cleared_dashboard_is_the_users_choice(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    mock_supernotify(hass)
+    mock_dashboards(hass)
+    mock_dashboard(hass, "dashboard-dishwasher", "Dishwasher")
+    entry = await setup_watcher(hass, appliance)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(result["flow_id"], {"start": {}, "end": {}, "notify": {}})
+    await hass.async_block_till_done()
+    assert entry.options == {"dashboard_chosen": True}
+
+    # so one added later, titled with the appliance's name, isn't picked up
+    mock_dashboard(hass, "dashboard-later", "Dishwasher")
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "dashboard" not in suggested(result)
+
+
+async def test_dashboard_tabs_are_offered_below_their_dashboard(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    mock_supernotify(hass)
+    mock_dashboards(hass)
+    views = [
+        {"title": "Kitchen", "path": "kitchen"},
+        # opened only by its position, which changes as tabs are moved
+        {"title": "Garage"},
+        {"path": "utility"},
+        {"title": "Kitchen again", "path": "kitchen"},
+    ]
+    mock_dashboard(hass, "dashboard-home", "Home", {"views": views})
+    # a strategy's tabs are made up as it opens, but for the Appliances tab of Supernotify Cards
+    mock_dashboard(hass, "dashboard-map", "Map", {"strategy": {"type": "map"}})
+    mock_dashboard(hass, "dashboard-notify", "Notifications", {"strategy": {"type": "custom:supernotify"}})
+    entry = await setup_watcher(hass, appliance)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    dashboard = next(v for k, v in schema(result).items() if k == "dashboard")
+    assert dashboard.config["options"] == [
+        {"value": "dashboard-home", "label": "Home"},
+        {"value": "dashboard-home/kitchen", "label": "Home › Kitchen"},
+        {"value": "dashboard-home/utility", "label": "Home › utility"},
+        {"value": "dashboard-kitchen", "label": "Kitchen"},
+        {"value": "dashboard-map", "label": "Map"},
+        {"value": "dashboard-notify", "label": "Notifications"},
+        {"value": "dashboard-notify/appliances", "label": "Notifications › Appliances"},
+        {"value": "lovelace", "label": "Overview"},
+    ]
+
+    choice = {"dashboard": "dashboard-home/utility", "start": {}, "end": {}, "notify": {}}
+    await hass.config_entries.options.async_configure(result["flow_id"], choice)
+    await hass.async_block_till_done()
+    # stored as the dashboard and its tab, never as a URL
+    assert entry.options == {"dashboard": "dashboard-home", "dashboard_tab": "utility", "dashboard_chosen": True}
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert suggested(result)["dashboard"] == "dashboard-home/utility"
+
+    # with the tab gone, it's the dashboard
+    views.pop(2)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert suggested(result)["dashboard"] == "dashboard-home"
+
+
+async def test_appliance_dashboard_has_a_tab_for_each_appliance(hass: HomeAssistant) -> None:
+    mock_supernotify(hass)
+    mock_dashboards(hass)
+    mock_dashboard(hass, "dashboard-appliances", "Appliances", {"strategy": {"type": "custom:appliance-autonotify"}})
+    entry = await setup_watcher(hass, add_appliance(hass))
+    washer = await setup_watcher(hass, add_appliance(hass, name="Washer", ha_id="BOSCH-2"))
+    dishwasher_tab = f"dashboard-appliances/{entry.entry_id.lower()}"
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    dashboard = next(v for k, v in schema(result).items() if k == "dashboard")
+    assert dashboard.config["options"][:3] == [
+        {"value": "dashboard-appliances", "label": "Appliances"},
+        {"value": dishwasher_tab, "label": "Appliances › Dishwasher"},
+        {"value": f"dashboard-appliances/{washer.entry_id.lower()}", "label": "Appliances › Washer"},
+    ]
+    # picked up, with nothing chosen, and shown so it can be cleared
+    assert suggested(result)["dashboard"] == dishwasher_tab
+
+    # left as it was, it's still only picked up, so not stored
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {"dashboard": dishwasher_tab, "start": {}, "end": {}, "notify": {}}
+    )
+    await hass.async_block_till_done()
+    assert entry.options == {}
 
 
 async def test_dashboards_with_the_same_title_are_told_apart(hass: HomeAssistant) -> None:

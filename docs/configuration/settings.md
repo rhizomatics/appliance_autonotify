@@ -24,9 +24,48 @@ Nothing needs changing for notifications to work. Each appliance on the integrat
   - Tick any of the *Program*, such as "Intensive 70ºC", the *Phase*, such as "Drying" or "Relocating", and the *State*, such as "Paused" or "Returning", all ticked by default
   - Supernotify required for these options
 - *Dashboard to open*
-  - when a notification or the Live Activity is tapped.
-  - Can be any Home Assistant dashboard, use one for all appliances, or create a dashboard just for that appliance and hide it from the app side panel so it doesn't clutter up the ap
-  - Set when the appliance is added to a dashboard named for it, such as "Dishwasher", or for its type, such as "Washing Machine" for a washer, by its title or its path, so long as there's only one that matches. Change it or clear it like any other setting, it isn't set again
+  - when a notification or the Live Activity is tapped, a dashboard or one of its tabs, see [Dashboard to Open](#dashboard-to-open)
+
+## Dashboard to Open
+
+A tap on a notification or the Live Activity opens the dashboard chosen in *Dashboard to open*, or one of its tabs. With none, the app opens wherever it was last. Supernotify is needed for this.
+
+### The Appliance AutoNotify Dashboard
+
+Appliance AutoNotify offers a dashboard with a tab for each appliance, from Home Assistant 2026.12 on. Nothing needs to be built for it:
+
+1. Go to **Settings → Dashboards**, or follow the link in an appliance's settings: [![Open your Home Assistant instance and show your dashboards.](https://my.home-assistant.io/badges/lovelace_dashboards.svg)](https://my.home-assistant.io/redirect/lovelace_dashboards/)
+2. Choose **Add dashboard**, and under **Community dashboards**, *Appliance AutoNotify*. It comes titled *Appliances*, which can be changed.
+
+Each appliance's tab has what its own device has: its state and other sensors, its settings, its diagnostics, and its maintenance list where *Maintenance* is on. For admins, there are also links to the appliance's device page and to its Appliance AutoNotify settings.
+
+Taps go to an appliance's own tab without anything being chosen, see [Picked Up Later](#picked-up-later). A tab's address comes from the appliance's entry in Appliance AutoNotify, not its name, so renaming an appliance doesn't break it.
+
+The dashboard is built afresh each time it opens. An appliance added gets its tab at once, one removed loses it, and a newer layout from an upgrade shows straight away. Appliance AutoNotify never writes to a dashboard, so nothing you've changed is ever overwritten.
+
+!!! warning "Taking control"
+
+    The built-in **Take control**, in the dashboard's menu, turns it into an ordinary dashboard with the same cards, for you to edit as you like. That's a one-off copy. Appliances added later get no tab, removed ones keep theirs, and later layouts don't reach it. To get them, add the dashboard again from *Community dashboards*, and delete the old one. Each tab says so too, in small print at the bottom. This stays so until Home Assistant has better ways for an integration to look after a dashboard.
+
+### Choosing a Dashboard or Tab
+
+*Dashboard to open* lists each dashboard, and below it each of its tabs, such as *Home › Kitchen*, so several appliances can share a dashboard with each tap going to the right tab.
+
+- Only tabs with a *URL* of their own, set in the tab's settings, are listed. One without is opened by its position, which changes as tabs are moved
+- Dashboards that build themselves as they open, such as *Map*, have no tabs to list, other than the Appliance AutoNotify dashboard, whose tabs Appliance AutoNotify knows, and the Supernotify Cards dashboard, whose *Appliances* tab is listed
+- What's chosen is kept as the dashboard and its tab, never as an address. Where to go is worked out each time a notification is sent, and only ever to a dashboard and tab that are there then, so a notification can't be made to open anything else. A tab that's gone falls back to its dashboard, and a dashboard that's gone to none
+
+### Picked Up Later
+
+When an appliance is added, *Dashboard to open* is set to a dashboard named for it, such as "Dishwasher", or for its type, such as "Washing Machine" for a washer, by its title or its path, so long as only one matches.
+
+Until *Dashboard to open* is set or cleared by hand, a dashboard added later is picked up as it's needed:
+
+1. one titled with exactly the appliance's name, so long as only one is
+2. or else the appliance's tab on the Appliance AutoNotify dashboard
+3. or else the *Appliances* tab of the [Supernotify Cards](https://github.com/lollox80/supernotify-cards) dashboard, which has every appliance on it, unless its `hide` or `views` options leave that tab out
+
+What's picked up is shown in the settings, so it can be seen and changed. Clear it there for a tap to open the app where it was, and nothing is picked up again.
 
 ## Notification Options
 

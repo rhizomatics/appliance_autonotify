@@ -7,6 +7,17 @@
   - Each appliance's Live Activity is tracked by Appliance Auto Notify's own device for it
   - On by default. A new *Advanced* section in an appliance's settings can switch it off, as a fallback to the Live Activity as before should there be new problems with it
   - Updates have only what has changed, with the phase as the message, or the start message where there's no phase, rather than the percentage the bar already shows, and with *Notify end* on, the Live Activity closes as the end notification arrives, rather than staying beside it for 30 seconds
+### Appliance Dashboard
+- A dashboard with a tab for each appliance, to add from *Community dashboards* in **Settings → Dashboards**, from Home Assistant 2026.12, see [Dashboard to Open](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#dashboard-to-open) (#93)
+  - Each tab has the appliance's own sensors, settings and diagnostics, its maintenance list, and for admins, links to its device and its settings
+  - Built afresh each time it opens, so an appliance added gets its tab at once, and nothing is ever written to it. *Take control* makes it a copy of your own, which appliances added later don't reach
+- A tap opens an appliance's own tab on it, with nothing to choose
+- *Dashboard to open* lists each dashboard's tabs below it, so several appliances can share a dashboard with each tap going to the right tab
+  - Only tabs with a URL of their own, the others being opened by their position
+  - Worked out as each notification is sent, a tab that's gone falling back to its dashboard
+- Until *Dashboard to open* is set or cleared, a dashboard added since the appliance was set up is picked up, one titled with its name, or else its tab on the appliance dashboard, or else the *Appliances* tab of the [Supernotify Cards](https://github.com/lollox80/supernotify-cards) dashboard, also listed in *Dashboard to open*
+  - Shown in the settings, where clearing it means nothing is picked up again
+- Settings link to **Settings → Dashboards**
 
 # 1.2.0
 ## ✨ Enhancements
