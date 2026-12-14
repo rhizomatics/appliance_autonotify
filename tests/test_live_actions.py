@@ -1,4 +1,4 @@
-"""The Live Activity through Supernotify's live actions, as an early access choice (Supernotify RFC0005)"""
+"""The Live Activity through Supernotify's live actions, on by default (Supernotify RFC0005)"""
 
 from __future__ import annotations
 
@@ -223,6 +223,27 @@ async def test_without_live_actions_in_supernotify_as_before(hass: HomeAssistant
     assert notified[-1].data["extra_data"]["live_update"] is True
 
 
+async def test_live_actions_on_by_default(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    mock_supernotify(hass)
+    live = mock_live(hass)
+    await setup_watcher(hass, appliance)
+
+    await set_state(hass, appliance.cycle, "run")
+
+    assert [c.service for c in live] == ["live_start"]
+
+
+async def test_live_actions_switched_off_as_before(hass: HomeAssistant) -> None:
+    appliance, notified, live = await _setup(hass, {"live_actions": False})
+
+    await set_state(hass, appliance.cycle, "run")
+    await set_state(hass, appliance.progress, "1")
+
+    assert live == []
+    assert notified[-1].data["extra_data"]["live_update"] is True
+
+
 async def test_live_actions_offered_under_advanced(hass: HomeAssistant) -> None:
     appliance = add_appliance(hass)
     mock_supernotify(hass)
@@ -245,10 +266,10 @@ async def test_live_actions_offered_under_advanced(hass: HomeAssistant) -> None:
             "start": {},
             "end": {},
             "notify": {},
-            "advanced": {"live_actions": True},
+            "advanced": {"live_actions": False},
         },
     )
-    assert entry.options["live_actions"] is True
+    assert entry.options["live_actions"] is False
 
 
 # the calls shared with Supernotify, made for each kind of cycle

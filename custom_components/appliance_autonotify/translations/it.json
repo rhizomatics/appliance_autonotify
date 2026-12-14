@@ -137,12 +137,12 @@
                     },
                     "advanced": {
                         "name": "Avanzate",
-                        "description": "Accesso anticipato a ciò che è ancora in prova.",
+                        "description": "Alternative, nel caso qualcosa non funzioni.",
                         "data": {
-                            "live_actions": "Attività in tempo reale con le azioni live di Supernotify (accesso anticipato)"
+                            "live_actions": "Attività in tempo reale con le azioni live di Supernotify"
                         },
                         "data_description": {
-                            "live_actions": "Avvia, aggiorna e termina l'Attività in tempo reale con le azioni live di Supernotify, che si occupano di aprirla e chiuderla, invece che come parte delle notifiche. È sempre silenziosa, quindi le notifiche di inizio e fine vengono inviate accanto come scelto sopra. Accesso anticipato, da provare."
+                            "live_actions": "Avvia, aggiorna e termina l'Attività in tempo reale con le azioni live di Supernotify, che si occupano di aprirla e chiuderla, invece che come parte delle notifiche. È sempre silenziosa, quindi le notifiche di inizio e fine vengono inviate accanto come scelto sopra. Attivo per impostazione predefinita: disattivalo per tornare all'Attività in tempo reale inviata con le notifiche, se dovessero esserci nuovi problemi."
                         }
                     }
                 }

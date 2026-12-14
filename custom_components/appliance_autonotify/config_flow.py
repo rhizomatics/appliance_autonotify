@@ -224,7 +224,7 @@ async def settings_schema(
         SECTION_NOTIFY: notify,
     }
     if live and live_actions_available(hass):
-        # early access, so out of the way
+        # a fallback to the Live Activity sent with the notifications, so out of the way; to go, with that path, from 2027-01-14
         sections[SECTION_ADVANCED] = {
             vol.Required(CONF_LIVE_ACTIONS, default=LIVE_DEFAULTS[CONF_LIVE_ACTIONS]): BooleanSelector()
         }

@@ -137,12 +137,12 @@
                     },
                     "advanced": {
                         "name": "Avancé",
-                        "description": "Accès anticipé à ce qui est encore à l'essai.",
+                        "description": "Solutions de repli, en cas de problème.",
                         "data": {
-                            "live_actions": "Activité en direct via les actions en direct de Supernotify (accès anticipé)"
+                            "live_actions": "Activité en direct via les actions en direct de Supernotify"
                         },
                         "data_description": {
-                            "live_actions": "Démarre, met à jour et termine l'Activité en direct avec les actions en direct de Supernotify, qui s'occupent de l'ouvrir et de la fermer, plutôt que dans les notifications. Elle est toujours silencieuse, donc les notifications de début et de fin sont envoyées à côté, comme choisi plus haut. Accès anticipé, pour essayer."
+                            "live_actions": "Démarre, met à jour et termine l'Activité en direct avec les actions en direct de Supernotify, qui s'occupent de l'ouvrir et de la fermer, plutôt que dans les notifications. Elle est toujours silencieuse, donc les notifications de début et de fin sont envoyées à côté, comme choisi plus haut. Activé par défaut : désactivez-le pour revenir à l'Activité en direct envoyée avec les notifications, en cas de nouveaux problèmes."
                         }
                     }
                 }

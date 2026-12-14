@@ -137,12 +137,12 @@
                     },
                     "advanced": {
                         "name": "Zaawansowane",
-                        "description": "Wczesny dostęp do tego, co jest jeszcze testowane.",
+                        "description": "Rozwiązania awaryjne, gdyby coś poszło nie tak.",
                         "data": {
-                            "live_actions": "Aktywność na żywo przez akcje na żywo Supernotify (wczesny dostęp)"
+                            "live_actions": "Aktywność na żywo przez akcje na żywo Supernotify"
                         },
                         "data_description": {
-                            "live_actions": "Rozpoczyna, aktualizuje i kończy Aktywność na żywo akcjami na żywo Supernotify, które dbają o jej otwarcie i zamknięcie, zamiast jako część powiadomień. Zawsze jest cicha, więc powiadomienia o starcie i końcu są wysyłane obok niej, jak wybrano powyżej. Wczesny dostęp, do wypróbowania."
+                            "live_actions": "Rozpoczyna, aktualizuje i kończy Aktywność na żywo akcjami na żywo Supernotify, które dbają o jej otwarcie i zamknięcie, zamiast jako część powiadomień. Zawsze jest cicha, więc powiadomienia o starcie i końcu są wysyłane obok niej, jak wybrano powyżej. Domyślnie włączone: wyłącz, aby wrócić do Aktywności na żywo wysyłanej z powiadomieniami, gdyby pojawiły się z nią nowe problemy."
                         }
                     }
                 }
