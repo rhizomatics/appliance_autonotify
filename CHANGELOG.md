@@ -1,4 +1,4 @@
-# 1.4.0
+# 1.4.1
 ## ✨ Enhancements
 ### Appliance Dashboard
 - Badges at the top of each tab of what the appliance is doing, rather than tiles among the rest
