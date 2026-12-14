@@ -41,7 +41,7 @@ CONF_LIVE_ACTIONS: Final[str] = "live_actions"
 LIVE_DEFAULTS: Final[dict[str, Any]] = {
     CONF_LIVE_TIMER: True,
     CONF_LIVE_SHOW: list(LIVE_SHOWS),
-    CONF_LIVE_ACTIONS: False,
+    CONF_LIVE_ACTIONS: True,
 }
 # the choices these took over from, the title and what was shown in place of the time left
 CONF_LIVE_TITLE: Final[str] = "live_title"

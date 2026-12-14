@@ -135,7 +135,7 @@ warn_return_any = false
 strict_equality = false
 
 [[tool.mypy.overrides]]
-module = ["pytest_homeassistant_custom_component.*", "pytest_homeassistant.*"]
+module = ["pytest_homeassistant_custom_component.*", "pytest_homeassistant.*", "yaml.*"]
 follow_untyped_imports = true
 
 [project.urls]

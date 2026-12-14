@@ -137,12 +137,12 @@
                     },
                     "advanced": {
                         "name": "Advanced",
-                        "description": "Early access to what's still being tried out.",
+                        "description": "Fallbacks, should something go wrong.",
                         "data": {
-                            "live_actions": "Live Activity through Supernotify's live actions (early access)"
+                            "live_actions": "Live Activity through Supernotify's live actions"
                         },
                         "data_description": {
-                            "live_actions": "Start, update and end the Live Activity with Supernotify's live actions, which take care of opening and closing it, rather than as part of the notifications. It's always quiet, so start and end notifications are sent beside it as chosen above. Early access, for trying out."
+                            "live_actions": "Start, update and end the Live Activity with Supernotify's live actions, which take care of opening and closing it, rather than as part of the notifications. It's always quiet, so start and end notifications are sent beside it as chosen above. On by default: switch it off to go back to the Live Activity sent with the notifications, should there be new problems with it."
                         }
                     }
                 }

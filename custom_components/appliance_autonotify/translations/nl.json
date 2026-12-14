@@ -137,12 +137,12 @@
                     },
                     "advanced": {
                         "name": "Geavanceerd",
-                        "description": "Vroege toegang tot wat nog wordt uitgeprobeerd.",
+                        "description": "Terugvalopties, mocht er iets misgaan.",
                         "data": {
-                            "live_actions": "Live Activity via de live-acties van Supernotify (vroege toegang)"
+                            "live_actions": "Live Activity via de live-acties van Supernotify"
                         },
                         "data_description": {
-                            "live_actions": "Start, werk bij en beëindig de Live Activity met de live-acties van Supernotify, die het openen en sluiten regelen, in plaats van als deel van de meldingen. Hij is altijd stil, dus start- en eindmeldingen worden ernaast verzonden zoals hierboven gekozen. Vroege toegang, om uit te proberen."
+                            "live_actions": "Start, werk bij en beëindig de Live Activity met de live-acties van Supernotify, die het openen en sluiten regelen, in plaats van als deel van de meldingen. Hij is altijd stil, dus start- en eindmeldingen worden ernaast verzonden zoals hierboven gekozen. Standaard aan: zet het uit om terug te gaan naar de Live Activity die met de meldingen wordt verzonden, mochten er nieuwe problemen mee zijn."
                         }
                     }
                 }

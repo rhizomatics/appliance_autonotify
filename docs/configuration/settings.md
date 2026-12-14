@@ -52,10 +52,14 @@ With the timer, the time left counts down on the Lock Screen of an iPhone in pla
 
 ## Advanced
 
-*Live Activity through Supernotify's live actions* is early access, for trying out, and off by default. It's offered
-with Supernotify v2.21.0 or later. Switched on, the Live Activity is started, updated and ended with Supernotify's
-`live_start`, `live_update` and `live_end` actions, rather than as part of the notifications, and Supernotify takes
-care of opening and closing it, see [Live Activities](https://supernotify.rhizomatics.org.uk/latest/usage/live_activities/).
+*Live Activity through Supernotify's live actions* is on by default, and offered with Supernotify v2.21.0 or later.
+The Live Activity is started, updated and ended with Supernotify's `live_start`, `live_update` and `live_end` actions,
+rather than as part of the notifications, and Supernotify takes care of opening and closing it, see
+[Live Activities](https://supernotify.rhizomatics.org.uk/latest/usage/live_activities/).
+
+It's there as a fallback: should there be new problems with the Live Activity, switch it off to go back to the Live
+Activity sent with the notifications, as before Supernotify v2.21.0, and please
+[raise an issue](https://github.com/rhizomatics/appliance_autonotify/issues).
 
 - The Live Activity is always quiet. *Notify start* and *Notify end* send their notifications beside it, so a phone
   shows the notification and the Live Activity as two items

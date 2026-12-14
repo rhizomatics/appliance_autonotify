@@ -137,12 +137,12 @@
                     },
                     "advanced": {
                         "name": "高级",
-                        "description": "抢先体验仍在试用中的功能。",
+                        "description": "出现问题时的备用方案。",
                         "data": {
-                            "live_actions": "通过 Supernotify 的实时操作显示实时活动（抢先体验）"
+                            "live_actions": "通过 Supernotify 的实时操作显示实时活动"
                         },
                         "data_description": {
-                            "live_actions": "用 Supernotify 的实时操作开始、更新和结束实时活动，由它负责打开和关闭，而不是作为通知的一部分。它始终静音，因此开始和结束通知会按上面的选择在它旁边发送。抢先体验，供试用。"
+                            "live_actions": "用 Supernotify 的实时操作开始、更新和结束实时活动，由它负责打开和关闭，而不是作为通知的一部分。它始终静音，因此开始和结束通知会按上面的选择在它旁边发送。默认开启：如果它出现新的问题，可关闭以恢复随通知发送的实时活动。"
                         }
                     }
                 }
