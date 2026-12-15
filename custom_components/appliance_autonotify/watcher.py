@@ -188,6 +188,7 @@ from .const import (
     VACUUM_RETURNING,
     VACUUM_SETTLE,
     VACUUM_STATUS_KEYS,
+    VACUUM_STATUSES_NONE,
     VACUUM_SUPPORTED,
 )
 from .dashboards import tap_url
@@ -2101,6 +2102,8 @@ class VacuumWatcher(ApplianceWatcher):
             texts["partway_on"] if self.returns_partway else texts["partway_off"].format(wait=wait),
             texts["job_on"].format(entity=self._entity_name(self._runnings[0])) if self._runnings else texts["job_off"],
             self._about_progress(texts),
+            # when it will be done, said only where it says, as few vacuums do
+            *([texts["finish_on"].format(entity=finish)] if (finish := self._about_entity(FINISH_TIME_KEY)) else []),
             texts["faults_on"].format(entities=faults) if faults else texts["faults_off"],
         ]
 
@@ -2194,13 +2197,14 @@ class VacuumWatcher(ApplianceWatcher):
             self.entry.async_on_unload(async_track_state_change_event(self.hass, self._runnings, self._running_changed))
             if self.running:
                 self._job = self._running_now(None)
-        # its status, cleaning mode and progress as its integration names them, where it's known to, or else as
-        # Roborock does, from any entity the integration isn't known to use for something else, as Miele's status is
+        # its status, cleaning mode, progress and when it will be done as its integration names them, where it's known
+        # to, or else as Roborock does, from any entity the integration isn't known to use for something else, as
+        # Miele's status is
         own = self.profile.role_keys
         for entity in entities:
             role = own.get(entity.translation_key or "")
             if (
-                role in (STAGE_KEY, *PROGRAM_KEYS, PROGRESS_KEY)
+                role in (STAGE_KEY, *PROGRAM_KEYS, PROGRESS_KEY, FINISH_TIME_KEY)
                 and not entity.disabled
                 and entity.domain in ENTITY_DOMAINS.get(role or "", ())
             ):
@@ -2227,6 +2231,10 @@ class VacuumWatcher(ApplianceWatcher):
         if STAGE_KEY in self.entity_ids:
             self.entry.async_on_unload(
                 async_track_state_change_event(self.hass, self.entity_ids[STAGE_KEY], self._status_changed)
+            )
+        if FINISH_TIME_KEY in self.entity_ids:
+            self.entry.async_on_unload(
+                async_track_state_change_event(self.hass, self.entity_ids[FINISH_TIME_KEY], self._progress_changed)
             )
         self.entry.async_on_unload(self._keep_running)
         self.partway_default = self._has_partway_signs(device_id, vacuum)
@@ -2439,6 +2447,10 @@ class VacuumWatcher(ApplianceWatcher):
             return None
         return self._translated(state)
 
+    def _stage(self) -> str | None:
+        stage = self._state(STAGE_KEY)
+        return None if stage is not None and stage.state in VACUUM_STATUSES_NONE else super()._stage()
+
     async def _status_changed(self, event: Event[EventStateChangedData]) -> None:
         """The vacuum moving on within its cleaning, such as from sweeping to relocating"""
         new_state = event.data["new_state"]
@@ -2506,6 +2518,10 @@ class VacuumWatcher(ApplianceWatcher):
         before = self._percents.get(entity_id) if before is None else before
         self._percents[entity_id] = value
         if not self.running:
+            return
+        if (progress := self.entity_ids.get(PROGRESS_KEY)) is not None and entity_id != progress:
+            # its own progress says when it's done, not another percentage that may climb to 100 while it cleans, as
+            # Roomba+'s map learning does
             return
         if value < 100:
             self._complete = False

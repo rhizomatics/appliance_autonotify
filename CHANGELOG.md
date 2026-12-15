@@ -1,3 +1,12 @@
+# 1.4.2
+## ✨ Enhancements
+- An iRobot Roomba through [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) has its mission's progress on the bar of its Live Activity, and a countdown to its estimated end, where it reports them, as a Roomba i7 does (#114)
+  - Its status is shown as what it's doing, and *Docking mid-mission* and *Charging mid-mission* keep its cleaning going while it recharges to carry on, whatever *Goes back part way through* says
+  - The *Live Activity timer* setting is offered for a robot vacuum that says when it will be done
+  - See [Robot Vacuums](https://appliance-autonotify.rhizomatics.org.uk/usage/robot_vacuums/)
+## 🐛 Fixes
+- A robot vacuum with a progress sensor of its own now has only that end its cleaning on reaching 100%, not another percentage of its, such as Roomba+'s *Map learning*, climbing to 100 while it cleans
+
 # 1.4.1
 ## 🐛 Fixes
 - *Goes back part way through* is no longer on to begin with for a robot vacuum only because its dock empties its dustbin, as a Roborock's *Dust collection* switch or *Empty dustbin* button said, since that's done once the cleaning is over. Only a mop or a water tank turns it on

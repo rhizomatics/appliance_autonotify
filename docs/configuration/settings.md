@@ -31,7 +31,7 @@ The settings are:
   - 0 by default, for none, since an appliance switched off at the wall is offline too. Choose it for one that's always left on, so it can't go quiet without a word
   - a power monitored appliance is offline when its smart plug's power sensor is unavailable
 - *Live Activity timer*, and what the *Live Activity shows*
-  - The timer counts down the time left, where the appliance reports when it will finish, on by default
+  - The timer counts down the time left, where the appliance reports when it will finish, on by default. Offered for a robot vacuum only where it reports that, as a Roomba through Roomba+ does
   - Tick any of the *Program*, such as "Intensive 70ºC", the *Phase*, such as "Drying" or "Relocating", and the *State*, such as "Paused" or "Returning", all ticked by default
   - Supernotify required for these options
 - *Live Activity progress steps*

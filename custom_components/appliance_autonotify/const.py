@@ -770,8 +770,16 @@ VACUUM_DOCK_SUFFIX: Final[str] = "_dock"
 # dock empties, as Roborock's Dust collection and Empty dustbin say, which is done once the cleaning is over
 CONF_RETURNS_PARTWAY: Final[str] = "returns_partway"
 VACUUM_PARTWAY_SIGNS: Final[tuple[str, ...]] = ("mop", "water", "wash", "box")
-# statuses of a vacuum going back, or back, part way through, by its status sensor's own keys, as Roborock's
-VACUUM_PARTWAY_STATUSES: Final[tuple[str, ...]] = ("going_to_wash_the_mop", "washing_the_mop")
+# statuses of a vacuum going back, or back, part way through, by its status sensor's own keys, as Roborock's, and
+# Roomba+'s going back to recharge and carry on
+VACUUM_PARTWAY_STATUSES: Final[tuple[str, ...]] = (
+    "going_to_wash_the_mop",
+    "washing_the_mop",
+    "docking_mid_mission",
+    "charging_mid_mission",
+)
+# statuses that say no more than that it's cleaning, as Roomba+'s running, so not shown as what it's doing
+VACUUM_STATUSES_NONE: Final[tuple[str, ...]] = ("running",)
 # the integrations of robot vacuums seen to work with real ones, any other handled as well as can be
 VACUUM_SUPPORTED: Final[frozenset[str]] = frozenset({"roborock", "ecovacs"})
 
