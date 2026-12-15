@@ -69,6 +69,7 @@
                     "dashboard": "Dashboard to open",
                     "live_timer": "Live Activity timer",
                     "live_show": "Live Activity shows",
+                    "live_step": "Live Activity progress steps",
                     "maintenance": "Track maintenance"
                 },
                 "data_description": {
@@ -81,6 +82,7 @@
                     "offline_after": "Minutes the appliance must be unavailable, as when its integration can't reach it over the network, before a notification says it's offline, and another when it's back. 0 for none, which is the usual, since an appliance switched off at the wall is offline too.",
                     "live_timer": "Count down the time left on the Live Activity, where the appliance reports when it will finish. On an iPhone's Lock Screen the timer takes the place of the message, so what's shown below goes in the title instead, as much as fits beside the name.",
                     "live_show": "What the appliance is doing, each where it reports it and has something to say. The program, such as Eco 50ºC, is worth leaving out for an appliance that's always on the same one. The phase is the part of the cycle it's in, such as a pre-rinse, drying, or a robot vacuum relocating. The state is shown only when it's more than running, such as paused or returning to its dock. Where there's no room for all of them in the title, the program is left out first.",
+                    "live_step": "How often the progress bar is updated: every 5% unless changed, with smaller steps towards the end. Each update is a push to every phone, and the Home Assistant app limits how many a phone can be sent in a day, so choose 10% or 20% for fewer, or 2% for a bar closer to the appliance.",
                     "maintenance": "Keep count of the cycles, and of how much life the parts the appliance reports on have left, and put whatever is due on the Appliance maintenance to-do list, with a notification as it falls due. Offered once on the end notification if left off."
                 },
                 "sections": {

@@ -39,6 +39,7 @@ from .const import (
     CONF_GRACE_PERIOD,
     CONF_LIVE_ACTIONS,
     CONF_LIVE_SHOW,
+    CONF_LIVE_STEP,
     CONF_LIVE_TIMER,
     CONF_MAINTENANCE,
     CONF_MAINTENANCE_PREFIX,
@@ -71,6 +72,7 @@ from .const import (
     ENERGY_PLACEHOLDER,
     LIVE_DEFAULTS,
     LIVE_SHOWS,
+    LIVE_STEPS,
     MAINTENANCE_ITEMS,
     NAME_PLACEHOLDER,
     NOTIFICATION_TEXTS,
@@ -187,6 +189,14 @@ async def settings_schema(
                 options=list(LIVE_SHOWS), multiple=True, mode=SelectSelectorMode.LIST, translation_key=CONF_LIVE_SHOW
             )
         )
+        if progress:
+            # a percentage in any language, so nothing to translate
+            fields[vol.Required(CONF_LIVE_STEP, default=LIVE_DEFAULTS[CONF_LIVE_STEP])] = SelectSelector(
+                SelectSelectorConfig(
+                    options=[SelectOptionDict(value=step, label=f"{step}%") for step in LIVE_STEPS],
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
     notify: dict[vol.Marker, Any] = {}
     end: dict[vol.Marker, Any] = {
         vol.Optional(CONF_END_TITLE): TextSelector(),

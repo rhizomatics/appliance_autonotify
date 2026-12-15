@@ -23,6 +23,8 @@ Nothing needs changing for notifications to work. Each appliance on the integrat
   - The timer counts down the time left, where the appliance reports when it will finish, on by default
   - Tick any of the *Program*, such as "Intensive 70ºC", the *Phase*, such as "Drying" or "Relocating", and the *State*, such as "Paused" or "Returning", all ticked by default
   - Supernotify required for these options
+- *Live Activity progress steps*
+  - how often the progress bar is updated: every 2%, 5%, 10% or 20%, 5% by default. Only for an appliance that reports its progress, and Supernotify required, see [Live Activity Options](#live-activity-options)
 - *Dashboard to open*
   - when a notification or the Live Activity is tapped, a dashboard or one of its tabs, see [Dashboard to Open](#dashboard-to-open)
 
@@ -104,6 +106,17 @@ What the *Live Activity shows* is whichever of the program, the phase and the st
 Any that says no more than another is left out, such as a vacuum's status of "Returning home" beside its "Returning".
 
 With the timer, the time left counts down on the Lock Screen of an iPhone in place of the message, so what's shown goes in the title beside the name, such as "Dishwasher · Eco 50ºC · Main wash", as much as fits: the program is left out first, then the phase, while the state, there least often and most worth knowing when it is, stays. The message has the progress, such as "40% complete". Turn the timer off to have the name alone as the title, and what's shown in the message, where there's room for all of it.
+
+The *Live Activity progress steps* are how often the progress bar is updated. Each update is a push to every phone, and the Home Assistant app limits how many pushes a phone can be sent in a day, see [the FAQ](../help/faqs.md#will-a-long-cycle-use-up-my-daily-push-notification-limit):
+
+| Steps | Updates of the bar                                                   |
+| ----- | -------------------------------------------------------------------- |
+| 2%    | Every 1% up to 5% and from 90%, every 2% between                      |
+| 5%    | Every 1% up to 5%, every 5% up to 90%, then every 2%, the default     |
+| 10%   | Every 10% up to 90%, then 95% and 100%                                |
+| 20%   | Every 20% up to 80%, then 90% and 100%                                |
+
+Choose 10% or 20% for fewer pushes, with many appliances or many phones, and 2% for a bar closer to the appliance, as on a short cycle. *Notify progress* still notifies every 10% whatever the steps.
 
 ## Advanced
 

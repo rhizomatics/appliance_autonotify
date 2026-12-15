@@ -53,6 +53,7 @@ from .const import (
     CONF_GRACE_PERIOD,
     CONF_LIVE_ACTIONS,
     CONF_LIVE_SHOW,
+    CONF_LIVE_STEP,
     CONF_LIVE_TIMER,
     CONF_MAINTENANCE,
     CONF_MIN_DURATION,
@@ -95,6 +96,9 @@ from .const import (
     FAULT_SETTLE,
     FAULTS_NONE,
     FINISH_MOVED,
+    FINISH_MOVED_SHARE,
+    FINISH_SPACING_MAX,
+    FINISH_SPACING_SHARE,
     FINISH_TIME_KEY,
     LIVE_DEFAULTS,
     LIVE_HOLD,
@@ -120,7 +124,7 @@ from .const import (
     PROGRAM_PLACEHOLDER,
     PROGRESS_CHIP,
     PROGRESS_FINAL,
-    PROGRESS_FINAL_STEP,
+    PROGRESS_FINAL_STEPS,
     PROGRESS_FIRST,
     PROGRESS_FIRST_STEP,
     PROGRESS_KEY,
@@ -283,6 +287,8 @@ class ApplianceWatcher:
         self.live_show: list[str] = list(entry.options.get(CONF_LIVE_SHOW, LIVE_DEFAULTS[CONF_LIVE_SHOW]))
         # early access: the Live Activity through Supernotify's live actions, and whether this cycle's has been started
         self.live_actions: bool = entry.options.get(CONF_LIVE_ACTIONS, LIVE_DEFAULTS[CONF_LIVE_ACTIONS])
+        step = int(entry.options.get(CONF_LIVE_STEP, LIVE_DEFAULTS[CONF_LIVE_STEP]))
+        self.progress_step: int = step if step in PROGRESS_FINAL_STEPS else PROGRESS_STEP
         self._live_started: bool = False
         # what the live actions were last given, so an update need only say what has changed
         self._live_fields: dict[str, Any] = {}
@@ -301,6 +307,8 @@ class ApplianceWatcher:
         self.last_progress_mark: int = 0
         # the finish last sent to the Live Activity, which the appliance may put back as it goes, as a dryer does
         self.last_finish: datetime | None = None
+        # and when, to space out updates sent only because the finish has moved
+        self._finish_told: datetime | None = None
         # one notification at a time, so a progress update can't overtake the end and reopen the Live Activity
         self._sending: asyncio.Lock = asyncio.Lock()
         # the quiet Live Activity update waiting to be sent, the latest asked for, since when one has been waiting,
@@ -672,14 +680,13 @@ class ApplianceWatcher:
     def _name_icon(self) -> str:
         return TYPE_ICONS.get(name_type(self.hass, self.name) or "", DEFAULT_ICON)
 
-    @staticmethod
-    def _mark(progress: int) -> int:
+    def _mark(self, progress: int) -> int:
         """The progress rounded down to the step it's sent for"""
-        step = PROGRESS_STEP
-        if progress < PROGRESS_FIRST:
+        step = self.progress_step
+        if progress < PROGRESS_FIRST and step <= PROGRESS_STEP:
             step = PROGRESS_FIRST_STEP
         elif progress >= PROGRESS_FINAL:
-            step = PROGRESS_FINAL_STEP
+            step = PROGRESS_FINAL_STEPS[step]
         return progress - progress % step
 
     async def _progress_changed(self, event: Event[EventStateChangedData]) -> None:
@@ -694,7 +701,18 @@ class ApplianceWatcher:
         finish_time = self._finish_time()
         if finish_time is None or self.last_finish is None:
             return False
-        return abs((finish_time - self.last_finish).total_seconds()) >= FINISH_MOVED
+        left = max((finish_time - dt_util.utcnow()).total_seconds(), 0)
+        moved = abs((finish_time - self.last_finish).total_seconds())
+        if moved < max(FINISH_MOVED, left * FINISH_MOVED_SHARE):
+            return False
+        # a small move not so soon after the last update, however often it moves, and a large one, as a dryer putting
+        # its finish back near the end, straight away, its countdown otherwise running out
+        spacing = min(left * FINISH_SPACING_SHARE, FINISH_SPACING_MAX)
+        return (
+            moved >= spacing
+            or self._finish_told is None
+            or (dt_util.utcnow() - self._finish_told).total_seconds() >= spacing
+        )
 
     async def _progress_now(self, context: Context) -> None:
         if not self.running:
@@ -768,6 +786,7 @@ class ApplianceWatcher:
                 await self._send_message(message, title, context)
             return
         self.last_finish = self._finish_time()
+        self._finish_told = dt_util.utcnow()
         if ordinary:
             # everywhere, opening or updating the Live Activity on phones as it goes, and not what was sent quietly
             self._live_sent = None

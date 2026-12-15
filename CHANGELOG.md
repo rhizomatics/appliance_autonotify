@@ -1,3 +1,12 @@
+# 1.3.2
+## ✨ Enhancements
+### Fewer pushes on long cycles
+- An appliance that keeps changing its finish time no longer sends a Live Activity update for each change, which on a 6-hour washer cycle could use up a phone's daily push limit
+  - A move of the finish has to be more than 2 minutes or a twentieth of the time left, and a small move waits up to 15 minutes after the last update. A large move near the end, as a dryer putting its finish back, is still sent at once
+  - A washer changing its estimate every minute for 6 hours now sends about 45 updates rather than about 390
+- *Live Activity progress steps* setting, to update the progress bar every 2%, 5%, 10% or 20%, 5% by default
+  - See [Live Activity Options](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#live-activity-options)
+
 # 1.3.1
 ## ✨ Enhancements
 ### Appliance Dashboard

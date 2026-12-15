@@ -69,6 +69,7 @@
                     "dashboard": "Panel que se abre",
                     "live_timer": "Temporizador de la Actividad en vivo",
                     "live_show": "La Actividad en vivo muestra",
+                    "live_step": "Pasos de progreso de la Actividad en vivo",
                     "maintenance": "Seguir el mantenimiento"
                 },
                 "data_description": {
@@ -81,6 +82,7 @@
                     "offline_after": "Minutos que el electrodoméstico debe estar no disponible, por ejemplo cuando su integración no lo alcanza por la red, antes de que una notificación diga que está sin conexión, y otra cuando vuelva. 0 para ninguna, lo habitual, ya que un electrodoméstico apagado desde el enchufe también está sin conexión.",
                     "live_timer": "Muestra la cuenta atrás del tiempo restante en la Actividad en vivo, si el electrodoméstico indica cuándo terminará. En la pantalla de bloqueo del iPhone el temporizador ocupa el lugar del mensaje, así que lo que se muestra abajo va en el título, tanto como quepa junto al nombre.",
                     "live_show": "Lo que está haciendo el electrodoméstico, cada cosa si la indica y hay algo que decir. El programa, como Eco 50ºC, se puede quitar en un electrodoméstico que usa siempre el mismo. La fase es la parte del ciclo, como un prelavado, el secado o un robot aspirador que se recoloca. El estado solo se muestra cuando dice más que en marcha, como en pausa o volviendo a la base. Si en el título no caben todos, primero se quita el programa.",
+                    "live_step": "Cada cuánto se actualiza la barra de progreso: cada 5 % salvo que se cambie, con pasos más pequeños hacia el final. Cada actualización es una notificación push a cada teléfono, y la app Home Assistant limita cuántas puede recibir un teléfono al día. Elige 10 % o 20 % para menos, o 2 % para una barra más cercana al electrodoméstico.",
                     "maintenance": "Llevar la cuenta de los ciclos, y de cuánta vida les queda a las piezas de las que informa el electrodoméstico, y poner lo que toque en la lista de tareas Mantenimiento de electrodomésticos, con una notificación cuando toque. Se ofrece una vez en la notificación de fin si está desactivado."
                 },
                 "sections": {
