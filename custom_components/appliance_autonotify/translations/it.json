@@ -108,7 +108,7 @@
                         "data_description": {
                             "reminder": "Minuti dopo i quali la fine viene inviata di nuovo, finché non si preme Finito sulla notifica. 0 per nessun promemoria. Ricordamelo dopo, sulla notifica, attende questo tempo o 30 minuti.",
                             "reminder_repeats": "Quante volte la fine viene inviata di nuovo",
-                            "returns_partway": "Se il robot torna alla base durante una pulizia, per lavare il panno, riempire o svuotare un serbatoio, svuotare il contenitore o ricaricarsi. Se sì, tornato alla base direttamente dalla pulizia ha 30 minuti per ripartire. Se no, è la fine, dopo l'attesa alla base qui sotto. Impostato all'inizio in base a ciò che il robot ha: una base come dispositivo a sé, oppure panno, serbatoio dell'acqua o contenitore.",
+                            "returns_partway": "Se il robot torna alla base durante una pulizia, per lavare il panno, riempire o svuotare un serbatoio, svuotare il contenitore o ricaricarsi. Se sì, tornato alla base direttamente dalla pulizia ha 30 minuti per ripartire. Se no, è la fine, dopo l'attesa alla base qui sotto. Impostato all'inizio in base a ciò che il robot ha: una base come dispositivo a sé, oppure panno o serbatoio dell'acqua.",
                             "grace_period": "Secondi per cui un robot aspirapolvere deve restare alla base, di ritorno dalla pulizia, prima che la pulizia sia finita, nel caso riparta. Aumentalo per uno che torna a metà per lavare il mop o svuotare il contenitore. Se l'aspirapolvere indica il proprio avanzamento, o se sta pulendo, come fa Roborock, si segue quello, qualunque sia questo valore."
                         }
                     },

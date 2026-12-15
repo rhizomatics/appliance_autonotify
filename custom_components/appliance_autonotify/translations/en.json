@@ -108,7 +108,7 @@
                         "data_description": {
                             "reminder": "Minutes after which the end is sent again, until Finished is pressed on the notification. 0 for none. Remind Later on the notification waits this long, or 30 minutes.",
                             "reminder_repeats": "How many times the end is sent again",
-                            "returns_partway": "Whether the vacuum goes back to its dock part way through a cleaning, to wash its mop, fill or empty a tank, empty its bin or recharge. If it does, back on its dock straight from cleaning is given 30 minutes to set off again. If it doesn't, that's the end, after the wait on the dock below. Set at first by what the vacuum has: a dock with its own device, or a mop, water tank or bin of its own.",
+                            "returns_partway": "Whether the vacuum goes back to its dock part way through a cleaning, to wash its mop, fill or empty a tank, empty its bin or recharge. If it does, back on its dock straight from cleaning is given 30 minutes to set off again. If it doesn't, that's the end, after the wait on the dock below. Set at first by what the vacuum has: a dock with its own device, or a mop or water tank of its own.",
                             "grace_period": "Seconds a robot vacuum must stay on its dock, back from cleaning, before its cleaning is over, in case it sets off again. Raise it for one that goes back part way through to wash its mop or empty its bin. Where the vacuum reports its own progress, or whether it's cleaning, as Roborock does, that is followed instead, whatever this is."
                         }
                     },

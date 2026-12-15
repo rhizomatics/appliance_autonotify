@@ -108,7 +108,7 @@
                         "data_description": {
                             "reminder": "Minutos tras los que se vuelve a enviar el fin, hasta que se pulse Terminado en la notificación. 0 para ninguno. Recordar más tarde en la notificación espera este tiempo, o 30 minutos.",
                             "reminder_repeats": "Cuántas veces se vuelve a enviar el fin",
-                            "returns_partway": "Si el robot vuelve a su base a mitad de una limpieza, para lavar la mopa, llenar o vaciar un depósito, vaciar el cubo o recargarse. Si lo hace, al volver a la base directamente desde la limpieza tiene 30 minutos para salir de nuevo. Si no, es el final, tras la espera en la base de abajo. Ajustado al principio según lo que tiene el robot: una base como dispositivo propio, o mopa, depósito de agua o cubo.",
+                            "returns_partway": "Si el robot vuelve a su base a mitad de una limpieza, para lavar la mopa, llenar o vaciar un depósito, vaciar el cubo o recargarse. Si lo hace, al volver a la base directamente desde la limpieza tiene 30 minutos para salir de nuevo. Si no, es el final, tras la espera en la base de abajo. Ajustado al principio según lo que tiene el robot: una base como dispositivo propio, o mopa o depósito de agua.",
                             "grace_period": "Segundos que un robot aspirador debe quedarse en su base, de vuelta de limpiar, antes de que la limpieza termine, por si vuelve a salir. Auméntalo para uno que vuelve a mitad de camino para lavar la mopa o vaciar el depósito. Si el aspirador informa de su propio progreso, o de si está limpiando, como hace Roborock, se sigue eso, sea cual sea este valor."
                         }
                     },

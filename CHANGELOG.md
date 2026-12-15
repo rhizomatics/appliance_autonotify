@@ -1,3 +1,8 @@
+# 1.4.1
+## 🐛 Fixes
+- *Goes back part way through* is no longer on to begin with for a robot vacuum only because its dock empties its dustbin, as a Roborock's *Dust collection* switch or *Empty dustbin* button said, since that's done once the cleaning is over. Only a mop or a water tank turns it on
+  - A vacuum with it on only for that waited 30 minutes on its dock, rather than the *Wait on the dock*, before its cleaning was over. Its default now follows what it has, unless it was changed in its settings
+
 # 1.4.0
 ## ✨ Enhancements
 ### Fewer pushes on long cycles

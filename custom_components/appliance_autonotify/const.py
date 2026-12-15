@@ -582,9 +582,11 @@ VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
 VACUUM_DOCK_SUFFIX: Final[str] = "_dock"
 # whether a robot vacuum goes back to its dock part way through a cleaning, to wash its mop, fill or empty a tank,
 # empty its bin or recharge, so that back on its dock straight from cleaning may not be the end, unless chosen
-# otherwise taken to by its having a dock of its own as a device, or entities whose keys say it has any of those
+# otherwise taken to by its having a dock of its own as a device, or entities whose keys say it has a mop or a water
+# tank, as Roborock's clean and dirty water boxes, which are what send one back part way through. Not a dustbin its
+# dock empties, as Roborock's Dust collection and Empty dustbin say, which is done once the cleaning is over
 CONF_RETURNS_PARTWAY: Final[str] = "returns_partway"
-VACUUM_PARTWAY_SIGNS: Final[tuple[str, ...]] = ("mop", "water", "wash", "dust", "box", "empty")
+VACUUM_PARTWAY_SIGNS: Final[tuple[str, ...]] = ("mop", "water", "wash", "box")
 # statuses of a vacuum going back, or back, part way through, by its status sensor's own keys, as Roborock's
 VACUUM_PARTWAY_STATUSES: Final[tuple[str, ...]] = ("going_to_wash_the_mop", "washing_the_mop")
 # the integrations of robot vacuums seen to work with real ones, any other handled as well as can be

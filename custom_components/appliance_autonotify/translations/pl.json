@@ -108,7 +108,7 @@
                         "data_description": {
                             "reminder": "Minuty, po których zakończenie jest wysyłane ponownie, dopóki w powiadomieniu nie zostanie naciśnięte Gotowe. 0, aby wyłączyć. Przypomnij później w powiadomieniu czeka tyle czasu, lub 30 minut.",
                             "reminder_repeats": "Ile razy zakończenie jest wysyłane ponownie",
-                            "returns_partway": "Czy robot wraca do stacji w trakcie sprzątania, aby wyprać mop, napełnić lub opróżnić zbiornik, opróżnić pojemnik albo się naładować. Jeśli tak, po powrocie prosto ze sprzątania ma 30 minut, aby znów ruszyć. Jeśli nie, to koniec, po czasie oczekiwania w stacji poniżej. Na początku ustawione według tego, co ma robot: stację jako osobne urządzenie albo mop, zbiornik na wodę lub pojemnik.",
+                            "returns_partway": "Czy robot wraca do stacji w trakcie sprzątania, aby wyprać mop, napełnić lub opróżnić zbiornik, opróżnić pojemnik albo się naładować. Jeśli tak, po powrocie prosto ze sprzątania ma 30 minut, aby znów ruszyć. Jeśli nie, to koniec, po czasie oczekiwania w stacji poniżej. Na początku ustawione według tego, co ma robot: stację jako osobne urządzenie albo mop lub zbiornik na wodę.",
                             "grace_period": "Sekundy, przez które robot sprzątający musi pozostać na stacji po powrocie ze sprzątania, zanim sprzątanie się zakończy, na wypadek gdyby znów ruszył. Zwiększ dla robota, który wraca w trakcie, aby umyć mop lub opróżnić pojemnik. Jeśli odkurzacz podaje własny postęp lub to, czy sprząta, jak Roborock, brane jest pod uwagę to, niezależnie od tej wartości."
                         }
                     },

@@ -1107,3 +1107,23 @@ async def test_vacuum_partway_setting_follows_what_it_has_until_chosen(hass: Hom
     await hass.config_entries.options.async_configure(result["flow_id"], form)
     await hass.async_block_till_done()
     assert entry.options["returns_partway"] is False
+
+
+async def test_vacuum_whose_dock_empties_its_dustbin_is_over_once_back(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """As a Roborock Q7 has it, with Dust collection and Empty dustbin but no mop or water tank: its dock empties its
+    dustbin once the cleaning is over, which is no reason to go back part way through"""
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "switch", "dust_collection", None, translation_key="dust_collection")
+    add_sensor(hass, device_id, "button", "empty_dustbin", None, translation_key="empty_dustbin")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+    assert not entry.runtime_data.partway_default
+
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 600)
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE)
+    assert finished(calls)
