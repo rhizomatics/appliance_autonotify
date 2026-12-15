@@ -102,11 +102,13 @@
                             "end_message": "Message",
                             "reminder": "Rappel",
                             "reminder_repeats": "Répétitions du rappel",
+                            "returns_partway": "Retourne à la base en cours de route",
                             "grace_period": "Attente sur la base"
                         },
                         "data_description": {
                             "reminder": "Minutes après lesquelles la fin est renvoyée, jusqu'à ce que Terminé soit pressé dans la notification. 0 pour aucun. Me rappeler plus tard dans la notification attend ce délai, ou 30 minutes.",
                             "reminder_repeats": "Combien de fois la fin est renvoyée",
+                            "returns_partway": "Si le robot retourne à sa base en cours de nettoyage, pour laver sa serpillière, remplir ou vider un réservoir, vider son bac ou se recharger. Si oui, revenu à sa base directement après le nettoyage, il a 30 minutes pour repartir. Sinon, c'est la fin, après l'attente sur la base ci-dessous. Réglé au départ d'après ce que le robot possède : une base qui est un appareil à part, ou une serpillière, un réservoir d'eau ou un bac.",
                             "grace_period": "Secondes pendant lesquelles un robot aspirateur doit rester sur sa base, de retour du nettoyage, avant que le nettoyage soit terminé, au cas où il repartirait. Augmentez-le pour un robot qui revient en cours de route laver sa serpillière ou vider son bac. Si l'aspirateur indique sa propre progression, ou s'il est en train de nettoyer, comme Roborock, c'est cela qui est suivi, quelle que soit cette valeur."
                         }
                     },
@@ -200,6 +202,16 @@
             "maintenance": {
                 "name": "Entretien des appareils"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Prise en charge",
+                "state": {
+                    "supported": "Pris en charge",
+                    "partial": "Connu, avec des lacunes",
+                    "best_effort": "Au mieux"
+                }
+            }
         }
     },
     "services": {
@@ -244,6 +256,10 @@
         "beta_feedback": {
             "title": "Comment s'est passé {name} ?",
             "description": "{name} passe par {integration}, dont la prise en charge dans Appliance Auto Notify est nouvelle et a été écrite sans véritable appareil pour l'essayer. Son premier cycle est terminé : les notifications de démarrage et de fin, la progression et le temps restant sont-ils arrivés quand il le fallait ?\n\nQue tout se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a signalé pendant ses premiers cycles, et c'est ainsi que la prise en charge devient juste. Ignorez ceci une fois fait."
+        },
+        "best_effort_feedback": {
+            "title": "Comment s'est passé {name} ?",
+            "description": "{name} passe par {integration}, qu'Appliance Auto Notify ne connaît pas encore, il est donc géré au mieux d'après ce qu'il indique. Son premier cycle est terminé : les notifications de début et de fin, la progression et le temps restant sont-ils arrivés quand il fallait ?\n\nQue cela se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a indiqué pendant ses premiers cycles, et c'est ainsi que la prise en charge de {integration} est ajoutée. Ignorez ceci une fois fait."
         },
         "appliance_removed": {
             "title": "{name} a été supprimé",

@@ -102,11 +102,13 @@
                             "end_message": "Wiadomość",
                             "reminder": "Przypomnienie",
                             "reminder_repeats": "Powtórzenia przypomnienia",
+                            "returns_partway": "Wraca w trakcie sprzątania",
                             "grace_period": "Czekanie na stacji"
                         },
                         "data_description": {
                             "reminder": "Minuty, po których zakończenie jest wysyłane ponownie, dopóki w powiadomieniu nie zostanie naciśnięte Gotowe. 0, aby wyłączyć. Przypomnij później w powiadomieniu czeka tyle czasu, lub 30 minut.",
                             "reminder_repeats": "Ile razy zakończenie jest wysyłane ponownie",
+                            "returns_partway": "Czy robot wraca do stacji w trakcie sprzątania, aby wyprać mop, napełnić lub opróżnić zbiornik, opróżnić pojemnik albo się naładować. Jeśli tak, po powrocie prosto ze sprzątania ma 30 minut, aby znów ruszyć. Jeśli nie, to koniec, po czasie oczekiwania w stacji poniżej. Na początku ustawione według tego, co ma robot: stację jako osobne urządzenie albo mop, zbiornik na wodę lub pojemnik.",
                             "grace_period": "Sekundy, przez które robot sprzątający musi pozostać na stacji po powrocie ze sprzątania, zanim sprzątanie się zakończy, na wypadek gdyby znów ruszył. Zwiększ dla robota, który wraca w trakcie, aby umyć mop lub opróżnić pojemnik. Jeśli odkurzacz podaje własny postęp lub to, czy sprząta, jak Roborock, brane jest pod uwagę to, niezależnie od tej wartości."
                         }
                     },
@@ -200,6 +202,16 @@
             "maintenance": {
                 "name": "Konserwacja urządzeń"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Obsługa",
+                "state": {
+                    "supported": "Obsługiwane",
+                    "partial": "Znane, z lukami",
+                    "best_effort": "Na miarę możliwości"
+                }
+            }
         }
     },
     "services": {
@@ -244,6 +256,10 @@
         "beta_feedback": {
             "title": "Jak poradziło sobie {name}?",
             "description": "{name} działa przez {integration}, której obsługa w Appliance Auto Notify jest nowa i została napisana bez prawdziwego urządzenia do wypróbowania. Pierwszy cykl się zakończył: czy powiadomienia o starcie i zakończeniu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, czy nie, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia oraz usługi*. Zawiera ona to, co urządzenie zgłaszało w pierwszych cyklach, i dzięki niej obsługa staje się poprawna. Zignoruj to po wykonaniu."
+        },
+        "best_effort_feedback": {
+            "title": "Jak poradziło sobie {name}?",
+            "description": "{name} działa przez {integration}, której Appliance Auto Notify jeszcze nie zna, więc jest obsługiwane najlepiej, jak się da, na podstawie tego, co podaje. Pierwszy cykl się zakończył: czy powiadomienia o starcie i końcu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia i usługi*. Zawiera ona to, co urządzenie podawało w pierwszych cyklach, i tak dodaje się obsługę {integration}. Zignoruj to po wykonaniu."
         },
         "appliance_removed": {
             "title": "{name} zostało usunięte",

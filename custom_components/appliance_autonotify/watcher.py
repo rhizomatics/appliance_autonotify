@@ -66,6 +66,7 @@ from .const import (
     CONF_POWER_ENTITY,
     CONF_REMINDER,
     CONF_REMINDER_REPEATS,
+    CONF_RETURNS_PARTWAY,
     CONF_START_MESSAGE,
     CONF_START_TITLE,
     CONF_SWITCH_ENTITY,
@@ -145,6 +146,9 @@ from .const import (
     STATES_SETTLING,
     STUCK_MESSAGES,
     SUPERNOTIFY_DOMAIN,
+    SUPPORT_BEST_EFFORT,
+    SUPPORT_PARTIAL,
+    SUPPORT_SUPPORTED,
     TARGET_TEMPERATURE_KEY,
     TEMPERATURE_STEP,
     TEXT_END,
@@ -175,12 +179,15 @@ from .const import (
     VACUUM_JOB_LEAD,
     VACUUM_MIDWAY_KIND,
     VACUUM_MIDWAY_SETTLE,
+    VACUUM_PARTWAY_SIGNS,
+    VACUUM_PARTWAY_STATUSES,
     VACUUM_PAUSED,
     VACUUM_PROGRAM_KEYS,
     VACUUM_PROGRESS_KEYS,
     VACUUM_RETURNING,
     VACUUM_SETTLE,
     VACUUM_STATUS_KEYS,
+    VACUUM_SUPPORTED,
 )
 from .dashboards import tap_url
 from .device import source_device
@@ -352,6 +359,7 @@ class ApplianceWatcher:
             hass, CYCLE_STORE_VERSION, CYCLE_STORE.format(entry_id=entry.entry_id)
         )
         self._restored: dict[str, Any] = {}
+        self._lost: bool = False
         # minutes the appliance must be unavailable before it's told of as offline, none unless chosen, and since when
         # it has been, and whether that's been told, to tell it's back
         self.offline_after: float = float(entry.options.get(CONF_OFFLINE_AFTER) or 0)
@@ -372,6 +380,8 @@ class ApplianceWatcher:
         self._offering: bool = False
         # the integration the appliance comes through, and what it does, kept while that's yet to be tried
         self.profile: PlatformProfile = GENERIC
+        # its integration's domain, whether or not it's known here
+        self.platform: str | None = None
         # and that of each cycle state entity, from either integration for the same appliance
         self._cycle_profiles: dict[str, PlatformProfile] = {}
         self.trace: CycleTrace | None = None
@@ -384,6 +394,9 @@ class ApplianceWatcher:
         if saved_at is not None and (dt_util.utcnow() - saved_at).total_seconds() < CYCLE_KEPT_HOURS * 3600:
             self._restored = kept
             self._kept = {key: value for key, value in kept.items() if key != "saved_at"}
+        elif kept.get("running"):
+            # a cycle too old to carry on from, whose Live Activity nothing else would close
+            self._lost = True
         # written straight away, rather than a moment later, as the appliance is unloaded or Home Assistant stops
         self.entry.async_on_unload(self._flush)
         self.entry.async_on_unload(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._stopping))
@@ -415,6 +428,20 @@ class ApplianceWatcher:
             # told straight away if it fell due while Home Assistant was off, once however long that was
             self._remind_at(due, Context())
         return bool(kept.get("running"))
+
+    async def async_close_lost(self) -> None:
+        """Close the Live Activity of a cycle kept from before Home Assistant restarted that was too old to carry on
+        with, as when it was off for a day, unless another has started since, with no end to tell"""
+        if not self._lost or self.running:
+            return
+        self._lost = False
+        _LOGGER.info("APPLIANCES %s closing the Live Activity of a cycle too old to carry on with", self.name)
+        title = self._text(CONF_END_TITLE, DEFAULT_TITLE)
+        message = self._text(CONF_END_MESSAGE, self._texts[TEXT_END])
+        await self._tell_ended(False, title, message, Context(), finished=False)
+        # and forgotten, so it isn't closed again at the next start, what was kept being other than what's now kept
+        self._kept = {"lost": True}
+        self._save()
 
     def _phase_data(self) -> dict[str, Any]:
         """How far the cycle has got, as only some kinds of appliance know"""
@@ -560,10 +587,17 @@ class ApplianceWatcher:
         """Whether its type of appliance is yet to be seen to work through its integration"""
         return self.profile.beta_for(self.appliance_type)
 
+    @property
+    def support(self) -> str:
+        """How well it's supported: seen to work, known through its integration but not yet seen to, or through an
+        integration not known here at all"""
+        if self.profile is GENERIC:
+            return SUPPORT_BEST_EFFORT
+        return SUPPORT_PARTIAL if self.beta else SUPPORT_SUPPORTED
+
     async def async_start_trace(self) -> None:
-        """Keep what an appliance of a type yet to be seen to work through its integration does through its first
-        cycles"""
-        if not self.beta:
+        """Keep what an appliance not yet seen to work through its integration does through its first cycles"""
+        if self.support == SUPPORT_SUPPORTED:
             return
         trace = CycleTrace(self.hass, self.entry.entry_id)
         await trace.async_load()
@@ -901,8 +935,9 @@ class ApplianceWatcher:
                 self.hass,
                 self.entry.entry_id,
                 self.name,
-                integration_name(self.hass, self.profile.platform),
+                integration_name(self.hass, self.platform),
                 self.profile.issue_url,
+                best_effort=self.support == SUPPORT_BEST_EFFORT,
             )
         await self._tell_ended(notify, title, message, context, finished=finished)
         if finished:
@@ -1495,7 +1530,8 @@ class HomeConnectWatcher(ApplianceWatcher):
                 if key is not None and not entity.disabled and entity.domain in ENTITY_DOMAINS.get(key, ()):
                     self.fallback_ids.setdefault(key, entity.entity_id)
         cycle = entity_registry.async_get(self.cycle_entity_id)
-        self.profile = profile_for(cycle.platform if cycle else None)
+        self.platform = cycle.platform if cycle else None
+        self.profile = profile_for(self.platform)
         for entity_id in (self.cycle_entity_id, self.fallback_cycle_entity_id):
             if entity_id and (registered := entity_registry.async_get(entity_id)) is not None:
                 self._cycle_profiles[entity_id] = profile_for(registered.platform)
@@ -1826,6 +1862,11 @@ class HomeConnectWatcher(ApplianceWatcher):
 class PowerWatcher(ApplianceWatcher):
     """An appliance known only by the power it draws, running while that is above a threshold"""
 
+    @property
+    def support(self) -> str:
+        # its power is all it goes by, whatever the plug's integration
+        return SUPPORT_SUPPORTED
+
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(hass, entry)
         self.power_entity_id: str = entry.options[CONF_POWER_ENTITY]
@@ -1998,6 +2039,11 @@ class PowerWatcher(ApplianceWatcher):
 class VacuumWatcher(ApplianceWatcher):
     """A robot vacuum of any make, whose cleaning is the cycle, from setting off till it's back or stopped by itself"""
 
+    @property
+    def support(self) -> str:
+        # every make goes by the same vacuum entity, seen to work through some integrations
+        return SUPPORT_SUPPORTED if self.platform in VACUUM_SUPPORTED else SUPPORT_BEST_EFFORT
+
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(hass, entry)
         self._cancel_end: CALLBACK_TYPE | None = None
@@ -2021,6 +2067,11 @@ class VacuumWatcher(ApplianceWatcher):
         # Roborock's do whenever its cloud connection drops, which can be just as the vacuum heads back at 100
         self._percents: dict[str, float] = {}
         self.notify_fault: bool = entry.options.get(CONF_NOTIFY_FAULT, True)
+        # whether it goes back to its dock part way through, as chosen, or else as what it has makes likely, known
+        # once it's started
+        self._partway_chosen: bool | None = entry.options.get(CONF_RETURNS_PARTWAY)
+        self.partway_default: bool = True
+        self.returns_partway: bool = True
         # each fault waiting to be told, if it lasts
         self._faults_waiting: dict[str, tuple[str, CALLBACK_TYPE]] = {}
 
@@ -2045,7 +2096,8 @@ class VacuumWatcher(ApplianceWatcher):
                 translation_placeholders={"name": self.name},
             )
         vacuum = er.async_get(self.hass).async_get(self.cycle_entity_id)
-        self.profile = profile_for(vacuum.platform if vacuum is not None else None)
+        self.platform = vacuum.platform if vacuum is not None else None
+        self.profile = profile_for(self.platform)
         self.appliance_type = "cleaning_robot"
         self.icon = TYPE_ICONS[self.appliance_type]
         # a cleaning under way at startup still has its Live Activity closed when it ends
@@ -2117,6 +2169,8 @@ class VacuumWatcher(ApplianceWatcher):
                 async_track_state_change_event(self.hass, self.entity_ids[STAGE_KEY], self._status_changed)
             )
         self.entry.async_on_unload(self._keep_running)
+        self.partway_default = self._has_partway_signs(device_id, vacuum)
+        self.returns_partway = self.partway_default if self._partway_chosen is None else self._partway_chosen
         self._start_faults(device_id, vacuum)
         if self._restore():
             self._resume(state)
@@ -2125,12 +2179,9 @@ class VacuumWatcher(ApplianceWatcher):
             self._progressing = (progress := self._number(PROGRESS_KEY)) is not None and progress < 100
         self._save()
 
-    @callback
-    def _start_faults(self, device_id: str, vacuum: er.RegistryEntry | None) -> None:
-        """Follow what the vacuum and its dock say is wrong, where its integration has sensors for it"""
-        if vacuum is None:
-            return
-        devices, entities = dr.async_get(self.hass), er.async_get(self.hass)
+    def _device_ids(self, device_id: str, vacuum: er.RegistryEntry) -> list[str]:
+        """The vacuum's device, and its dock's where that's a device of its own, as Roborock has it"""
+        devices = dr.async_get(self.hass)
         device_ids = [device_id]
         device = devices.async_get(device_id)
         for domain, identifier in device.identifiers if device is not None and vacuum.config_entry_id else ():
@@ -2139,6 +2190,34 @@ class VacuumWatcher(ApplianceWatcher):
             )
             if dock is not None:
                 device_ids.append(dock.id)
+        return device_ids
+
+    def _has_partway_signs(self, device_id: str, vacuum: er.RegistryEntry | None) -> bool:
+        """Whether it's likely to go back to its dock part way through: it has a dock of its own as a device, or
+        entities that say it has a mop, a tank or a bin to see to there"""
+        if vacuum is None:
+            return True
+        device_ids = self._device_ids(device_id, vacuum)
+        entities = er.async_get(self.hass)
+        return len(device_ids) > 1 or any(
+            sign in (entity.translation_key or "")
+            for found in device_ids
+            for entity in er.async_entries_for_device(entities, found)
+            for sign in VACUUM_PARTWAY_SIGNS
+        )
+
+    def _partway_status(self) -> bool:
+        """Whether its own status says it's back, or on its way, part way through, as to wash its mop"""
+        state = self._known(self.entity_ids.get(STAGE_KEY))
+        return state is not None and state.state in VACUUM_PARTWAY_STATUSES
+
+    @callback
+    def _start_faults(self, device_id: str, vacuum: er.RegistryEntry | None) -> None:
+        """Follow what the vacuum and its dock say is wrong, where its integration has sensors for it"""
+        if vacuum is None:
+            return
+        entities = er.async_get(self.hass)
+        device_ids = self._device_ids(device_id, vacuum)
         self.fault_ids = {
             entity.translation_key: entity.entity_id
             for found in device_ids
@@ -2305,6 +2384,9 @@ class VacuumWatcher(ApplianceWatcher):
         new_state = event.data["new_state"]
         if not self.running or new_state is None or new_state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
             return
+        if self._pending == VACUUM_DONE and new_state.state in VACUUM_PARTWAY_STATUSES:
+            # back, and only now saying it's to wash its mop, so not the end after all
+            self._wait(self._settled, VACUUM_MIDWAY_KIND, event.context, VACUUM_MIDWAY_SETTLE)
         await self._tell_status(event.context)
 
     async def _tell_status(self, context: Context) -> None:
@@ -2445,12 +2527,20 @@ class VacuumWatcher(ApplianceWatcher):
                     if self._pending is None:
                         self._wait(self._settled, VACUUM_BLIP_KIND, event.context, VACUUM_BLIP_SETTLE)
                 elif self._pending not in (VACUUM_DONE, VACUUM_MIDWAY_KIND):
-                    # straight back from cleaning, without saying it was on its way, as when it washes its mop or
-                    # fills its tank part way through, so given longer to set off again
-                    self._wait(self._settled, VACUUM_MIDWAY_KIND, event.context, VACUUM_MIDWAY_SETTLE)
+                    if self.returns_partway or self._partway_status():
+                        # straight back from cleaning, without saying it was on its way, as when it washes its mop
+                        # or fills its tank part way through, so given longer to set off again
+                        self._wait(self._settled, VACUUM_MIDWAY_KIND, event.context, VACUUM_MIDWAY_SETTLE)
+                    else:
+                        # one that never goes back part way through is back at the end
+                        self._wait(self._settled, VACUUM_DONE, event.context, self.settle)
             elif self._pending not in (VACUUM_DONE, VACUUM_MIDWAY_KIND):
-                # over only once it has stayed back
-                self._wait(self._settled, VACUUM_DONE, event.context, self.settle)
+                if self._partway_status():
+                    # back to wash its mop, by its own account, so given as long as one straight back
+                    self._wait(self._settled, VACUUM_MIDWAY_KIND, event.context, VACUUM_MIDWAY_SETTLE)
+                else:
+                    # over only once it has stayed back
+                    self._wait(self._settled, VACUUM_DONE, event.context, self.settle)
         elif state == VACUUM_ERROR:
             # stuck only if it stays so, since some integrations report a past error again on reconnecting, while
             # the vacuum carries on, and an error once back on its dock is for its own app to tell

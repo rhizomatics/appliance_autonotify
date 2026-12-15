@@ -1,4 +1,4 @@
-# 1.3.2
+# 1.4.0
 ## ✨ Enhancements
 ### Fewer pushes on long cycles
 - An appliance that keeps changing its finish time no longer sends a Live Activity update for each change, which on a 6-hour washer cycle could use up a phone's daily push limit
@@ -6,6 +6,17 @@
   - A washer changing its estimate every minute for 6 hours now sends about 45 updates rather than about 390
 - *Live Activity progress steps* setting, to update the progress bar every 2%, 5%, 10% or 20%, 5% by default
   - See [Live Activity Options](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/#live-activity-options)
+### Robot vacuums back on their dock
+- *Goes back part way through* setting for each vacuum, in its *End message* settings. Without it, a vacuum back on its dock straight from cleaning is the end after the *Wait on the dock*, rather than given 30 minutes to set off again
+  - On to begin with for a vacuum that looks as if it might go back, with a dock of its own or a mop, water tank or bin, and off otherwise
+  - See [Robot Vacuums](https://appliance-autonotify.rhizomatics.org.uk/usage/robot_vacuums/#cycles-and-phases)
+- A Roborock going back to wash its mop, by its own status, is no longer taken to be finished
+### Support levels
+- Each appliance's device has a *Support* sensor: *Supported*, *Known with gaps* or *Best effort*
+  - See [Support](https://appliance-autonotify.rhizomatics.org.uk/usage/how_it_works/#support)
+- An appliance through an integration not known here, such as a robot vacuum of a make other than Ecovacs or Roborock, has its first cycles kept for its diagnostics, and a repair asks how the first one went
+## 🐛 Fixes
+- A Live Activity left open by a cycle kept from before Home Assistant restarted, too old to carry on with, is now closed once Home Assistant has started (#107)
 
 # 1.3.1
 ## ✨ Enhancements

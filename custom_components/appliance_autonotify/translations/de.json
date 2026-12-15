@@ -102,11 +102,13 @@
                             "end_message": "Nachricht",
                             "reminder": "Erinnerung",
                             "reminder_repeats": "Wiederholungen der Erinnerung",
+                            "returns_partway": "Kehrt zwischendurch zurück",
                             "grace_period": "Wartezeit an der Station"
                         },
                         "data_description": {
                             "reminder": "Minuten, nach denen das Ende erneut gesendet wird, bis in der Benachrichtigung Erledigt gedrückt wird. 0 für keine. Später erinnern in der Benachrichtigung wartet so lange, oder 30 Minuten.",
                             "reminder_repeats": "Wie oft das Ende erneut gesendet wird",
+                            "returns_partway": "Ob der Saugroboter während einer Reinigung zur Station zurückkehrt, um den Mopp zu waschen, einen Tank zu füllen oder zu leeren, den Behälter zu leeren oder zu laden. Wenn ja, hat er direkt nach dem Reinigen 30 Minuten, um wieder loszufahren. Wenn nicht, ist das nach der Wartezeit an der Station unten das Ende. Anfangs danach eingestellt, was der Saugroboter hat: eine Station als eigenes Gerät oder einen Mopp, Wassertank oder Behälter.",
                             "grace_period": "Sekunden, die ein Saugroboter nach dem Reinigen an seiner Station bleiben muss, bevor die Reinigung vorbei ist, falls er wieder losfährt. Erhöhen für einen, der zwischendurch zurückfährt, um seinen Wischmopp zu waschen oder seinen Behälter zu leeren. Wenn der Sauger seinen eigenen Fortschritt meldet oder ob er reinigt, wie Roborock, wird stattdessen dem gefolgt, unabhängig von diesem Wert."
                         }
                     },
@@ -200,6 +202,16 @@
             "maintenance": {
                 "name": "Gerätewartung"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Unterstützung",
+                "state": {
+                    "supported": "Unterstützt",
+                    "partial": "Bekannt, mit Lücken",
+                    "best_effort": "Nach bestem Bemühen"
+                }
+            }
         }
     },
     "services": {
@@ -244,6 +256,10 @@
         "beta_feedback": {
             "title": "Wie lief es mit {name}?",
             "description": "{name} kommt über {integration}, deren Unterstützung in Appliance Auto Notify neu ist und ohne ein echtes Gerät zum Ausprobieren geschrieben wurde. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance Auto Notify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung richtig. Ignoriere dies, sobald erledigt."
+        },
+        "best_effort_feedback": {
+            "title": "Wie lief es mit {name}?",
+            "description": "{name} kommt über {integration}, das Appliance Auto Notify noch nicht kennt, daher wird es so gut wie möglich nach dem behandelt, was es meldet. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance Auto Notify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung für {integration} hinzugefügt. Ignoriere dies, sobald erledigt."
         },
         "appliance_removed": {
             "title": "{name} wurde entfernt",

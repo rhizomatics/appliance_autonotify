@@ -11,6 +11,7 @@ A robot vacuum of any make, through whichever integration Home Assistant has for
 
 - **Robot Vacuums**
   - Any using the [Vacuum Integration](https://www.home-assistant.io/integrations/vacuum/), including popular brands like **Ecovacs** and **Roborock**
+  - **Ecovacs** and **Roborock** have been seen to work with real vacuums, and are *Supported*. A vacuum of any other make is handled as well as can be from what it reports, as *Best effort*: what it does through its first cycles is kept for its diagnostics, and a repair asks how the first one went, see [Support](how_it_works.md#support)
 
 ## Cycles and Phases
 
@@ -20,7 +21,9 @@ That wait is *Wait on the dock* in the *End message* settings of the vacuum, to 
 to wash its mop or empty its bin, or lower for one that never does.
 
 A vacuum that goes straight to its dock from cleaning, as one does part way through to wash its mop or fill its tank, is given 30 minutes to set off again
-before its cleaning is taken to be over.
+before its cleaning is taken to be over, if it *Goes back part way through*. That setting, in the *End message* settings of the vacuum, is on to begin with for a vacuum that looks as if it might: one with a dock that is a device of its own, as Roborock's is, or with anything its integration names for a mop, water, washing, dust or a bin. Without any of those it's off, so straight back from cleaning is the end after the *Wait on the dock*, as for a vacuum that says it's on its way back. Turn it on for one that does go back to wash its mop, empty its bin or recharge, or off for one that never does.
+
+Where the vacuum's own status says it's going back to wash its mop, or washing it, as Roborock's *Going to wash the mop* and *Washing the mop* do, it's given the 30 minutes too, whatever the setting.
 
 Where the vacuum reports its own progress, as Roborock does, its cleaning is over 30 seconds after it's back on its dock with its progress at 100%, rather than waiting. Any percentage of the vacuum's other than its battery that climbs to 100 during a cleaning is taken for its progress, so one that doesn't reach 100, such as a brush's life left, makes no difference.
 

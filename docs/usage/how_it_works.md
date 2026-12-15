@@ -28,6 +28,18 @@ moved on or finished.
 Pausing and resuming an appliance counts as the same cycle. An appliance that is switched off, like an oven,
 counts as finished.
 
+## Support
+
+Each appliance's device has a *Support* sensor, under *Diagnostic*, saying how well it's supported:
+
+| Support | What it means |
+| --- | --- |
+| Supported | Its integration, and its type of appliance through it, have been seen to work with a real one. Power monitored appliances are always supported, going only by their power |
+| Known with gaps | Its integration is known here, but its type of appliance hasn't yet been seen to work through it, as support written from the integration's source alone |
+| Best effort | Its integration isn't known here, so it's handled as well as can be from what its entities report, as a robot vacuum of a make other than Ecovacs or Roborock |
+
+For the last two, every change of the entities made use of is kept through the appliance's first 3 cycles, and downloaded with its diagnostics. Once the first is over, a repair asks how it went, with where to say so. That is how support gets right, or gets added.
+
 ## Cycle Totals
 
 What a cycle came to, for `{start_time}`, `{duration}`, `{energy}` and `{cost}` in its messages:

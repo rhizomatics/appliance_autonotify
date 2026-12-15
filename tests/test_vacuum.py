@@ -300,7 +300,7 @@ async def test_vacuum_long_on_its_dock_part_way_through(hass: HomeAssistant, fre
     device_id, vacuum = add_vacuum(hass, platform="ecovacs")
     calls = mock_supernotify(hass)
     hass.states.async_set(vacuum, "docked")
-    await setup_vacuum(hass, device_id, notify_start=True)
+    await setup_vacuum(hass, device_id, notify_start=True, returns_partway=True)
 
     # seconds from one activity to the next, as reported from 10:21:32 to 11:26:08
     for state, seconds in (
@@ -325,7 +325,7 @@ async def test_vacuum_straight_back_from_cleaning_for_good(hass: HomeAssistant, 
     device_id, vacuum = add_vacuum(hass)
     calls = mock_supernotify(hass)
     hass.states.async_set(vacuum, "docked")
-    await setup_vacuum(hass, device_id)
+    await setup_vacuum(hass, device_id, returns_partway=True)
 
     await set_state(hass, vacuum, "cleaning")
     await advance(hass, freezer, 1200)
@@ -993,3 +993,117 @@ async def test_vacuum_progress_shown_as_it_gets_going(hass: HomeAssistant, freez
     # never sent close together, which would reach the phone as more than one Live Activity
     assert all(later - earlier >= 30 for (earlier, _), (later, _) in pairwise(sent))
     assert sent[0][0] >= 180
+
+
+def finished(calls: list[ServiceCall]) -> bool:
+    return any(call.data["message"] == "Bruno is finished" for call in calls)
+
+
+async def test_vacuum_with_nothing_to_go_back_for_is_over_once_back(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """With no mop, tank or bin of its own, as far as its integration says, straight back from cleaning is the end,
+    after the usual wait, rather than half an hour for it to set off again (#107, #108)"""
+    device_id, vacuum = add_vacuum(hass, platform="narwal")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+    assert not entry.runtime_data.returns_partway
+
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 600)
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE - 1)
+    assert not finished(calls)
+    await advance(hass, freezer, 1)
+    assert finished(calls)
+
+
+async def test_vacuum_with_a_water_tank_may_go_back_part_way_through(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "binary_sensor", "water_shortage", "problem", translation_key="water_shortage")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+    assert entry.runtime_data.returns_partway
+
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 600)
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE)
+    assert not finished(calls)
+    await advance(hass, freezer, VACUUM_MIDWAY_SETTLE - VACUUM_SETTLE)
+    assert finished(calls)
+
+
+async def test_vacuum_chosen_not_to_go_back_part_way_through(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Chosen otherwise than its water tank makes likely"""
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "binary_sensor", "water_shortage", "problem", translation_key="water_shortage")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    await setup_vacuum(hass, device_id, returns_partway=False)
+
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 600)
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE)
+    assert finished(calls)
+
+
+@pytest.mark.parametrize("washing_from", ["returning", "docked"])
+async def test_vacuum_back_to_wash_its_mop_by_its_own_status(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, washing_from: str
+) -> None:
+    """Roborock says when it's going back to wash its mop, which isn't the end, whether it says so on its way or only
+    once back, though it has nothing else to say it goes back part way through"""
+    device_id, vacuum, status, _, progress = add_roborock(hass)
+    calls = mock_supernotify(hass)
+    entry = await setup_vacuum(hass, device_id)
+    assert not entry.runtime_data.returns_partway
+
+    await set_state(hass, vacuum, "cleaning")
+    await set_state(hass, progress, "40")
+    await advance(hass, freezer, 600)
+    if washing_from == "returning":
+        await set_state(hass, status, "going_to_wash_the_mop")
+    await set_state(hass, vacuum, "returning")
+    await set_state(hass, vacuum, "docked")
+    await set_state(hass, status, "washing_the_mop")
+    await advance(hass, freezer, VACUUM_SETTLE)
+    assert not finished(calls)
+
+    # and off again, the same cleaning
+    await set_state(hass, status, "sweeping")
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, VACUUM_MIDWAY_SETTLE)
+    assert not finished(calls)
+
+
+async def test_vacuum_partway_setting_follows_what_it_has_until_chosen(hass: HomeAssistant) -> None:
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "binary_sensor", "water_shortage", "problem", translation_key="water_shortage")
+    mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    end = next(v for k, v in schema(result).items() if k == "end").schema.schema
+    fields = {str(k): k for k in end}
+    assert fields["returns_partway"].default() is True
+
+    # left as it is, so not a setting
+    form: dict[str, object] = {"start": {}, "end": {"returns_partway": True}, "notify": {}}
+    await hass.config_entries.options.async_configure(result["flow_id"], form)
+    await hass.async_block_till_done()
+    assert "returns_partway" not in entry.options
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    form = {"start": {}, "end": {"returns_partway": False}, "notify": {}}
+    await hass.config_entries.options.async_configure(result["flow_id"], form)
+    await hass.async_block_till_done()
+    assert entry.options["returns_partway"] is False

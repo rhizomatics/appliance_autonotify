@@ -53,6 +53,7 @@ from .const import (
     CONF_POWER_ENTITY,
     CONF_REMINDER,
     CONF_REMINDER_REPEATS,
+    CONF_RETURNS_PARTWAY,
     CONF_START_MESSAGE,
     CONF_START_TITLE,
     CONF_SWITCH_ENTITY,
@@ -156,6 +157,7 @@ async def settings_schema(
     vacuum: bool = False,
     maintenance: dict[str, int] | None = None,
     fault: bool = False,
+    partway: bool = True,
 ) -> vol.Schema:
     """The settings of an appliance, with maintenance for one with something to maintain, and the cycles between each
     of the items for its type, as `maintenance` has them"""
@@ -229,6 +231,8 @@ async def settings_schema(
     else:
         notify[vol.Optional(CONF_TARGETS)] = EntitySelector(EntitySelectorConfig(domain="notify", multiple=True))
     if settle:
+        # whether a robot vacuum goes back part way through, as likely by what it has unless chosen
+        end[vol.Required(CONF_RETURNS_PARTWAY, default=partway)] = BooleanSelector()
         # a robot vacuum's wait on its dock before its cleaning is over, where its own progress doesn't say
         end[vol.Required(CONF_GRACE_PERIOD, default=VACUUM_SETTLE)] = NumberSelector(
             NumberSelectorConfig(
@@ -427,6 +431,11 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
     def _phase_default(self) -> bool | None:
         return getattr(getattr(self.config_entry, "runtime_data", None), "phase_default", None)
 
+    def _partway_default(self) -> bool:
+        """Whether a robot vacuum is likely to go back to its dock part way through, by what it has, or if it isn't
+        running, taken to, as it was before this could be chosen"""
+        return bool(getattr(getattr(self.config_entry, "runtime_data", None), "partway_default", True))
+
     def _maintenance(self) -> dict[str, int] | None:
         """The items for the type of appliance, with their usual cycles apart, or None for an appliance with nothing
         to maintain, whose settings have no maintenance"""
@@ -497,6 +506,8 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
                     CONF_NOTIFY_PHASE: self._phase_default(),
                     CONF_REMINDER_REPEATS: DEFAULT_REMINDER_REPEATS,
                     CONF_GRACE_PERIOD: VACUUM_SETTLE,
+                    # left as likely, so it follows what the vacuum has
+                    CONF_RETURNS_PARTWAY: self._partway_default(),
                 }
             )
             # maintenance left off is only turned down once it had been on, so it's still offered to anyone who
@@ -537,6 +548,7 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             vacuum=vacuum,
             maintenance=self._maintenance(),
             fault=bool(getattr(getattr(self.config_entry, "runtime_data", None), "fault_ids", None)),
+            partway=self._partway_default(),
         )
         shown = dict(self.config_entry.options)
         # where a tap goes now, so one removed since it was chosen isn't shown, and one picked up since is

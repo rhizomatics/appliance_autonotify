@@ -580,6 +580,23 @@ CUSTOM_CARDS: Final[dict[str, str]] = {"vacuum-card": "vacuum-card.js"}
 VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
 # added to the identifier of a vacuum for that of its dock, where that's a device of its own, as Roborock has it
 VACUUM_DOCK_SUFFIX: Final[str] = "_dock"
+# whether a robot vacuum goes back to its dock part way through a cleaning, to wash its mop, fill or empty a tank,
+# empty its bin or recharge, so that back on its dock straight from cleaning may not be the end, unless chosen
+# otherwise taken to by its having a dock of its own as a device, or entities whose keys say it has any of those
+CONF_RETURNS_PARTWAY: Final[str] = "returns_partway"
+VACUUM_PARTWAY_SIGNS: Final[tuple[str, ...]] = ("mop", "water", "wash", "dust", "box", "empty")
+# statuses of a vacuum going back, or back, part way through, by its status sensor's own keys, as Roborock's
+VACUUM_PARTWAY_STATUSES: Final[tuple[str, ...]] = ("going_to_wash_the_mop", "washing_the_mop")
+# the integrations of robot vacuums seen to work with real ones, any other handled as well as can be
+VACUUM_SUPPORTED: Final[frozenset[str]] = frozenset({"roborock", "ecovacs"})
+
+# how well an appliance is supported: its integration, and type of appliance through it, seen to work with a real one,
+# known but not yet seen to work, or not known at all and handled as well as can be from what it reports, the last two
+# keeping what it does through its first cycles and asking how it went
+SUPPORT_SUPPORTED: Final[str] = "supported"
+SUPPORT_PARTIAL: Final[str] = "partial"
+SUPPORT_BEST_EFFORT: Final[str] = "best_effort"
+SUPPORT_LEVELS: Final[tuple[str, ...]] = (SUPPORT_SUPPORTED, SUPPORT_PARTIAL, SUPPORT_BEST_EFFORT)
 # nothing wrong, or nothing anyone need do, a low battery being seen to by the vacuum itself
 FAULTS_NONE: Final[tuple[str, ...]] = ("none", "ok", "low_battery")
 # seconds a fault lasts before it's told, longer than the four minutes a real vacuum reported a past one on reconnecting

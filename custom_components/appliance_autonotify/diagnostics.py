@@ -105,11 +105,19 @@ def _unmatched(hass: HomeAssistant) -> list[dict[str, Any]]:
     such as an appliance's integration tells of its cycle with, but that weren't found to be one, with no names, areas
     or entity ids, since they're for a public issue"""
     matched = set(cycle_entities(hass))
-    configured = {entry.data.get(CONF_DEVICE_ID) for entry in hass.config_entries.async_entries(DOMAIN)}
+    entries = hass.config_entries.async_entries(DOMAIN)
+    configured = {entry.data.get(CONF_DEVICE_ID) for entry in entries}
+    # nor the device of an appliance's own entry, with its own sensors
+    own = {entry.entry_id for entry in entries}
     entity_registry = er.async_get(hass)
     found: list[dict[str, Any]] = []
     for device in all_devices(dr.async_get(hass)):
-        if device.id in matched or device.id in configured or any(domain == DOMAIN for domain, _ in device.identifiers):
+        if (
+            device.id in matched
+            or device.id in configured
+            or own & set(device.config_entries)
+            or any(domain == DOMAIN for domain, _ in device.identifiers)
+        ):
             continue
         entities = sorted(er.async_entries_for_device(entity_registry, device.id), key=lambda e: e.entity_id)
         sensors = [

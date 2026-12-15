@@ -8,6 +8,7 @@ from homeassistant.const import CONF_TYPE, EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import ServiceCall, callback
 from homeassistant.exceptions import ConfigEntryNotReady, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 
 from .compat import vol
@@ -27,6 +28,7 @@ from .const import (
     LIVE_SHOW_PROGRAM,
     LIVE_SHOW_STATE,
     MAINTENANCE_SNOOZE_DAYS,
+    SUPPORT_SUPPORTED,
     TYPE_DISCOVERY,
     TYPE_POWER,
     TYPE_VACUUM,
@@ -58,6 +60,8 @@ if TYPE_CHECKING:
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 # the maintenance list is held by the entry for automatic discovery, there being one for every appliance
 DISCOVERY_PLATFORMS: list[Platform] = [Platform.TODO]
+# how well each appliance is supported, on its device
+APPLIANCE_PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_ITEM = "item"
@@ -191,13 +195,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: AppliancesConfigEntry) -
     watcher.async_start()
     watcher.async_watch_health()
     await watcher.async_start_trace()
-    if not watcher.beta:
+    if watcher.support == SUPPORT_SUPPORTED:
         # its type of appliance has since been seen to work through its integration, so there's nothing more to ask
         async_forget_feedback(hass, entry.entry_id)
     watcher.async_listen_for_actions()
     watcher.async_start_maintenance()
     entry.runtime_data = watcher
     async_register_device(hass, entry, watcher.name)
+    await hass.config_entries.async_forward_entry_setups(entry, APPLIANCE_PLATFORMS)
+
+    @callback
+    def close_lost(hass: HomeAssistant) -> None:
+        # once Home Assistant has started, so Supernotify is there to close it
+        entry.async_create_background_task(hass, watcher.async_close_lost(), f"{DOMAIN} close lost {watcher.name}")
+
+    entry.async_on_unload(async_at_started(hass, close_lost))
     if not entry.data.get(CONF_DASHBOARD_FOUND):
         _choose_dashboard(hass, entry, watcher)
     return True
@@ -220,7 +232,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: AppliancesConfigEntry) 
     if entry.data.get(CONF_TYPE) == TYPE_DISCOVERY:
         return await hass.config_entries.async_unload_platforms(entry, DISCOVERY_PLATFORMS)
     # the watcher's listeners are removed by the entry's own unload callbacks
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, APPLIANCE_PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: AppliancesConfigEntry) -> None:

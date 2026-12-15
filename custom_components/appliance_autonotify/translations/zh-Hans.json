@@ -102,11 +102,13 @@
                             "end_message": "消息",
                             "reminder": "提醒",
                             "reminder_repeats": "提醒次数",
+                            "returns_partway": "清扫中途回基座",
                             "grace_period": "在基座上等待"
                         },
                         "data_description": {
                             "reminder": "多少分钟后再次发送结束消息，直到在通知上按下“已完成”。0 表示不提醒。通知上的“稍后提醒”会等待这么久，或 30 分钟。",
                             "reminder_repeats": "结束消息再次发送的次数",
+                            "returns_partway": "扫地机器人是否会在清扫中途回到基座，去清洗拖布、加水或排水、倒垃圾或充电。如果会，从清扫直接回到基座后有 30 分钟可以再次出发。如果不会，在下方的基座等待时间后即为结束。初始值取决于机器人所具备的：作为独立设备的基座，或拖布、水箱或尘盒。",
                             "grace_period": "扫地机器人清洁后回到基座，需要停留多少秒，清洁才算结束，以防它再次出发。对于中途回去清洗拖布或倒垃圾的机器人，请调高此值。如果吸尘器会报告自己的进度或是否正在清洁（如 Roborock），则以此为准，与此值无关。"
                         }
                     },
@@ -200,6 +202,16 @@
             "maintenance": {
                 "name": "家电维护"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "支持情况",
+                "state": {
+                    "supported": "已支持",
+                    "partial": "已知，但有缺口",
+                    "best_effort": "尽力而为"
+                }
+            }
         }
     },
     "services": {
@@ -244,6 +256,10 @@
         "beta_feedback": {
             "title": "{name} 表现如何？",
             "description": "{name} 通过 {integration} 接入，Appliance Auto Notify 对它的支持是新的，编写时没有真实家电可以试用。它的第一个周期已经结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance Auto Notify* 下它的条目里下载。其中记录了家电在最初几个周期中报告的内容，这正是完善支持的方式。完成后可忽略此提示。"
+        },
+        "best_effort_feedback": {
+            "title": "{name} 表现如何？",
+            "description": "{name} 通过 {integration} 接入，Appliance Auto Notify 尚不了解该集成，因此会根据它报告的内容尽力处理。它的第一个周期已结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance Auto Notify* 下它的条目里下载。其中包含该电器在最初几个周期中报告的内容，{integration} 的支持正是这样加入的。完成后可忽略此提示。"
         },
         "appliance_removed": {
             "title": "{name} 已被移除",

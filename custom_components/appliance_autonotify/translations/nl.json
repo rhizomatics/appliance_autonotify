@@ -102,11 +102,13 @@
                             "end_message": "Bericht",
                             "reminder": "Herinnering",
                             "reminder_repeats": "Herhalingen van de herinnering",
+                            "returns_partway": "Gaat tussendoor terug",
                             "grace_period": "Wachten op het station"
                         },
                         "data_description": {
                             "reminder": "Minuten waarna het einde opnieuw wordt verstuurd, totdat in de melding op Klaar wordt gedrukt. 0 voor geen. Later herinneren in de melding wacht zo lang, of 30 minuten.",
                             "reminder_repeats": "Hoe vaak het einde opnieuw wordt verstuurd",
+                            "returns_partway": "Of de robotstofzuiger tijdens het schoonmaken terug naar het dock gaat, om de mop te wassen, een tank te vullen of te legen, de bak te legen of op te laden. Zo ja, dan krijgt hij na terugkomst rechtstreeks van het schoonmaken 30 minuten om weer te vertrekken. Zo nee, dan is dat het einde, na de wachttijd op het dock hieronder. Eerst ingesteld op wat de stofzuiger heeft: een dock als eigen apparaat, of een mop, watertank of bak.",
                             "grace_period": "Seconden dat een robotstofzuiger na het schoonmaken op zijn station moet blijven voordat het schoonmaken voorbij is, voor het geval hij weer vertrekt. Verhoog dit voor een die halverwege teruggaat om zijn dweil te wassen of zijn bak te legen. Als de stofzuiger zijn eigen voortgang meldt, of of hij aan het schoonmaken is, zoals Roborock, wordt dat gevolgd, wat dit ook is."
                         }
                     },
@@ -200,6 +202,16 @@
             "maintenance": {
                 "name": "Apparaatonderhoud"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Ondersteuning",
+                "state": {
+                    "supported": "Ondersteund",
+                    "partial": "Bekend, met hiaten",
+                    "best_effort": "Naar beste vermogen"
+                }
+            }
         }
     },
     "services": {
@@ -244,6 +256,10 @@
         "beta_feedback": {
             "title": "Hoe deed {name} het?",
             "description": "{name} komt via {integration}, waarvan de ondersteuning in Appliance Auto Notify nieuw is en zonder echt apparaat om op te proberen is geschreven. De eerste cyclus is voorbij: kwamen de start- en eindmeldingen, de voortgang en de resterende tijd wanneer ze moesten?\n\nOf het nu goed ging of niet, laat het weten via *Meer informatie*, en voeg de diagnostiek van {name} toe, gedownload via zijn item onder *Appliance Auto Notify* in *Apparaten & diensten*. Daarin staat wat het apparaat in zijn eerste cycli meldde, en zo wordt de ondersteuning goed. Negeer dit zodra het gedaan is."
+        },
+        "best_effort_feedback": {
+            "title": "Hoe ging het met {name}?",
+            "description": "{name} komt via {integration}, dat Appliance Auto Notify nog niet kent, dus wordt het zo goed mogelijk behandeld op basis van wat het meldt. De eerste cyclus is voorbij: kwamen de start- en eindmeldingen, de voortgang en de resterende tijd wanneer ze moesten?\n\nOf het nu goed ging of niet, laat het weten via *Meer informatie* en voeg de diagnostische gegevens van {name} toe, gedownload vanuit de vermelding onder *Appliance Auto Notify* in *Apparaten & diensten*. Ze bevatten wat het apparaat in de eerste cycli meldde, en zo wordt ondersteuning voor {integration} toegevoegd. Negeer dit zodra het gedaan is."
         },
         "appliance_removed": {
             "title": "{name} is verwijderd",
