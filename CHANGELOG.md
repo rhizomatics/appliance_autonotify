@@ -1,3 +1,13 @@
+# 1.4.1
+## 🐛 Fixes
+- *Goes back part way through* is no longer on to begin with for a robot vacuum only because its dock empties its dustbin, as a Roborock's *Dust collection* switch or *Empty dustbin* button said, since that's done once the cleaning is over. Only a mop or a water tank turns it on
+  - A vacuum with it on only for that waited 30 minutes on its dock, rather than the *Wait on the dock*, before its cleaning was over. Its default now follows what it has, unless it was changed in its settings
+- *Live Activity progress steps* is now offered for a robot vacuum that reports its progress, as Roborock's do
+- The *Appliance maintenance* to-do list has a device of its own, a service, so the *Automatic discovery* entry no longer looks as if it had found an appliance called *Appliance maintenance*
+## ✨ Enhancements
+- The top of each appliance's settings says what's known of it: its make and model, how well it's supported, and what it goes by and does without, such as a robot vacuum taken not to go back to its dock part way through, or one with no sensors of faults
+  - See [Settings](https://appliance-autonotify.rhizomatics.org.uk/configuration/settings/)
+
 # 1.4.0
 ## ✨ Enhancements
 ### Fewer pushes on long cycles

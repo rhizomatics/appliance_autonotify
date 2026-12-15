@@ -78,6 +78,7 @@ from .const import (
     NAME_PLACEHOLDER,
     NOTIFICATION_TEXTS,
     PROGRAM_PLACEHOLDER,
+    PROGRESS_KEY,
     START_TIME_PLACEHOLDER,
     SUPERNOTIFY_MISSING,
     SUPERNOTIFY_PRESENT,
@@ -158,6 +159,7 @@ async def settings_schema(
     maintenance: dict[str, int] | None = None,
     fault: bool = False,
     partway: bool = True,
+    steps: bool | None = None,
 ) -> vol.Schema:
     """The settings of an appliance, with maintenance for one with something to maintain, and the cycles between each
     of the items for its type, as `maintenance` has them"""
@@ -191,8 +193,9 @@ async def settings_schema(
                 options=list(LIVE_SHOWS), multiple=True, mode=SelectSelectorMode.LIST, translation_key=CONF_LIVE_SHOW
             )
         )
-        if progress:
-            # a percentage in any language, so nothing to translate
+        if progress if steps is None else steps:
+            # for anything with a progress bar, a robot vacuum's included, a percentage in any language, so nothing
+            # to translate
             fields[vol.Required(CONF_LIVE_STEP, default=LIVE_DEFAULTS[CONF_LIVE_STEP])] = SelectSelector(
                 SelectSelectorConfig(
                     options=[SelectOptionDict(value=step, label=f"{step}%") for step in LIVE_STEPS],
@@ -431,6 +434,11 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
     def _phase_default(self) -> bool | None:
         return getattr(getattr(self.config_entry, "runtime_data", None), "phase_default", None)
 
+    def _has_progress(self) -> bool:
+        """Whether the appliance reports its progress, as some robot vacuums do, or if it isn't running, taken to"""
+        watcher = getattr(self.config_entry, "runtime_data", None)
+        return watcher is None or PROGRESS_KEY in watcher.entity_ids
+
     def _partway_default(self) -> bool:
         """Whether a robot vacuum is likely to go back to its dock part way through, by what it has, or if it isn't
         running, taken to, as it was before this could be chosen"""
@@ -549,6 +557,8 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             maintenance=self._maintenance(),
             fault=bool(getattr(getattr(self.config_entry, "runtime_data", None), "fault_ids", None)),
             partway=self._partway_default(),
+            # a robot vacuum has a bar where it reports its progress, without progress being notified
+            steps=self._has_progress() if vacuum else None,
         )
         shown = dict(self.config_entry.options)
         # where a tap goes now, so one removed since it was chosen isn't shown, and one picked up since is
@@ -567,6 +577,8 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
                 "program_placeholder": PROGRAM_PLACEHOLDER,
                 "start_time_placeholder": START_TIME_PLACEHOLDER,
                 "totals_placeholders": f"{DURATION_PLACEHOLDER}, {ENERGY_PLACEHOLDER}, {COST_PLACEHOLDER}",
+                # what's known of it and taken of it, once it's running
+                "about": watcher.about() if (watcher := getattr(self.config_entry, "runtime_data", None)) else "",
             },
         )
 

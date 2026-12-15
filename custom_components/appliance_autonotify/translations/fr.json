@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Notifications pour {name}",
-                "description": "Tout ici est facultatif.\n\n{supernotify}",
+                "description": "{about}\n\nTout ici est facultatif.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Notifier le démarrage",
                     "notify_end": "Notifier la fin",
@@ -108,7 +108,7 @@
                         "data_description": {
                             "reminder": "Minutes après lesquelles la fin est renvoyée, jusqu'à ce que Terminé soit pressé dans la notification. 0 pour aucun. Me rappeler plus tard dans la notification attend ce délai, ou 30 minutes.",
                             "reminder_repeats": "Combien de fois la fin est renvoyée",
-                            "returns_partway": "Si le robot retourne à sa base en cours de nettoyage, pour laver sa serpillière, remplir ou vider un réservoir, vider son bac ou se recharger. Si oui, revenu à sa base directement après le nettoyage, il a 30 minutes pour repartir. Sinon, c'est la fin, après l'attente sur la base ci-dessous. Réglé au départ d'après ce que le robot possède : une base qui est un appareil à part, ou une serpillière, un réservoir d'eau ou un bac.",
+                            "returns_partway": "Si le robot retourne à sa base en cours de nettoyage, pour laver sa serpillière, remplir ou vider un réservoir, vider son bac ou se recharger. Si oui, revenu à sa base directement après le nettoyage, il a 30 minutes pour repartir. Sinon, c'est la fin, après l'attente sur la base ci-dessous. Réglé au départ d'après ce que le robot possède : une base qui est un appareil à part, ou une serpillière ou un réservoir d'eau.",
                             "grace_period": "Secondes pendant lesquelles un robot aspirateur doit rester sur sa base, de retour du nettoyage, avant que le nettoyage soit terminé, au cas où il repartirait. Augmentez-le pour un robot qui revient en cours de route laver sa serpillière ou vider son bac. Si l'aspirateur indique sa propre progression, ou s'il est en train de nettoyer, comme Roborock, c'est cela qui est suivi, quelle que soit cette valeur."
                         }
                     },
@@ -195,6 +195,11 @@
                 "phase": "Phase",
                 "state": "État"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Entretien des appareils"
         }
     },
     "entity": {

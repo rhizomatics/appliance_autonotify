@@ -103,7 +103,7 @@ include = ["tests/ha_testing.py"]
 import-not-found = "ignore"
 
 [tool.codespell]
-ignore-words-list = "hass,ist"
+ignore-words-list = "hass,ist,ende,pris,exemple,posible,te"
 skip = "*.json,./.*,./htmlcov,./junit,cov.xml,coverage.xml,uv.lock"
 quiet-level = 2
 

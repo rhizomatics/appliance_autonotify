@@ -36,6 +36,7 @@ from homeassistant.util.unit_conversion import DurationConverter, PowerConverter
 
 from .compat import device_by_identifier
 from .const import (
+    ABOUT_TEXTS,
     ACTION_FINISHED,
     ACTION_MAINTAINED,
     ACTION_MAINTENANCE_LATER,
@@ -594,6 +595,47 @@ class ApplianceWatcher:
         if self.profile is GENERIC:
             return SUPPORT_BEST_EFFORT
         return SUPPORT_PARTIAL if self.beta else SUPPORT_SUPPORTED
+
+    def about(self) -> str:
+        """What's known of the appliance and taken of it, at the top of its settings: its make and model, how well
+        it's supported, and what it goes by and does without"""
+        texts = translated(self.hass, ABOUT_TEXTS)
+        header = texts["header"] if self.platform else texts["header_plain"]
+        lines = [
+            header.format(
+                device=self._about_device(),
+                integration=integration_name(self.hass, self.platform),
+                support=texts[self.support],
+            )
+        ]
+        lines += [f"- {line}" for line in self._about_lines(texts)]
+        return "\n".join(lines)
+
+    def _about_device(self) -> str:
+        """The appliance's make and model, as its integration has them, or else its name"""
+        device = source_device(self.hass, self.entry)
+        found = [part for part in (device.manufacturer, device.model) if part] if device is not None else []
+        return " ".join(found) or self.name
+
+    def _about_lines(self, texts: Mapping[str, str]) -> list[str]:
+        finish = self._about_entity(FINISH_TIME_KEY) or self._about_entity(REMAINING_TIME_KEY)
+        return [
+            self._about_progress(texts),
+            texts["finish_on"].format(entity=finish) if finish else texts["finish_off"],
+        ]
+
+    def _about_progress(self, texts: Mapping[str, str]) -> str:
+        progress = self._about_entity(PROGRESS_KEY)
+        return texts["progress_on"].format(entity=progress) if progress else texts["progress_off"]
+
+    def _about_entity(self, key: str) -> str | None:
+        """The name of the entity made use of for something, through either integration"""
+        entity_id = self.entity_ids.get(key) or self.fallback_ids.get(key)
+        return self._entity_name(entity_id) if entity_id else None
+
+    def _entity_name(self, entity_id: str) -> str:
+        state = self.hass.states.get(entity_id)
+        return state.name if state is not None else entity_id
 
     async def async_start_trace(self) -> None:
         """Keep what an appliance not yet seen to work through its integration does through its first cycles"""
@@ -1867,6 +1909,14 @@ class PowerWatcher(ApplianceWatcher):
         # its power is all it goes by, whatever the plug's integration
         return SUPPORT_SUPPORTED
 
+    def _about_device(self) -> str:
+        # its plug's make and model would be no help
+        return self.name
+
+    def _about_lines(self, texts: Mapping[str, str]) -> list[str]:
+        threshold = f"{self.threshold:g}"
+        return [texts["power"].format(entity=self._entity_name(self.power_entity_id), threshold=threshold)]
+
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(hass, entry)
         self.power_entity_id: str = entry.options[CONF_POWER_ENTITY]
@@ -2043,6 +2093,16 @@ class VacuumWatcher(ApplianceWatcher):
     def support(self) -> str:
         # every make goes by the same vacuum entity, seen to work through some integrations
         return SUPPORT_SUPPORTED if self.platform in VACUUM_SUPPORTED else SUPPORT_BEST_EFFORT
+
+    def _about_lines(self, texts: Mapping[str, str]) -> list[str]:
+        wait = f"{self.settle / 60:g} min" if self.settle % 60 == 0 else f"{self.settle:g} s"
+        faults = ", ".join(f"*{self._entity_name(entity_id)}*" for entity_id in self.fault_ids.values())
+        return [
+            texts["partway_on"] if self.returns_partway else texts["partway_off"].format(wait=wait),
+            texts["job_on"].format(entity=self._entity_name(self._runnings[0])) if self._runnings else texts["job_off"],
+            self._about_progress(texts),
+            texts["faults_on"].format(entities=faults) if faults else texts["faults_off"],
+        ]
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(hass, entry)

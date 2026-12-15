@@ -912,6 +912,8 @@ async def test_vacuum_live_activity_settings(hass: HomeAssistant) -> None:
     assert "notify_progress" not in fields
     assert "live_timer" not in fields
     assert fields["live_show"].default() == ["program", "phase", "state"]
+    # its progress on the bar, so how often it moves is a choice
+    assert fields["live_step"].default() == "5"
 
     form: dict[str, object] = {"start": {}, "end": {}, "notify": {}}
     await hass.config_entries.options.async_configure(
@@ -1107,3 +1109,52 @@ async def test_vacuum_partway_setting_follows_what_it_has_until_chosen(hass: Hom
     await hass.config_entries.options.async_configure(result["flow_id"], form)
     await hass.async_block_till_done()
     assert entry.options["returns_partway"] is False
+
+
+async def test_vacuum_whose_dock_empties_its_dustbin_is_over_once_back(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """As a Roborock Q7 has it, with Dust collection and Empty dustbin but no mop or water tank: its dock empties its
+    dustbin once the cleaning is over, which is no reason to go back part way through"""
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "switch", "dust_collection", None, translation_key="dust_collection")
+    add_sensor(hass, device_id, "button", "empty_dustbin", None, translation_key="empty_dustbin")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+    assert not entry.runtime_data.partway_default
+
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 600)
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE)
+    assert finished(calls)
+
+
+async def test_vacuum_without_progress_has_no_choice_of_steps(hass: HomeAssistant) -> None:
+    device_id, vacuum = add_vacuum(hass)
+    mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "live_step" not in {str(k) for k in schema(result)}
+
+
+async def test_vacuum_settings_say_what_it_goes_by(hass: HomeAssistant) -> None:
+    """As a Roborock Q7 has it: no mop or water tank, no Cleaning sensor and no sensors of faults, said at the top of
+    its settings with its make and model, so it's clear why it does what it does"""
+    device_id, _, _, _, progress = add_roborock(hass)
+    dr.async_get(hass).async_update_device(device_id, manufacturer="Roborock", model="roborock.vacuum.ss07")
+    hass.states.async_set(progress, "100", {"friendly_name": "Bruno Cleaning progress"})
+    mock_supernotify(hass)
+    entry = await setup_vacuum(hass, device_id, grace_period=300)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert placeholders(result)["about"] == (
+        "**Roborock roborock.vacuum.ss07** through roborock: Supported\n"
+        "- Over 5 min after it's back on its dock, since it isn't expected to go back part way through\n"
+        "- No sensor of whether it's still cleaning, so a recharge part way through can look like the end\n"
+        "- Progress from *Bruno Cleaning progress*\n"
+        "- No sensors of faults, so none are notified"
+    )
