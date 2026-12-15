@@ -47,7 +47,7 @@ One that stays where it started, and is still there after the end, is likely to 
 
 ## Will a long cycle use up my daily push notification limit?
 
-The push service of the Home Assistant app limits how many notifications each phone can be sent in a day, and a silent update of a Live Activity counts as one. Users with their own automations have run out with a single washer cycle of 6 hours, by updating the phone every time the appliance reported anything.
+The push service of the Home Assistant app limits how many notifications each phone can be sent in a day, and a silent update of a Live Activity counts as one. Users with their own automations have run out with a single washer cycle of over 5 hours, by updating the phone every time the appliance reported anything.
 
 Appliance AutoNotify sends far fewer. A 6-hour cycle sends about 30 to each phone, the same as a 1-hour one:
 
@@ -55,7 +55,7 @@ Appliance AutoNotify sends far fewer. A 6-hour cycle sends about 30 to each phon
 - **Updates close together are sent once**: each waits 5 seconds, or at most 30, and only the latest is sent. Nothing more is sent in the first 3 minutes, while the Live Activity opens
 - **Nothing is sent twice**: an update the same as the last one sent is dropped
 - **The rest is a handful per cycle**: the start, each change of what the appliance is doing, such as rinsing then spinning, the end, and any reminders
-- **A finish that keeps moving is updated now and then**: an update is sent when the appliance moves its finish time, so its timer stays right, but only for a move of more than 2 minutes or a twentieth of the time left, and a small move waits up to 15 minutes after the last update. A washer that changes its estimate every minute for 6 hours sends about 45 in all, rather than one a minute. A large move near the end, as a dryer putting its finish back, is sent at once
+- **A finish that keeps moving is updated now and then**: an update is sent when the appliance moves its finish time, so its timer stays right, but only for a move of more than 2 minutes or a twentieth of the time left, and a small move waits up to 15 minutes after the last update. A washer that changes its estimate every minute for many hours sends about 45 in all, rather than one a minute. A large move near the end, as a dryer putting its finish back, is sent at once
 
 For fewer still, choose coarser *Live Activity progress steps* in the appliance's settings, such as 20%, see [Live Activity Options](../configuration/settings.md#live-activity-options).
 

@@ -12,7 +12,7 @@ At the top of them is what's known of the appliance: its make and model, how wel
 >
 > - Over 5 min after it's back on its dock, since it isn't expected to go back part way through
 > - No sensor of whether it's still cleaning, so a recharge part way through can look like the end
-> - Progress from *Jill Cleaning progress*
+> - Progress from *My Robot Vac Cleaning progress*
 > - No sensors of faults, so none are notified
 
 The settings are:
@@ -24,7 +24,7 @@ The settings are:
 - *Notify progress* switch
   - off by default, switch on to get the percentage or ETA regularly notified
 - *Notify faults* switch
-  - only for a robot vacuum with a sensor of what's wrong with it or its dock, as Roborock's *Vacuum error* and *Dock error*. On by default, to be told of a fault that has lasted 5 minutes, such as "Jill: No dustbin", on its dock or off it, cleared once it's put right
+  - only for a robot vacuum with a sensor of what's wrong with it or its dock, as Roborock's *Vacuum error* and *Dock error*. On by default, to be told of a fault that has lasted 5 minutes, such as "Joey Vac: No dustbin", on its dock or off it, cleared once it's put right
   - not for a low battery, which the vacuum sees to itself. Home Assistant has no such sensor yet for some models, such as the Roborock Q10
 - *Notify offline after*
   - minutes the appliance must be unavailable, as when it has dropped off Wi-Fi and its integration can't reach it, before you're told it's offline, such as "Dishwasher is offline since 23:10", and then told when it's back, such as "Dishwasher is back online after 9 h 20 min", in place of the first

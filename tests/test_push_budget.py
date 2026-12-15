@@ -27,7 +27,7 @@ DAILY_LIMIT = 360
 async def long_cycle(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, live_actions: bool, moved_every: int = 0
 ) -> list[ServiceCall]:
-    """A 6-hour cycle reported each minute, in simulated time, its progress climbing steadily, and its finish either
+    """A multi-hour cycle reported each minute, in simulated time, its progress climbing steadily, and its finish either
     fixed or, every so many minutes, put back 3 minutes then forward again, as a washer re-estimating can, returning
     every call made, each a push to every phone"""
     appliance = add_appliance(hass, name="Washer")
