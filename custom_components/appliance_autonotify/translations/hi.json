@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "{name} के लिए सूचनाएँ",
-                "description": "यहाँ सब कुछ वैकल्पिक है।\n\n{supernotify}",
+                "description": "{about}\n\nयहाँ सब कुछ वैकल्पिक है।\n\n{supernotify}",
                 "data": {
                     "notify_start": "शुरू होने की सूचना",
                     "notify_end": "खत्म होने की सूचना",
@@ -195,6 +195,11 @@
                 "phase": "चरण",
                 "state": "स्थिति"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "उपकरण रखरखाव"
         }
     },
     "entity": {

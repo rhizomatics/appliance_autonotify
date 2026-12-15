@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Notifications for {name}",
-                "description": "Everything here is optional.\n\n{supernotify}",
+                "description": "{about}\n\nEverything here is optional.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Notify start",
                     "notify_end": "Notify end",
@@ -195,6 +195,11 @@
                 "phase": "Phase",
                 "state": "State"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Appliance maintenance"
         }
     },
     "entity": {

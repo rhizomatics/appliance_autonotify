@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Notifiche per {name}",
-                "description": "Tutto quello che c'è qui è facoltativo.\n\n{supernotify}",
+                "description": "{about}\n\nTutto quello che c'è qui è facoltativo.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Notifica l'inizio",
                     "notify_end": "Notifica la fine",
@@ -195,6 +195,11 @@
                 "phase": "Fase",
                 "state": "Stato"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Manutenzione elettrodomestici"
         }
     },
     "entity": {

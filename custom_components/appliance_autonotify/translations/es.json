@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Notificaciones de {name}",
-                "description": "Todo aquí es opcional.\n\n{supernotify}",
+                "description": "{about}\n\nTodo aquí es opcional.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Avisar del inicio",
                     "notify_end": "Avisar del fin",
@@ -195,6 +195,11 @@
                 "phase": "Fase",
                 "state": "Estado"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Mantenimiento de electrodomésticos"
         }
     },
     "entity": {

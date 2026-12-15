@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Notifications pour {name}",
-                "description": "Tout ici est facultatif.\n\n{supernotify}",
+                "description": "{about}\n\nTout ici est facultatif.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Notifier le démarrage",
                     "notify_end": "Notifier la fin",
@@ -195,6 +195,11 @@
                 "phase": "Phase",
                 "state": "État"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Entretien des appareils"
         }
     },
     "entity": {

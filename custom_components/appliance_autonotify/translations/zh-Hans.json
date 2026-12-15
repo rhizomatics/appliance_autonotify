@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "{name} 的通知",
-                "description": "这里的所有设置都是可选的。\n\n{supernotify}",
+                "description": "{about}\n\n这里的所有设置都是可选的。\n\n{supernotify}",
                 "data": {
                     "notify_start": "通知开始",
                     "notify_end": "通知结束",
@@ -195,6 +195,11 @@
                 "phase": "阶段",
                 "state": "状态"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "家电维护"
         }
     },
     "entity": {

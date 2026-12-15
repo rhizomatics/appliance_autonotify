@@ -577,6 +577,8 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
                 "program_placeholder": PROGRAM_PLACEHOLDER,
                 "start_time_placeholder": START_TIME_PLACEHOLDER,
                 "totals_placeholders": f"{DURATION_PLACEHOLDER}, {ENERGY_PLACEHOLDER}, {COST_PLACEHOLDER}",
+                # what's known of it and taken of it, once it's running
+                "about": watcher.about() if (watcher := getattr(self.config_entry, "runtime_data", None)) else "",
             },
         )
 

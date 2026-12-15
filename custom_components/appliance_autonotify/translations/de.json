@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Benachrichtigungen für {name}",
-                "description": "Alles hier ist optional.\n\n{supernotify}",
+                "description": "{about}\n\nAlles hier ist optional.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Start melden",
                     "notify_end": "Ende melden",
@@ -195,6 +195,11 @@
                 "phase": "Phase",
                 "state": "Zustand"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Gerätewartung"
         }
     },
     "entity": {

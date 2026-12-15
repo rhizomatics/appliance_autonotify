@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Powiadomienia dla {name}",
-                "description": "Wszystko tutaj jest opcjonalne.\n\n{supernotify}",
+                "description": "{about}\n\nWszystko tutaj jest opcjonalne.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Powiadamiaj o starcie",
                     "notify_end": "Powiadamiaj o zakończeniu",
@@ -195,6 +195,11 @@
                 "phase": "Faza",
                 "state": "Stan"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Konserwacja urządzeń"
         }
     },
     "entity": {

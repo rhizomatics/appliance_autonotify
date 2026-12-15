@@ -10,7 +10,7 @@ from homeassistant.helpers import issue_registry as ir
 
 from custom_components.appliance_autonotify.const import DOMAIN, VACUUM_SETTLE
 
-from .conftest import add_appliance, mock_supernotify, setup_watcher
+from .conftest import add_appliance, mock_supernotify, placeholders, setup_watcher
 from .test_lg_thinq import DISHWASHER_ID, thinq_device
 from .test_samsung import setup_appliance
 from .test_vacuum import add_vacuum, advance, setup_vacuum
@@ -82,3 +82,9 @@ async def test_vacuum_of_an_integration_not_known_is_best_effort(
     assert issue is not None
     assert issue.translation_key == "best_effort_feedback"
     assert issue.translation_placeholders == {"name": "Bruno", "integration": "narwal"}
+
+
+async def test_power_monitored_appliance_settings_say_what_it_goes_by(hass: HomeAssistant) -> None:
+    entry = await setup_power_watcher(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert placeholders(result)["about"].startswith("**Washer**: Supported\n- Running while *")

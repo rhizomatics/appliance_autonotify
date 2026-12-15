@@ -10,6 +10,7 @@ import pytest
 from homeassistant.const import CONF_DEVICE_ID, EVENT_HOMEASSISTANT_FINAL_WRITE
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
@@ -530,3 +531,19 @@ async def test_settings(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert entry.options == {"maintenance": False}
     assert not hass.data[DATA_MAINTENANCE].tracked(entry.entry_id)
+
+
+async def test_list_is_a_service_of_its_own(hass: HomeAssistant) -> None:
+    """On a device of its own, a service named for the list, so the discovery entry holding it isn't taken to have found
+    an appliance called Appliance maintenance"""
+    entry = await setup_list(hass)
+    entity = er.async_get(hass).async_get(LIST)
+    assert entity is not None
+    assert entity.config_entry_id == entry.entry_id
+    device = dr.async_get(hass).async_get(entity.device_id or "")
+    assert isinstance(device, dr.DeviceEntry)
+    assert device.entry_type is dr.DeviceEntryType.SERVICE
+    assert device.identifiers == {(DOMAIN, "maintenance")}
+    state = hass.states.get(LIST)
+    assert state is not None
+    assert state.name == "Appliance maintenance"

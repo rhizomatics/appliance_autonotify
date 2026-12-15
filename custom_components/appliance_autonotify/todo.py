@@ -6,7 +6,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.components.todo import TodoItem, TodoItemStatus, TodoListEntity, TodoListEntityFeature
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
+from .const import DOMAIN
 from .maintenance import DATA_MAINTENANCE, MaintenanceTracker
 
 if TYPE_CHECKING:
@@ -30,7 +32,13 @@ async def async_setup_entry(
 class MaintenanceList(TodoListEntity):
     _attr_has_entity_name = True
     _attr_translation_key = "maintenance"
+    # named by its device, being all there is to it
+    _attr_name = None
     _attr_unique_id = "maintenance"
+    # a service of its own, so the discovery entry it's held by isn't taken to have found an appliance of that name
+    _attr_device_info = DeviceInfo(
+        identifiers={(DOMAIN, "maintenance")}, translation_key="maintenance", entry_type=DeviceEntryType.SERVICE
+    )
     _attr_supported_features = TodoListEntityFeature.UPDATE_TODO_ITEM | TodoListEntityFeature.DELETE_TODO_ITEM
 
     def __init__(self, tracker: MaintenanceTracker) -> None:

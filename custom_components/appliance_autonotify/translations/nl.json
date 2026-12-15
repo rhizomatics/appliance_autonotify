@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Meldingen voor {name}",
-                "description": "Alles hier is optioneel.\n\n{supernotify}",
+                "description": "{about}\n\nAlles hier is optioneel.\n\n{supernotify}",
                 "data": {
                     "notify_start": "Start melden",
                     "notify_end": "Einde melden",
@@ -195,6 +195,11 @@
                 "phase": "Fase",
                 "state": "Status"
             }
+        }
+    },
+    "device": {
+        "maintenance": {
+            "name": "Apparaatonderhoud"
         }
     },
     "entity": {

@@ -16,6 +16,7 @@
 # 2026-11-19: docs-troubleshooting done (README "Troubleshooting") for 1.0.0.
 # 2026-12-07: troubleshooting, FAQs and known limitations moved from README to docs/help/.
 # 2026-12-15: a Support sensor on each appliance's device, for 1.4.0.
+# 2026-12-15: the maintenance to-do list on a service device of its own, for 1.4.1.
 # 2026-11-19: exception-translations, repair-issues and stale-devices done, so Gold is met, for 1.0.0.
 
 rules:
