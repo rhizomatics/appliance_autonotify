@@ -45,6 +45,21 @@ Turning on *Notify progress* sends each update as an ordinary notification, with
 One that stays where it started, and is still there after the end, is likely to be a different
 [issue of the Companion App](https://github.com/home-assistant/iOS/issues/5972), where the phone is slow to tell Home Assistant how to reach a new Live Activity. To make that less likely, nothing more is sent quietly for 3 minutes after the start. Swipe it away, or end it in the app, under Settings → Live Activities.
 
+## Will a long cycle use up my daily push notification limit?
+
+The push service of the Home Assistant app limits how many notifications each phone can be sent in a day, and a silent update of a Live Activity counts as one. Users with their own automations have run out with a single washer cycle of 6 hours, by updating the phone every time the appliance reported anything.
+
+Appliance AutoNotify sends far fewer. A 6-hour cycle sends about 30 to each phone, the same as a 1-hour one:
+
+- **Progress is sent in steps**, not each time it changes: every 1% up to 5%, every 5% up to 90%, then every 2%. The Live Activity's timer counts down on the phone by itself, with nothing sent
+- **Updates close together are sent once**: each waits 5 seconds, or at most 30, and only the latest is sent. Nothing more is sent in the first 3 minutes, while the Live Activity opens
+- **Nothing is sent twice**: an update the same as the last one sent is dropped
+- **The rest is a handful per cycle**: the start, each change of what the appliance is doing, such as rinsing then spinning, the end, and any reminders
+
+One case can still send many. An update is also sent each time the appliance moves its finish time by 2 minutes or more, so its timer stays right. An appliance that changes its estimate every few minutes for hours, as some washers do, can send one update each time, up to about one a minute. If this happens, [open an issue](https://github.com/rhizomatics/appliance_autonotify/issues) with the appliance's diagnostics, so its updates can be spaced out.
+
+See [What Gets Sent](../usage/how_it_works.md#what-gets-sent) for each notification and update.
+
 ## Why are seconds shown as dashes on iPhone?
 
 The time remaining sometimes has dashes in place of the seconds, such as `52:--` or `1:30:--`, on the Lock Screen while the Dynamic Island shows a full countdown at the same moment.
