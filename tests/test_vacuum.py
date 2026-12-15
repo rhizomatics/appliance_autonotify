@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from itertools import pairwise
 from typing import TYPE_CHECKING
 from unittest.mock import patch
@@ -10,6 +11,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 
 from custom_components.appliance_autonotify.const import (
     DOMAIN,
@@ -1158,3 +1160,81 @@ async def test_vacuum_settings_say_what_it_goes_by(hass: HomeAssistant) -> None:
         "- Progress from *Bruno Cleaning progress*\n"
         "- No sensors of faults, so none are notified"
     )
+
+
+def add_roomba_plus(hass: HomeAssistant) -> tuple[str, str, str, str, str, str]:
+    """An iRobot Roomba i7 through Roomba+, with its Status, Mission progress, Mission estimated end and Map learning,
+    returning its device and those entities (#114)"""
+    device_id, vacuum = add_vacuum(hass, platform="roomba_plus")
+    phase = add_sensor(hass, device_id, "sensor", "phase", None, translation_key="phase")
+    progress = add_sensor(hass, device_id, "sensor", "mission_progress", None, "%", translation_key="mission_progress")
+    end = add_sensor(hass, device_id, "sensor", "estimated_end_time", "timestamp", translation_key="estimated_end_time")
+    learning = add_sensor(hass, device_id, "sensor", "map_learning", None, "%", translation_key="map_learning")
+    hass.states.async_set(vacuum, "docked")
+    hass.states.async_set(phase, "charging")
+    # held from the mission before, as Roomba+ keeps it till the next one gets going
+    hass.states.async_set(progress, "100")
+    hass.states.async_set(end, "unknown")
+    hass.states.async_set(learning, "90")
+    return device_id, vacuum, phase, progress, end, learning
+
+
+async def test_roomba_plus_progress_and_estimated_end(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """A Roomba i7 through Roomba+ has its Live Activity show its mission's progress and count down to its estimated
+    end, rather than only that it started, its status of running saying nothing more (#114)"""
+    device_id, vacuum, phase, progress, end, _ = add_roomba_plus(hass)
+    calls = mock_supernotify(hass)
+    entry = await setup_vacuum(hass, device_id)
+
+    await set_state(hass, phase, "running")
+    await set_state(hass, vacuum, "cleaning")
+    assert [c.data["message"] for c in calls] == ["Bruno started"]
+    await advance(hass, freezer, LIVE_SETTLE)
+    finish = dt_util.utcnow().replace(microsecond=0) + timedelta(minutes=17)
+    await set_state(hass, end, finish.isoformat())
+    await set_state(hass, progress, "0")
+    extra = calls[-1].data["extra_data"]
+    assert (calls[-1].data["message"], extra["progress"], extra["when"]) == (
+        "0% complete",
+        0,
+        int(finish.timestamp()),
+    )
+    await advance(hass, freezer, 600)
+    await set_state(hass, progress, "68")
+    assert calls[-1].data["extra_data"]["progress"] == 68
+
+    # and its settings say what it goes by, with a countdown to choose
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "- Time left from *bruno estimated end time*" in placeholders(result)["about"]
+    assert "live_timer" in {str(k) for k in schema(result)}
+
+
+async def test_roomba_plus_back_to_recharge_part_way(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Back on its dock to recharge part way through, by its own status, is the same mission, and its map learning
+    reaching 100 on the way isn't its end. Its progress reaching 100 is, soon after it's back (#114)"""
+    device_id, vacuum, phase, progress, _, learning = add_roomba_plus(hass)
+    calls = mock_supernotify(hass)
+    await setup_vacuum(hass, device_id, returns_partway=False)
+
+    await set_state(hass, vacuum, "cleaning")
+    await set_state(hass, progress, "40")
+    await set_state(hass, learning, "100")
+    await advance(hass, freezer, 1200)
+    await set_state(hass, phase, "docking_mid_mission")
+    await set_state(hass, vacuum, "returning")
+    await advance(hass, freezer, 60)
+    await set_state(hass, phase, "charging_mid_mission")
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE)
+    assert not finished(calls)
+
+    await set_state(hass, phase, "resumed")
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 1200)
+    await set_state(hass, progress, "100")
+    await set_state(hass, phase, "returning_after_mission")
+    await set_state(hass, vacuum, "returning")
+    await advance(hass, freezer, 60)
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_COMPLETE_SETTLE)
+    assert finished(calls)

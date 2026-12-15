@@ -71,6 +71,7 @@ from .const import (
     DOMAIN,
     DURATION_PLACEHOLDER,
     ENERGY_PLACEHOLDER,
+    FINISH_TIME_KEY,
     LIVE_DEFAULTS,
     LIVE_SHOWS,
     LIVE_STEPS,
@@ -160,6 +161,7 @@ async def settings_schema(
     fault: bool = False,
     partway: bool = True,
     steps: bool | None = None,
+    timer: bool = False,
 ) -> vol.Schema:
     """The settings of an appliance, with maintenance for one with something to maintain, and the cycles between each
     of the items for its type, as `maintenance` has them"""
@@ -185,8 +187,8 @@ async def settings_schema(
     )
     if live and supernotify_available(hass):
         # only a Live Activity shows what the appliance is doing as the cycle goes on, and has a timer, which a
-        # vacuum hasn't
-        if not vacuum:
+        # vacuum hasn't unless it says when it will be done, as Roomba+ does
+        if not vacuum or timer:
             fields[vol.Required(CONF_LIVE_TIMER, default=LIVE_DEFAULTS[CONF_LIVE_TIMER])] = BooleanSelector()
         fields[vol.Required(CONF_LIVE_SHOW, default=LIVE_DEFAULTS[CONF_LIVE_SHOW])] = SelectSelector(
             SelectSelectorConfig(
@@ -439,6 +441,11 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
         watcher = getattr(self.config_entry, "runtime_data", None)
         return watcher is None or PROGRESS_KEY in watcher.entity_ids
 
+    def _has_finish(self) -> bool:
+        """Whether a robot vacuum says when it will be done, as few do"""
+        watcher = getattr(self.config_entry, "runtime_data", None)
+        return watcher is not None and FINISH_TIME_KEY in watcher.entity_ids
+
     def _partway_default(self) -> bool:
         """Whether a robot vacuum is likely to go back to its dock part way through, by what it has, or if it isn't
         running, taken to, as it was before this could be chosen"""
@@ -559,6 +566,7 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             partway=self._partway_default(),
             # a robot vacuum has a bar where it reports its progress, without progress being notified
             steps=self._has_progress() if vacuum else None,
+            timer=vacuum and self._has_finish(),
         )
         shown = dict(self.config_entry.options)
         # where a tap goes now, so one removed since it was chosen isn't shown, and one picked up since is

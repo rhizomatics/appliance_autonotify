@@ -223,6 +223,17 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
             # what the program under way has used, which may still say what the one before did as the next starts
             program_meter_keys=frozenset({"energy_consumption"}),
         ),
+        # Roomba+ (johnnyh1975/ha_roomba_plus), for iRobot Roombas, whose progress and estimated end are worked out
+        # from how long each room has taken before, on models that map their rooms, and whose status says when it's
+        # back on its dock part way through a cleaning, written from its source (#114)
+        PlatformProfile(
+            "roomba_plus",
+            role_keys={
+                "mission_progress": PROGRESS_KEY,
+                "estimated_end_time": FINISH_TIME_KEY,
+                "phase": STAGE_KEY,
+            },
+        ),
     )
     if profile.platform is not None
 }
