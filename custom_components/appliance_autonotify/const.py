@@ -138,6 +138,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
         TEXT_OFFLINE: "{name} is offline since {since}",
         TEXT_ONLINE: "{name} is back online after {duration}",
     },
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": {
         TEXT_START: "{name}: ciclo avviato",
         TEXT_END: "{name}: ciclo terminato",
@@ -226,6 +227,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
         TEXT_OFFLINE: "{name} {since} से ऑफ़लाइन है",
         TEXT_ONLINE: "{name} {duration} बाद फिर से ऑनलाइन है",
     },
+    # codespell:ignore-end
 }
 
 # minutes an appliance must be unavailable, as when its integration can't reach it, before it's told of as offline,
@@ -245,6 +247,7 @@ ACTION_SWITCH_OFF: Final[str] = "APPLIANCE_SWITCH_OFF_"
 # by the language of Home Assistant, English for any other
 ACTION_TITLES: Final[dict[str, dict[str, str]]] = {
     "en": {ACTION_FINISHED: "Finished", ACTION_REMIND: "Remind Later", ACTION_SWITCH_OFF: "Switch Off"},
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": {ACTION_FINISHED: "Finito", ACTION_REMIND: "Ricordamelo dopo", ACTION_SWITCH_OFF: "Spegni presa"},
     "de": {ACTION_FINISHED: "Erledigt", ACTION_REMIND: "Später erinnern", ACTION_SWITCH_OFF: "Steckdose aus"},
     "nl": {ACTION_FINISHED: "Klaar", ACTION_REMIND: "Later herinneren", ACTION_SWITCH_OFF: "Stekker uit"},
@@ -253,6 +256,7 @@ ACTION_TITLES: Final[dict[str, dict[str, str]]] = {
     "pl": {ACTION_FINISHED: "Gotowe", ACTION_REMIND: "Przypomnij później", ACTION_SWITCH_OFF: "Wyłącz gniazdko"},
     "zh": {ACTION_FINISHED: "已完成", ACTION_REMIND: "稍后提醒", ACTION_SWITCH_OFF: "关闭插座"},
     "hi": {ACTION_FINISHED: "पूरा हुआ", ACTION_REMIND: "बाद में याद दिलाएं", ACTION_SWITCH_OFF: "प्लग बंद करें"},
+    # codespell:ignore-end
 }
 MOBILE_ACTION_EVENT: Final[str] = "mobile_app_notification_action"
 # action buttons Android shows on a notification, any after those being left out
@@ -290,6 +294,7 @@ MAINTENANCE_ACTION_TITLES: Final[dict[str, dict[str, str]]] = {
         ACTION_MAINTENANCE_LATER: "In a Month",
         ACTION_TRACK_MAINTENANCE: "Track Maintenance",
     },
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": {
         ACTION_MAINTAINED: "Fatto",
         ACTION_MAINTENANCE_LATER: "Tra un mese",
@@ -326,6 +331,7 @@ MAINTENANCE_ACTION_TITLES: Final[dict[str, dict[str, str]]] = {
         ACTION_MAINTENANCE_LATER: "एक महीने में",
         ACTION_TRACK_MAINTENANCE: "रखरखाव ट्रैक करें",
     },
+    # codespell:ignore-end
 }
 # the name of each item, and what its notification says, by the language of Home Assistant as for the buttons
 MAINTENANCE_NAMES: Final[dict[str, dict[str, str]]] = {
@@ -336,6 +342,7 @@ MAINTENANCE_NAMES: Final[dict[str, dict[str, str]]] = {
         "machine_clean": "Machine clean",
         "condenser": "Condenser clean",
     },
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": {
         "drum_clean": "Pulizia del cestello",
         "filter": "Pulizia del filtro",
@@ -392,6 +399,7 @@ MAINTENANCE_NAMES: Final[dict[str, dict[str, str]]] = {
         "machine_clean": "मशीन की सफ़ाई",
         "condenser": "कंडेंसर की सफ़ाई",
     },
+    # codespell:ignore-end
 }
 MAINTENANCE_MESSAGES: Final[dict[str, dict[str, str]]] = {
     "en": {
@@ -399,6 +407,7 @@ MAINTENANCE_MESSAGES: Final[dict[str, dict[str, str]]] = {
         "cycles": "{item}, {cycles} cycles since the last one",
         "lifespan": "{item} at {value}%",
     },
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": {
         "cycle": "{item}, 1 ciclo dall'ultima",
         "cycles": "{item}, {cycles} cicli dall'ultima",
@@ -439,6 +448,7 @@ MAINTENANCE_MESSAGES: Final[dict[str, dict[str, str]]] = {
         "cycles": "{item}, पिछली बार से {cycles} चक्र",
         "lifespan": "{item} {value}% पर",
     },
+    # codespell:ignore-end
 }
 
 # the text of the Android status bar chip, which shows it in full only up to about 7 characters
@@ -466,6 +476,7 @@ ABOUT_TEXTS: Final[dict[str, dict[str, str]]] = {
         "finish_off": "No finish time reported, so no countdown",
         "power": "Running while *{entity}* is above {threshold} W",
     },
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "de": {
         "header": "**{device}** über {integration}: {support}",
         "header_plain": "**{device}**: {support}",
@@ -610,10 +621,12 @@ ABOUT_TEXTS: Final[dict[str, dict[str, str]]] = {
         "finish_off": "未报告完成时间，因此没有倒计时",
         "power": "*{entity}* 高于 {threshold} W 时视为运行中",
     },
+    # codespell:ignore-end
 }
 
 STUCK_MESSAGES: Final[dict[str, str]] = {
     "en": "{name} needs help",
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": "{name} ha bisogno di aiuto",
     "de": "{name} braucht Hilfe",
     "nl": "{name} heeft hulp nodig",
@@ -622,6 +635,7 @@ STUCK_MESSAGES: Final[dict[str, str]] = {
     "pl": "{name} potrzebuje pomocy",
     "zh": "{name} 需要帮助",
     "hi": "{name} को मदद चाहिए",
+    # codespell:ignore-end
 }
 # the title of a Live Activity with a timer, which iOS shows on the Lock Screen in place of the message
 LIVE_TITLE: Final[str] = "{title} · {phase}"
@@ -636,6 +650,7 @@ DURATION_FORMATS: Final[dict[str, dict[str, str]]] = {
         DURATION_HOURS: "{hours} h",
         DURATION_MINUTES: "{minutes} min",
     },
+    # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": {
         DURATION_HOURS_MINUTES: "{hours} h {minutes} min",
         DURATION_HOURS: "{hours} h",
@@ -676,6 +691,7 @@ DURATION_FORMATS: Final[dict[str, dict[str, str]]] = {
         DURATION_HOURS: "{hours} घंटे",
         DURATION_MINUTES: "{minutes} मिनट",
     },
+    # codespell:ignore-end
 }
 # between each of the things shown, in the title or the message
 LIVE_SEPARATOR: Final[str] = " · "
