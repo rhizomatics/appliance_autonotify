@@ -912,6 +912,8 @@ async def test_vacuum_live_activity_settings(hass: HomeAssistant) -> None:
     assert "notify_progress" not in fields
     assert "live_timer" not in fields
     assert fields["live_show"].default() == ["program", "phase", "state"]
+    # its progress on the bar, so how often it moves is a choice
+    assert fields["live_step"].default() == "5"
 
     form: dict[str, object] = {"start": {}, "end": {}, "notify": {}}
     await hass.config_entries.options.async_configure(
@@ -1127,3 +1129,13 @@ async def test_vacuum_whose_dock_empties_its_dustbin_is_over_once_back(
     await set_state(hass, vacuum, "docked")
     await advance(hass, freezer, VACUUM_SETTLE)
     assert finished(calls)
+
+
+async def test_vacuum_without_progress_has_no_choice_of_steps(hass: HomeAssistant) -> None:
+    device_id, vacuum = add_vacuum(hass)
+    mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "live_step" not in {str(k) for k in schema(result)}
