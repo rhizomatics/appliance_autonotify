@@ -302,7 +302,6 @@ Possible settings, each worth having only if someone asks for it.
 | Option | Now | Why |
 | --- | --- | --- |
 | Colour per appliance | None, so HA blue | *Tested*: tells the chip and the pill apart on One UI with the developer option, and colours the icon and bar on iOS. Could be chosen from the name, like the icon |
-| Progress steps | 5%, then 2% from 90% | Fewer updates on iOS, finer on Android |
 | FCM priority `high` for updates | Off | For phones that hold back updates while dozing. Not yet shown to be needed |
 | `relevance_score` | None | With two appliances running, the one finishing first could take the Dynamic Island |
 | `persistent` | Off | Stops Android 7 to 15 users swiping the notification away |

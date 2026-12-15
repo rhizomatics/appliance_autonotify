@@ -412,7 +412,7 @@ async def test_settings_without_supernotify(hass: HomeAssistant) -> None:
         "totals_placeholders": "{duration}, {energy}, {cost}",
     }
     # with no Live Activity, there's no title for the program to go in
-    assert not {"live_timer", "live_show"} & {str(k) for k in schema(result)}
+    assert not {"live_timer", "live_show", "live_step"} & {str(k) for k in schema(result)}
     # everything but whether to notify progress is tucked away in three sections
     sections = {str(k): v for k, v in schema(result).items()}
     for switch in ("notify_start", "notify_end", "maintenance", "notify_progress", "offline_after"):
@@ -475,6 +475,7 @@ async def test_settings_with_supernotify(hass: HomeAssistant) -> None:
         "offline_after",
         "live_timer",
         "live_show",
+        "live_step",
         "start",
         "end",
         "notify",
@@ -490,6 +491,8 @@ async def test_settings_with_supernotify(hass: HomeAssistant) -> None:
         "offline_after": 0,
         "live_timer": True,
         "live_show": ["program", "phase", "state"],
+        # every 5% unless chosen otherwise
+        "live_step": "5",
     }
     notify = next(v for k, v in schema(result).items() if k == "notify").schema.schema
     # the notify entity list is only for use without Supernotify

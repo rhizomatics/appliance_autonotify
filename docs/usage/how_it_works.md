@@ -15,10 +15,10 @@ moved on or finished.
 | When                                   | With Supernotify                                                    | Without             |
 | -------------------------------------- | ------------------------------------------------------------------- | ------------------- |
 | Cycle starts                           | A Live Activity opened silently on phones. With *Notify start* on, a start notification everywhere, which opens the Live Activity too | Nothing, or with *Notify start* on, a start notification |
-| Every 1% of progress, up to 5%         | Silent update of the Live Activity, on phones only, to show it's under way, a long cycle taking many minutes to get to 5% | Nothing             |
-| Every 5% of progress                   | Silent update of the Live Activity, on phones only, with the program under way as its message, such as "Eco 50ºC". With *Notify progress* on, a notification everywhere instead at every 10%, which updates the Live Activity too | Nothing, or with *Notify progress* on, a notification |
-| Every 2% of progress, from 90%         | Silent update of the Live Activity, on phones only                  | Nothing             |
-| Finish time moves by 2 minutes or more | Silent update of the Live Activity, on phones only, so its timer counts down to the new finish | Nothing             |
+| Every 1% of progress, up to 5%, unless the *Live Activity progress steps* are 10% or 20% | Silent update of the Live Activity, on phones only, to show it's under way, a long cycle taking many minutes to get to 5% | Nothing             |
+| Every 5% of progress, or the *Live Activity progress steps* chosen | Silent update of the Live Activity, on phones only, with the program under way as its message, such as "Eco 50ºC". With *Notify progress* on, a notification everywhere instead at every 10%, which updates the Live Activity too | Nothing, or with *Notify progress* on, a notification |
+| Every 2% of progress from 90%, or by half the steps chosen | Silent update of the Live Activity, on phones only                  | Nothing             |
+| Finish time moves by 2 minutes or more, or a twentieth of the time left if more | Silent update of the Live Activity, on phones only, so its timer counts down to the new finish. A move of less than a quarter of the time left, or 15 minutes, waits as long after the last update, so an appliance that keeps changing its estimate is updated at most every 15 minutes, more often near the end | Nothing             |
 | Oven warming up                        | Silent update of the Live Activity as the oven warms, see below      | Nothing, or with *Notify progress* on, a notification |
 | Oven up to heat                        | "Oven is pre-heated" everywhere, unless *Notify phases* is off       | The same notification, unless *Notify phases* is off |
 | Cycle finishes                         | Live Activity closed, then an end notification everywhere, unless *Notify end* is off, with what the cycle came to where the end message asks for it, see [Cycle Totals](#cycle-totals) | End notification, unless *Notify end* is off |
@@ -27,6 +27,18 @@ moved on or finished.
 
 Pausing and resuming an appliance counts as the same cycle. An appliance that is switched off, like an oven,
 counts as finished.
+
+## Support
+
+Each appliance's device has a *Support* sensor, under *Diagnostic*, saying how well it's supported:
+
+| Support | What it means |
+| --- | --- |
+| Supported | Its integration, and its type of appliance through it, have been seen to work with a real one. Power monitored appliances are always supported, going only by their power |
+| Known with gaps | Its integration is known here, but its type of appliance hasn't yet been seen to work through it, as support written from the integration's source alone |
+| Best effort | Its integration isn't known here, so it's handled as well as can be from what its entities report, as a robot vacuum of a make other than Ecovacs or Roborock |
+
+For the last two, every change of the entities made use of is kept through the appliance's first 3 cycles, and downloaded with its diagnostics. Once the first is over, a repair asks how it went, with where to say so. That is how support gets right, or gets added.
 
 ## Cycle Totals
 

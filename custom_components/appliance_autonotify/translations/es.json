@@ -69,6 +69,7 @@
                     "dashboard": "Panel que se abre",
                     "live_timer": "Temporizador de la Actividad en vivo",
                     "live_show": "La Actividad en vivo muestra",
+                    "live_step": "Pasos de progreso de la Actividad en vivo",
                     "maintenance": "Seguir el mantenimiento"
                 },
                 "data_description": {
@@ -81,6 +82,7 @@
                     "offline_after": "Minutos que el electrodoméstico debe estar no disponible, por ejemplo cuando su integración no lo alcanza por la red, antes de que una notificación diga que está sin conexión, y otra cuando vuelva. 0 para ninguna, lo habitual, ya que un electrodoméstico apagado desde el enchufe también está sin conexión.",
                     "live_timer": "Muestra la cuenta atrás del tiempo restante en la Actividad en vivo, si el electrodoméstico indica cuándo terminará. En la pantalla de bloqueo del iPhone el temporizador ocupa el lugar del mensaje, así que lo que se muestra abajo va en el título, tanto como quepa junto al nombre.",
                     "live_show": "Lo que está haciendo el electrodoméstico, cada cosa si la indica y hay algo que decir. El programa, como Eco 50ºC, se puede quitar en un electrodoméstico que usa siempre el mismo. La fase es la parte del ciclo, como un prelavado, el secado o un robot aspirador que se recoloca. El estado solo se muestra cuando dice más que en marcha, como en pausa o volviendo a la base. Si en el título no caben todos, primero se quita el programa.",
+                    "live_step": "Cada cuánto se actualiza la barra de progreso: cada 5 % salvo que se cambie, con pasos más pequeños hacia el final. Cada actualización es una notificación push a cada teléfono, y la app Home Assistant limita cuántas puede recibir un teléfono al día. Elige 10 % o 20 % para menos, o 2 % para una barra más cercana al electrodoméstico.",
                     "maintenance": "Llevar la cuenta de los ciclos, y de cuánta vida les queda a las piezas de las que informa el electrodoméstico, y poner lo que toque en la lista de tareas Mantenimiento de electrodomésticos, con una notificación cuando toque. Se ofrece una vez en la notificación de fin si está desactivado."
                 },
                 "sections": {
@@ -100,11 +102,13 @@
                             "end_message": "Mensaje",
                             "reminder": "Recordatorio",
                             "reminder_repeats": "Repeticiones del recordatorio",
+                            "returns_partway": "Vuelve a la base a mitad",
                             "grace_period": "Espera en la base"
                         },
                         "data_description": {
                             "reminder": "Minutos tras los que se vuelve a enviar el fin, hasta que se pulse Terminado en la notificación. 0 para ninguno. Recordar más tarde en la notificación espera este tiempo, o 30 minutos.",
                             "reminder_repeats": "Cuántas veces se vuelve a enviar el fin",
+                            "returns_partway": "Si el robot vuelve a su base a mitad de una limpieza, para lavar la mopa, llenar o vaciar un depósito, vaciar el cubo o recargarse. Si lo hace, al volver a la base directamente desde la limpieza tiene 30 minutos para salir de nuevo. Si no, es el final, tras la espera en la base de abajo. Ajustado al principio según lo que tiene el robot: una base como dispositivo propio, o mopa, depósito de agua o cubo.",
                             "grace_period": "Segundos que un robot aspirador debe quedarse en su base, de vuelta de limpiar, antes de que la limpieza termine, por si vuelve a salir. Auméntalo para uno que vuelve a mitad de camino para lavar la mopa o vaciar el depósito. Si el aspirador informa de su propio progreso, o de si está limpiando, como hace Roborock, se sigue eso, sea cual sea este valor."
                         }
                     },
@@ -198,6 +202,16 @@
             "maintenance": {
                 "name": "Mantenimiento de electrodomésticos"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Compatibilidad",
+                "state": {
+                    "supported": "Compatible",
+                    "partial": "Conocido, con carencias",
+                    "best_effort": "Lo mejor posible"
+                }
+            }
         }
     },
     "services": {
@@ -242,6 +256,10 @@
         "beta_feedback": {
             "title": "¿Qué tal fue {name}?",
             "description": "{name} llega a través de {integration}, cuya compatibilidad en Appliance Auto Notify es nueva y se escribió sin un electrodoméstico real con el que probarla. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, cuéntalo con *Más información* y adjunta el diagnóstico de {name}, descargado desde su entrada en *Appliance Auto Notify* en *Dispositivos y servicios*. Contiene lo que el electrodoméstico informó en sus primeros ciclos, que es como la compatibilidad queda bien. Ignora esto una vez hecho."
+        },
+        "best_effort_feedback": {
+            "title": "¿Qué tal le fue a {name}?",
+            "description": "{name} llega a través de {integration}, que Appliance Auto Notify aún no conoce, así que se gestiona lo mejor posible con lo que indica. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, dilo con *Más información* y adjunta los diagnósticos de {name}, descargados desde su entrada en *Appliance Auto Notify* en *Dispositivos y servicios*. Contienen lo que el electrodoméstico indicó en sus primeros ciclos, y así se añade la compatibilidad con {integration}. Ignora esto una vez hecho."
         },
         "appliance_removed": {
             "title": "{name} se ha eliminado",

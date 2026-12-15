@@ -6,14 +6,16 @@
 # renamed or moved since the set Supernotify verified on 2026-08-06.
 #
 # The integration watches other integrations' entities and notifies through Supernotify or notify
-# entities, with one device per appliance entry (device.py). Its one entity is the maintenance
-# to-do list, a todo platform on the discovery entry (todo.py).
+# entities, with one device per appliance entry (device.py). Its entities are the maintenance
+# to-do list, a todo platform on the discovery entry (todo.py), and each appliance's diagnostic
+# Support sensor (sensor.py).
 #
 # Changelog
 # 2026-11-03: first file. Silver met once docs-removal-instructions is done (same change).
 # 2026-11-08: maintenance, with the integration's first entity (a to-do list) and two actions.
 # 2026-11-19: docs-troubleshooting done (README "Troubleshooting") for 1.0.0.
 # 2026-12-07: troubleshooting, FAQs and known limitations moved from README to docs/help/.
+# 2026-12-15: a Support sensor on each appliance's device, for 1.4.0.
 # 2026-11-19: exception-translations, repair-issues and stale-devices done, so Gold is met, for 1.0.0.
 
 rules:
@@ -79,15 +81,15 @@ rules:
 
   entity-event-setup:
     status: done
-    comment: "The to-do list subscribes to the maintenance tracker in async_added_to_hass with async_on_remove (todo.py). The watchers' listeners are removed through entry.async_on_unload."
+    comment: "The to-do list subscribes to the maintenance tracker in async_added_to_hass with async_on_remove (todo.py). The Support sensor subscribes to nothing, its state set as the appliance is set up (sensor.py). The watchers' listeners are removed through entry.async_on_unload."
 
   entity-unique-id:
     status: done
-    comment: "The one to-do list, on the single discovery entry, has unique ID \"maintenance\" (todo.py)."
+    comment: "The one to-do list, on the single discovery entry, has unique ID \"maintenance\" (todo.py). Each Support sensor has its entry ID with \"_support\" (sensor.py)."
 
   has-entity-name:
     status: done
-    comment: "The to-do list sets _attr_has_entity_name with a translation key (todo.py)."
+    comment: "The to-do list and the Support sensor set _attr_has_entity_name with a translation key (todo.py, sensor.py)."
 
   runtime-data:
     status: done
@@ -149,7 +151,7 @@ rules:
 
   parallel-updates:
     status: done
-    comment: "PARALLEL_UPDATES = 0 in todo.py: the list only reflects the tracker, with nothing to fetch."
+    comment: "PARALLEL_UPDATES = 0 in todo.py and sensor.py: the list only reflects the tracker, and the sensor is known at setup, with nothing to fetch."
 
   reauthentication-flow:
     status: exempt
@@ -226,20 +228,20 @@ rules:
     comment: discovery.py picks up appliances added after setup.
 
   entity-category:
-    status: exempt
-    comment: "The one entity, the maintenance to-do list, is a primary entity."
+    status: done
+    comment: "The Support sensor is a diagnostic entity (sensor.py). The maintenance to-do list is a primary entity."
 
   entity-device-class:
-    status: exempt
-    comment: "To-do lists have no device classes."
+    status: done
+    comment: "The Support sensor is an enum sensor (sensor.py). To-do lists have no device classes."
 
   entity-disabled-by-default:
     status: exempt
-    comment: "The one entity, the maintenance to-do list, is wanted by anyone who tracks maintenance."
+    comment: "The maintenance to-do list is wanted by anyone who tracks maintenance, and the Support sensor, one per appliance, says on its device whether to expect gaps and to help get it right."
 
   entity-translations:
     status: done
-    comment: "The to-do list is named through translations (entity.todo.maintenance)."
+    comment: "The to-do list and the Support sensor, with its states, are named through translations (entity.todo.maintenance, entity.sensor.support)."
 
   exception-translations:
     status: done
@@ -249,7 +251,7 @@ rules:
 
   icon-translations:
     status: done
-    comment: "icons.json has the to-do list's icon and those of the two actions."
+    comment: "icons.json has the to-do list's icon, the Support sensor's for each state, and those of the two actions."
 
   reconfiguration-flow:
     status: exempt

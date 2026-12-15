@@ -185,7 +185,7 @@ async def test_vacuum_back_midway_through_a_restart(hass: HomeAssistant, freezer
     device_id, vacuum = add_vacuum(hass)
     calls = mock_supernotify(hass)
     hass.states.async_set(vacuum, "docked")
-    entry = await setup_vacuum(hass, device_id)
+    entry = await setup_vacuum(hass, device_id, returns_partway=True)
     await set_state(hass, vacuum, "cleaning")
     await wait(hass, freezer, 600)
     # straight back, as when it washes its mop, given half an hour to set off again
@@ -362,15 +362,36 @@ async def test_cycle_kept_from_a_while_ago_carried_on_with(
     assert messages(calls) == ["Washer is finished", "Washer is finished"]
 
 
-async def test_cycle_kept_too_long_ago_ignored(
+async def test_cycle_kept_too_long_ago_has_its_live_activity_closed(
     hass: HomeAssistant, hass_storage: dict[str, Any], freezer: FrozenDateTimeFactory
 ) -> None:
+    """Too old to carry on with, as after a day off, so not ended, but its Live Activity, which nothing else would
+    close, is cleared from phones without an end notification, the once (#107)"""
     calls = mock_supernotify(hass)
     hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
     entry = await setup_kept_power_watcher(hass, hass_storage, timedelta(hours=25))
     assert not entry.runtime_data.running
     await wait(hass, freezer, 600)
-    assert not calls
+    [cleared] = calls
+    assert cleared.data["extra_data"] == {
+        "mobile_push_notification_tag": "appliance_washer",
+        "mobile_push_clear_notification": True,
+    }
+
+    await restart(hass, entry, freezer)
+    assert len(calls) == 1
+
+
+async def test_cycle_kept_too_long_ago_left_alone_once_another_starts(
+    hass: HomeAssistant, hass_storage: dict[str, Any], freezer: FrozenDateTimeFactory
+) -> None:
+    """Already under way again as Home Assistant starts, with a Live Activity of its own"""
+    calls = mock_supernotify(hass)
+    hass.states.async_set(POWER, "500", {"unit_of_measurement": "W"})
+    entry = await setup_kept_power_watcher(hass, hass_storage, timedelta(hours=25))
+    await wait(hass, freezer, 600)
+    assert entry.runtime_data.running
+    assert not any(call.data["extra_data"].get("mobile_push_clear_notification") for call in calls)
 
 
 async def test_cycle_kept_of_a_power_monitor_gone_ignored(

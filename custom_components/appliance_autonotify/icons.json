@@ -4,6 +4,16 @@
       "maintenance": {
         "default": "mdi:wrench-clock"
       }
+    },
+    "sensor": {
+      "support": {
+        "default": "mdi:check-decagram",
+        "state": {
+          "supported": "mdi:check-decagram",
+          "partial": "mdi:progress-check",
+          "best_effort": "mdi:help-circle-outline"
+        }
+      }
     }
   },
   "services": {

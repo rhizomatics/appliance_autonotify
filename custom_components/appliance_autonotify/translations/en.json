@@ -69,6 +69,7 @@
                     "dashboard": "Dashboard to open",
                     "live_timer": "Live Activity timer",
                     "live_show": "Live Activity shows",
+                    "live_step": "Live Activity progress steps",
                     "maintenance": "Track maintenance"
                 },
                 "data_description": {
@@ -81,6 +82,7 @@
                     "offline_after": "Minutes the appliance must be unavailable, as when its integration can't reach it over the network, before a notification says it's offline, and another when it's back. 0 for none, which is the usual, since an appliance switched off at the wall is offline too.",
                     "live_timer": "Count down the time left on the Live Activity, where the appliance reports when it will finish. On an iPhone's Lock Screen the timer takes the place of the message, so what's shown below goes in the title instead, as much as fits beside the name.",
                     "live_show": "What the appliance is doing, each where it reports it and has something to say. The program, such as Eco 50ºC, is worth leaving out for an appliance that's always on the same one. The phase is the part of the cycle it's in, such as a pre-rinse, drying, or a robot vacuum relocating. The state is shown only when it's more than running, such as paused or returning to its dock. Where there's no room for all of them in the title, the program is left out first.",
+                    "live_step": "How often the progress bar is updated: every 5% unless changed, with smaller steps towards the end. Each update is a push to every phone, and the Home Assistant app limits how many a phone can be sent in a day, so choose 10% or 20% for fewer, or 2% for a bar closer to the appliance.",
                     "maintenance": "Keep count of the cycles, and of how much life the parts the appliance reports on have left, and put whatever is due on the Appliance maintenance to-do list, with a notification as it falls due. Offered once on the end notification if left off."
                 },
                 "sections": {
@@ -100,11 +102,13 @@
                             "end_message": "Message",
                             "reminder": "Reminder",
                             "reminder_repeats": "Reminder repeats",
+                            "returns_partway": "Goes back part way through",
                             "grace_period": "Wait on the dock"
                         },
                         "data_description": {
                             "reminder": "Minutes after which the end is sent again, until Finished is pressed on the notification. 0 for none. Remind Later on the notification waits this long, or 30 minutes.",
                             "reminder_repeats": "How many times the end is sent again",
+                            "returns_partway": "Whether the vacuum goes back to its dock part way through a cleaning, to wash its mop, fill or empty a tank, empty its bin or recharge. If it does, back on its dock straight from cleaning is given 30 minutes to set off again. If it doesn't, that's the end, after the wait on the dock below. Set at first by what the vacuum has: a dock with its own device, or a mop, water tank or bin of its own.",
                             "grace_period": "Seconds a robot vacuum must stay on its dock, back from cleaning, before its cleaning is over, in case it sets off again. Raise it for one that goes back part way through to wash its mop or empty its bin. Where the vacuum reports its own progress, or whether it's cleaning, as Roborock does, that is followed instead, whatever this is."
                         }
                     },
@@ -198,6 +202,16 @@
             "maintenance": {
                 "name": "Appliance maintenance"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Support",
+                "state": {
+                    "supported": "Supported",
+                    "partial": "Known with gaps",
+                    "best_effort": "Best effort"
+                }
+            }
         }
     },
     "services": {
@@ -242,6 +256,10 @@
         "beta_feedback": {
             "title": "How did {name} do?",
             "description": "{name} comes through {integration}, whose support in Appliance Auto Notify is new and was written without a real appliance to try it on. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance Auto Notify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support gets right. Ignore this once done."
+        },
+        "best_effort_feedback": {
+            "title": "How did {name} do?",
+            "description": "{name} comes through {integration}, which Appliance Auto Notify doesn't know yet, so it's handled as well as can be from what it reports. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance Auto Notify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support for {integration} gets added. Ignore this once done."
         },
         "appliance_removed": {
             "title": "{name} has been removed",

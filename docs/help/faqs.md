@@ -51,12 +51,13 @@ The push service of the Home Assistant app limits how many notifications each ph
 
 Appliance AutoNotify sends far fewer. A 6-hour cycle sends about 30 to each phone, the same as a 1-hour one:
 
-- **Progress is sent in steps**, not each time it changes: every 1% up to 5%, every 5% up to 90%, then every 2%. The Live Activity's timer counts down on the phone by itself, with nothing sent
+- **Progress is sent in steps**, not each time it changes: every 1% up to 5%, every 5% up to 90%, then every 2%, unless other steps are chosen. The Live Activity's timer counts down on the phone by itself, with nothing sent
 - **Updates close together are sent once**: each waits 5 seconds, or at most 30, and only the latest is sent. Nothing more is sent in the first 3 minutes, while the Live Activity opens
 - **Nothing is sent twice**: an update the same as the last one sent is dropped
 - **The rest is a handful per cycle**: the start, each change of what the appliance is doing, such as rinsing then spinning, the end, and any reminders
+- **A finish that keeps moving is updated now and then**: an update is sent when the appliance moves its finish time, so its timer stays right, but only for a move of more than 2 minutes or a twentieth of the time left, and a small move waits up to 15 minutes after the last update. A washer that changes its estimate every minute for 6 hours sends about 45 in all, rather than one a minute. A large move near the end, as a dryer putting its finish back, is sent at once
 
-One case can still send many. An update is also sent each time the appliance moves its finish time by 2 minutes or more, so its timer stays right. An appliance that changes its estimate every few minutes for hours, as some washers do, can send one update each time, up to about one a minute. If this happens, [open an issue](https://github.com/rhizomatics/appliance_autonotify/issues) with the appliance's diagnostics, so its updates can be spaced out.
+For fewer still, choose coarser *Live Activity progress steps* in the appliance's settings, such as 20%, see [Live Activity Options](../configuration/settings.md#live-activity-options).
 
 See [What Gets Sent](../usage/how_it_works.md#what-gets-sent) for each notification and update.
 

@@ -69,6 +69,7 @@
                     "dashboard": "Zu öffnendes Dashboard",
                     "live_timer": "Timer der Live-Aktivität",
                     "live_show": "Live-Aktivität zeigt",
+                    "live_step": "Fortschrittsschritte der Live-Aktivität",
                     "maintenance": "Wartung verfolgen"
                 },
                 "data_description": {
@@ -81,6 +82,7 @@
                     "offline_after": "Minuten, die das Gerät nicht verfügbar sein muss, etwa wenn seine Integration es nicht über das Netzwerk erreicht, bevor eine Benachrichtigung meldet, dass es offline ist, und eine weitere, wenn es wieder da ist. 0 für keine, die übliche Einstellung, da auch ein an der Steckdose ausgeschaltetes Gerät offline ist.",
                     "live_timer": "Die verbleibende Zeit auf der Live-Aktivität herunterzählen, sofern das Gerät meldet, wann es fertig ist. Auf dem Sperrbildschirm des iPhones ersetzt der Timer die Nachricht, daher kommt das unten Gezeigte stattdessen in den Titel, so viel neben den Namen passt.",
                     "live_show": "Was das Gerät gerade tut, jeweils sofern es dies meldet und etwas zu sagen hat. Das Programm, etwa Eco 50ºC, kann bei einem Gerät, das immer dasselbe nutzt, weggelassen werden. Die Phase ist der Teil des Zyklus, etwa Vorspülen, Trocknen oder ein Saugroboter, der sich neu ausrichtet. Der Zustand wird nur gezeigt, wenn er mehr als „läuft“ besagt, etwa pausiert oder auf dem Weg zur Station. Ist im Titel nicht für alles Platz, entfällt zuerst das Programm.",
+                    "live_step": "Wie oft der Fortschrittsbalken aktualisiert wird: alle 5 %, sofern nicht geändert, mit kleineren Schritten gegen Ende. Jede Aktualisierung ist eine Push-Nachricht an jedes Telefon, und die Home Assistant App begrenzt, wie viele ein Telefon pro Tag erhalten kann. Wähle 10 % oder 20 % für weniger oder 2 % für einen Balken, der näher am Gerät ist.",
                     "maintenance": "Die Zyklen zählen, und wie viel Lebensdauer die Teile noch haben, über die das Gerät berichtet, und alles Fällige auf die To-do-Liste Gerätewartung setzen, mit einer Benachrichtigung, wenn es fällig wird. Wird einmal in der Endbenachrichtigung angeboten, wenn ausgeschaltet."
                 },
                 "sections": {
@@ -100,11 +102,13 @@
                             "end_message": "Nachricht",
                             "reminder": "Erinnerung",
                             "reminder_repeats": "Wiederholungen der Erinnerung",
+                            "returns_partway": "Kehrt zwischendurch zurück",
                             "grace_period": "Wartezeit an der Station"
                         },
                         "data_description": {
                             "reminder": "Minuten, nach denen das Ende erneut gesendet wird, bis in der Benachrichtigung Erledigt gedrückt wird. 0 für keine. Später erinnern in der Benachrichtigung wartet so lange, oder 30 Minuten.",
                             "reminder_repeats": "Wie oft das Ende erneut gesendet wird",
+                            "returns_partway": "Ob der Saugroboter während einer Reinigung zur Station zurückkehrt, um den Mopp zu waschen, einen Tank zu füllen oder zu leeren, den Behälter zu leeren oder zu laden. Wenn ja, hat er direkt nach dem Reinigen 30 Minuten, um wieder loszufahren. Wenn nicht, ist das nach der Wartezeit an der Station unten das Ende. Anfangs danach eingestellt, was der Saugroboter hat: eine Station als eigenes Gerät oder einen Mopp, Wassertank oder Behälter.",
                             "grace_period": "Sekunden, die ein Saugroboter nach dem Reinigen an seiner Station bleiben muss, bevor die Reinigung vorbei ist, falls er wieder losfährt. Erhöhen für einen, der zwischendurch zurückfährt, um seinen Wischmopp zu waschen oder seinen Behälter zu leeren. Wenn der Sauger seinen eigenen Fortschritt meldet oder ob er reinigt, wie Roborock, wird stattdessen dem gefolgt, unabhängig von diesem Wert."
                         }
                     },
@@ -198,6 +202,16 @@
             "maintenance": {
                 "name": "Gerätewartung"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Unterstützung",
+                "state": {
+                    "supported": "Unterstützt",
+                    "partial": "Bekannt, mit Lücken",
+                    "best_effort": "Nach bestem Bemühen"
+                }
+            }
         }
     },
     "services": {
@@ -242,6 +256,10 @@
         "beta_feedback": {
             "title": "Wie lief es mit {name}?",
             "description": "{name} kommt über {integration}, deren Unterstützung in Appliance Auto Notify neu ist und ohne ein echtes Gerät zum Ausprobieren geschrieben wurde. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance Auto Notify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung richtig. Ignoriere dies, sobald erledigt."
+        },
+        "best_effort_feedback": {
+            "title": "Wie lief es mit {name}?",
+            "description": "{name} kommt über {integration}, das Appliance Auto Notify noch nicht kennt, daher wird es so gut wie möglich nach dem behandelt, was es meldet. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance Auto Notify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung für {integration} hinzugefügt. Ignoriere dies, sobald erledigt."
         },
         "appliance_removed": {
             "title": "{name} wurde entfernt",

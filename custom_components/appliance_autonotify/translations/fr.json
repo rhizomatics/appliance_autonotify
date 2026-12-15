@@ -69,6 +69,7 @@
                     "dashboard": "Tableau de bord à ouvrir",
                     "live_timer": "Minuteur de l'Activité en direct",
                     "live_show": "L'Activité en direct affiche",
+                    "live_step": "Pas de progression de l'Activité en direct",
                     "maintenance": "Suivre l'entretien"
                 },
                 "data_description": {
@@ -81,6 +82,7 @@
                     "offline_after": "Minutes pendant lesquelles l'appareil doit être indisponible, par exemple quand son intégration ne le joint plus sur le réseau, avant qu'une notification indique qu'il est hors ligne, puis une autre quand il revient. 0 pour aucune, le réglage habituel, car un appareil coupé à la prise est aussi hors ligne.",
                     "live_timer": "Afficher le compte à rebours du temps restant sur l'Activité en direct, si l'appareil indique quand il aura fini. Sur l'écran verrouillé de l'iPhone, le minuteur prend la place du message, donc ce qui est affiché ci-dessous va dans le titre, autant qu'il en tient à côté du nom.",
                     "live_show": "Ce que fait l'appareil, chaque élément s'il l'indique et qu'il y a quelque chose à dire. Le programme, comme Eco 50ºC, peut être retiré pour un appareil toujours sur le même. La phase est la partie du cycle en cours, comme un prélavage, le séchage ou un robot aspirateur qui se repositionne. L'état n'est affiché que s'il dit plus qu'en marche, comme en pause ou en retour à la base. Faute de place dans le titre, le programme est retiré en premier.",
+                    "live_step": "Fréquence de mise à jour de la barre de progression : tous les 5 % par défaut, avec des pas plus petits vers la fin. Chaque mise à jour est une notification push vers chaque téléphone, et l'application Home Assistant limite le nombre qu'un téléphone peut recevoir par jour. Choisissez 10 % ou 20 % pour en envoyer moins, ou 2 % pour une barre plus proche de l'appareil.",
                     "maintenance": "Compter les cycles, et la durée de vie restante des pièces que l'appareil signale, et mettre ce qui est dû sur la liste de tâches Entretien des appareils, avec une notification à l'échéance. Proposé une fois dans la notification de fin si désactivé."
                 },
                 "sections": {
@@ -100,11 +102,13 @@
                             "end_message": "Message",
                             "reminder": "Rappel",
                             "reminder_repeats": "Répétitions du rappel",
+                            "returns_partway": "Retourne à la base en cours de route",
                             "grace_period": "Attente sur la base"
                         },
                         "data_description": {
                             "reminder": "Minutes après lesquelles la fin est renvoyée, jusqu'à ce que Terminé soit pressé dans la notification. 0 pour aucun. Me rappeler plus tard dans la notification attend ce délai, ou 30 minutes.",
                             "reminder_repeats": "Combien de fois la fin est renvoyée",
+                            "returns_partway": "Si le robot retourne à sa base en cours de nettoyage, pour laver sa serpillière, remplir ou vider un réservoir, vider son bac ou se recharger. Si oui, revenu à sa base directement après le nettoyage, il a 30 minutes pour repartir. Sinon, c'est la fin, après l'attente sur la base ci-dessous. Réglé au départ d'après ce que le robot possède : une base qui est un appareil à part, ou une serpillière, un réservoir d'eau ou un bac.",
                             "grace_period": "Secondes pendant lesquelles un robot aspirateur doit rester sur sa base, de retour du nettoyage, avant que le nettoyage soit terminé, au cas où il repartirait. Augmentez-le pour un robot qui revient en cours de route laver sa serpillière ou vider son bac. Si l'aspirateur indique sa propre progression, ou s'il est en train de nettoyer, comme Roborock, c'est cela qui est suivi, quelle que soit cette valeur."
                         }
                     },
@@ -198,6 +202,16 @@
             "maintenance": {
                 "name": "Entretien des appareils"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Prise en charge",
+                "state": {
+                    "supported": "Pris en charge",
+                    "partial": "Connu, avec des lacunes",
+                    "best_effort": "Au mieux"
+                }
+            }
         }
     },
     "services": {
@@ -242,6 +256,10 @@
         "beta_feedback": {
             "title": "Comment s'est passé {name} ?",
             "description": "{name} passe par {integration}, dont la prise en charge dans Appliance Auto Notify est nouvelle et a été écrite sans véritable appareil pour l'essayer. Son premier cycle est terminé : les notifications de démarrage et de fin, la progression et le temps restant sont-ils arrivés quand il le fallait ?\n\nQue tout se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a signalé pendant ses premiers cycles, et c'est ainsi que la prise en charge devient juste. Ignorez ceci une fois fait."
+        },
+        "best_effort_feedback": {
+            "title": "Comment s'est passé {name} ?",
+            "description": "{name} passe par {integration}, qu'Appliance Auto Notify ne connaît pas encore, il est donc géré au mieux d'après ce qu'il indique. Son premier cycle est terminé : les notifications de début et de fin, la progression et le temps restant sont-ils arrivés quand il fallait ?\n\nQue cela se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a indiqué pendant ses premiers cycles, et c'est ainsi que la prise en charge de {integration} est ajoutée. Ignorez ceci une fois fait."
         },
         "appliance_removed": {
             "title": "{name} a été supprimé",

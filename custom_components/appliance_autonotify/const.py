@@ -38,10 +38,15 @@ LIVE_SHOWS: Final[tuple[str, ...]] = (LIVE_SHOW_PROGRAM, LIVE_SHOW_PHASE, LIVE_S
 # early access: the Live Activity through Supernotify's live actions, which own opening, updating and closing it, in
 # place of mobile push data on its notifications, see Supernotify RFC0005
 CONF_LIVE_ACTIONS: Final[str] = "live_actions"
+# percentage points between updates of the progress on a Live Activity, coarser for fewer pushes, each counting
+# against the daily limit of the phone, or finer for a bar closer to the appliance, as one of the choices
+CONF_LIVE_STEP: Final[str] = "live_step"
+LIVE_STEPS: Final[tuple[str, ...]] = ("2", "5", "10", "20")
 LIVE_DEFAULTS: Final[dict[str, Any]] = {
     CONF_LIVE_TIMER: True,
     CONF_LIVE_SHOW: list(LIVE_SHOWS),
     CONF_LIVE_ACTIONS: True,
+    CONF_LIVE_STEP: "5",
 }
 # the choices these took over from, the title and what was shown in place of the time left
 CONF_LIVE_TITLE: Final[str] = "live_title"
@@ -575,6 +580,23 @@ CUSTOM_CARDS: Final[dict[str, str]] = {"vacuum-card": "vacuum-card.js"}
 VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
 # added to the identifier of a vacuum for that of its dock, where that's a device of its own, as Roborock has it
 VACUUM_DOCK_SUFFIX: Final[str] = "_dock"
+# whether a robot vacuum goes back to its dock part way through a cleaning, to wash its mop, fill or empty a tank,
+# empty its bin or recharge, so that back on its dock straight from cleaning may not be the end, unless chosen
+# otherwise taken to by its having a dock of its own as a device, or entities whose keys say it has any of those
+CONF_RETURNS_PARTWAY: Final[str] = "returns_partway"
+VACUUM_PARTWAY_SIGNS: Final[tuple[str, ...]] = ("mop", "water", "wash", "dust", "box", "empty")
+# statuses of a vacuum going back, or back, part way through, by its status sensor's own keys, as Roborock's
+VACUUM_PARTWAY_STATUSES: Final[tuple[str, ...]] = ("going_to_wash_the_mop", "washing_the_mop")
+# the integrations of robot vacuums seen to work with real ones, any other handled as well as can be
+VACUUM_SUPPORTED: Final[frozenset[str]] = frozenset({"roborock", "ecovacs"})
+
+# how well an appliance is supported: its integration, and type of appliance through it, seen to work with a real one,
+# known but not yet seen to work, or not known at all and handled as well as can be from what it reports, the last two
+# keeping what it does through its first cycles and asking how it went
+SUPPORT_SUPPORTED: Final[str] = "supported"
+SUPPORT_PARTIAL: Final[str] = "partial"
+SUPPORT_BEST_EFFORT: Final[str] = "best_effort"
+SUPPORT_LEVELS: Final[tuple[str, ...]] = (SUPPORT_SUPPORTED, SUPPORT_PARTIAL, SUPPORT_BEST_EFFORT)
 # nothing wrong, or nothing anyone need do, a low battery being seen to by the vacuum itself
 FAULTS_NONE: Final[tuple[str, ...]] = ("none", "ok", "low_battery")
 # seconds a fault lasts before it's told, longer than the four minutes a real vacuum reported a past one on reconnecting
@@ -681,20 +703,29 @@ CYCLE_KEPT_HOURS: Final[float] = 24
 # the cycle is over without finishing, so the Live Activity goes without an end notification
 STATES_ABANDONED: Final[tuple[str, ...]] = ("error", "aborting")
 
-# percentage points between Live Activity updates, since mobile platforms throttle frequent ones
+# percentage points between Live Activity updates unless chosen otherwise, since mobile platforms throttle frequent
+# ones, and each counts against the daily limit of pushes to a phone
 PROGRESS_STEP: Final[int] = 5
 # up to here it's only just begun, and may be many minutes getting to the first step, so it's kept closer to the
-# appliance, to show that something is happening
+# appliance, to show that something is happening, unless coarser steps were chosen
 PROGRESS_FIRST: Final[int] = 5
 PROGRESS_FIRST_STEP: Final[int] = 1
 # percentage points between ordinary notifications of progress, where those are asked for
 PROGRESS_NOTIFY_STEP: Final[int] = 10
-# from here on the end is in sight and the bar is being watched, so it's kept closer to the appliance
+# from here on the end is in sight and the bar is being watched, so it's kept closer to the appliance, by the step
+# chosen, each a step that 10 divides into, so the bar still reaches 100
 PROGRESS_FINAL: Final[int] = 90
-PROGRESS_FINAL_STEP: Final[int] = 2
+PROGRESS_FINAL_STEPS: Final[dict[int, int]] = {2: 1, 5: 2, 10: 5, 20: 10}
 # seconds the finish can move before the Live Activity's countdown is put right, more than the minute a remaining
-# time rounds to, so an appliance counting down only has its countdown sent again when it changes its mind
+# time rounds to, so an appliance counting down only has its countdown sent again when it changes its mind, or this
+# share of the time left, if more, a few minutes mattering little hours from the end
 FINISH_MOVED: Final[float] = 120
+FINISH_MOVED_SHARE: Final[float] = 0.05
+# an update for nothing but the finish having moved by less than this share of the time left, and no more than the
+# most, waits as long since the last update, so an appliance re-estimating its finish all the time, as some washers
+# do, can't use up the daily pushes of a phone, the timer counting down on the phone meanwhile
+FINISH_SPACING_SHARE: Final[float] = 0.25
+FINISH_SPACING_MAX: Final[float] = 15 * 60
 
 MOBILE_PUSH_TRANSPORT: Final[str] = "mobile_push"
 # Android notification channel of its own, made with sound on the first notification, since a Live Update in the

@@ -69,6 +69,7 @@
                     "dashboard": "Dashboard do otwarcia",
                     "live_timer": "Minutnik Aktywności na żywo",
                     "live_show": "Aktywność na żywo pokazuje",
+                    "live_step": "Kroki postępu Aktywności na żywo",
                     "maintenance": "Śledź konserwację"
                 },
                 "data_description": {
@@ -81,6 +82,7 @@
                     "offline_after": "Minuty, przez które urządzenie musi być niedostępne, np. gdy integracja nie może się z nim połączyć przez sieć, zanim powiadomienie poinformuje, że jest offline, a kolejne, gdy wróci. 0 oznacza brak, jak zwykle, bo urządzenie wyłączone z gniazdka też jest offline.",
                     "live_timer": "Odliczaj pozostały czas w Aktywności na żywo, jeśli urządzenie podaje, kiedy skończy. Na ekranie blokady iPhone'a minutnik zajmuje miejsce wiadomości, więc to, co pokazano poniżej, trafia do tytułu, tyle, ile zmieści się obok nazwy.",
                     "live_show": "Co robi urządzenie, każde z nich, jeśli je podaje i jest coś do powiedzenia. Program, np. Eco 50ºC, można pominąć dla urządzenia zawsze na tym samym. Faza to część cyklu, np. płukanie wstępne, suszenie albo robot odkurzający zmieniający pozycję. Stan jest pokazywany tylko, gdy mówi więcej niż praca, np. wstrzymany albo powrót do stacji. Gdy w tytule nie ma miejsca na wszystko, najpierw pomijany jest program.",
+                    "live_step": "Jak często aktualizowany jest pasek postępu: co 5%, jeśli nie zmieniono, z mniejszymi krokami pod koniec. Każda aktualizacja to powiadomienie push na każdy telefon, a aplikacja Home Assistant ogranicza, ile telefon może otrzymać dziennie. Wybierz 10% lub 20%, aby było ich mniej, albo 2%, aby pasek był bliżej urządzenia.",
                     "maintenance": "Licz cykle i to, ile życia zostało częściom, o których urządzenie informuje, i umieszczaj wszystko, co jest do zrobienia, na liście zadań Konserwacja urządzeń, z powiadomieniem, gdy nadejdzie termin. Proponowane raz w powiadomieniu o zakończeniu, jeśli wyłączone."
                 },
                 "sections": {
@@ -100,11 +102,13 @@
                             "end_message": "Wiadomość",
                             "reminder": "Przypomnienie",
                             "reminder_repeats": "Powtórzenia przypomnienia",
+                            "returns_partway": "Wraca w trakcie sprzątania",
                             "grace_period": "Czekanie na stacji"
                         },
                         "data_description": {
                             "reminder": "Minuty, po których zakończenie jest wysyłane ponownie, dopóki w powiadomieniu nie zostanie naciśnięte Gotowe. 0, aby wyłączyć. Przypomnij później w powiadomieniu czeka tyle czasu, lub 30 minut.",
                             "reminder_repeats": "Ile razy zakończenie jest wysyłane ponownie",
+                            "returns_partway": "Czy robot wraca do stacji w trakcie sprzątania, aby wyprać mop, napełnić lub opróżnić zbiornik, opróżnić pojemnik albo się naładować. Jeśli tak, po powrocie prosto ze sprzątania ma 30 minut, aby znów ruszyć. Jeśli nie, to koniec, po czasie oczekiwania w stacji poniżej. Na początku ustawione według tego, co ma robot: stację jako osobne urządzenie albo mop, zbiornik na wodę lub pojemnik.",
                             "grace_period": "Sekundy, przez które robot sprzątający musi pozostać na stacji po powrocie ze sprzątania, zanim sprzątanie się zakończy, na wypadek gdyby znów ruszył. Zwiększ dla robota, który wraca w trakcie, aby umyć mop lub opróżnić pojemnik. Jeśli odkurzacz podaje własny postęp lub to, czy sprząta, jak Roborock, brane jest pod uwagę to, niezależnie od tej wartości."
                         }
                     },
@@ -198,6 +202,16 @@
             "maintenance": {
                 "name": "Konserwacja urządzeń"
             }
+        },
+        "sensor": {
+            "support": {
+                "name": "Obsługa",
+                "state": {
+                    "supported": "Obsługiwane",
+                    "partial": "Znane, z lukami",
+                    "best_effort": "Na miarę możliwości"
+                }
+            }
         }
     },
     "services": {
@@ -242,6 +256,10 @@
         "beta_feedback": {
             "title": "Jak poradziło sobie {name}?",
             "description": "{name} działa przez {integration}, której obsługa w Appliance Auto Notify jest nowa i została napisana bez prawdziwego urządzenia do wypróbowania. Pierwszy cykl się zakończył: czy powiadomienia o starcie i zakończeniu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, czy nie, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia oraz usługi*. Zawiera ona to, co urządzenie zgłaszało w pierwszych cyklach, i dzięki niej obsługa staje się poprawna. Zignoruj to po wykonaniu."
+        },
+        "best_effort_feedback": {
+            "title": "Jak poradziło sobie {name}?",
+            "description": "{name} działa przez {integration}, której Appliance Auto Notify jeszcze nie zna, więc jest obsługiwane najlepiej, jak się da, na podstawie tego, co podaje. Pierwszy cykl się zakończył: czy powiadomienia o starcie i końcu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia i usługi*. Zawiera ona to, co urządzenie podawało w pierwszych cyklach, i tak dodaje się obsługę {integration}. Zignoruj to po wykonaniu."
         },
         "appliance_removed": {
             "title": "{name} zostało usunięte",

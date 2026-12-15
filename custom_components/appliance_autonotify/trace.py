@@ -26,6 +26,7 @@ TRACE_SAVE_DELAY: Final[float] = 10
 # the role kept with the end of a cycle, as the watcher took it
 ENDED: Final[str] = "ended"
 FEEDBACK_ISSUE: Final[str] = "beta_feedback"
+BEST_EFFORT_ISSUE: Final[str] = "best_effort_feedback"
 # where to say how it went, for an integration with no issue of its own
 ISSUE_TRACKER: Final[str] = "https://github.com/rhizomatics/appliance_autonotify/issues"
 
@@ -116,8 +117,11 @@ def feedback_issue_id(entry_id: str) -> str:
 
 
 @callback
-def async_ask_feedback(hass: HomeAssistant, entry_id: str, name: str, integration: str, url: str | None) -> None:
-    """Ask how the first cycle went, as a repair, with where to say so"""
+def async_ask_feedback(
+    hass: HomeAssistant, entry_id: str, name: str, integration: str, url: str | None, best_effort: bool = False
+) -> None:
+    """Ask how the first cycle went, as a repair, with where to say so, for an integration that's new here, or one
+    not known here at all"""
     ir.async_create_issue(
         hass,
         DOMAIN,
@@ -126,7 +130,7 @@ def async_ask_feedback(hass: HomeAssistant, entry_id: str, name: str, integratio
         is_persistent=True,
         severity=ir.IssueSeverity.WARNING,
         learn_more_url=url or ISSUE_TRACKER,
-        translation_key=FEEDBACK_ISSUE,
+        translation_key=BEST_EFFORT_ISSUE if best_effort else FEEDBACK_ISSUE,
         translation_placeholders={"name": name, "integration": integration},
     )
 
