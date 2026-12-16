@@ -11,7 +11,7 @@ A robot vacuum of any make, through whichever integration Home Assistant has for
 
 - **Robot Vacuums**
   - Any using the [Vacuum Integration](https://www.home-assistant.io/integrations/vacuum/), including popular brands like **Ecovacs** and **Roborock**
-  - **Ecovacs** and **Roborock** have been seen to work with real vacuums, and are *Supported*. A Roborock without what most of its models have, as a Q7 or Q10 without *Cleaning*, is *Known with gaps*. A vacuum of any other make is handled as well as can be from what it reports, as *Best effort*: what it does through its first cycles is kept for its diagnostics, and a repair asks how the first one went, see [Support](how_it_works.md#support)
+  - **Ecovacs** and **Roborock** have been seen to work with real vacuums, and are *Supported*. A Roborock without its own *Cleaning progress*, as a Q7, is *Known with gaps*. A vacuum of any other make is handled as well as can be from what it reports, as *Best effort*: what it does through its first cycles is kept for its diagnostics, and a repair asks how the first one went, see [Support](how_it_works.md#support)
   - What each vacuum is found to have, and the quirks of its integration allowed for, which can be switched off, are in [Capabilities and Quirks](capabilities_and_quirks.md)
 
 ## Cycles and Phases

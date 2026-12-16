@@ -1,3 +1,8 @@
+# 1.5.1
+## 🐛 Fixes
+- A Roborock without *Cleaning* or sensors of faults, as a roborock.vacuum.ss07, is *Supported* again rather than *Known with gaps*, and no longer has a repair asking how its cleaning went. Only a Roborock without its own *Cleaning progress*, as a Q7, is *Known with gaps*
+  - The repair is removed once the fixed version starts
+
 # 1.5.0
 ## ✨ Enhancements
 ### Capabilities and quirks (#116)

@@ -1147,8 +1147,8 @@ async def test_vacuum_without_progress_has_no_choice_of_steps(hass: HomeAssistan
 
 
 async def test_vacuum_settings_say_what_it_goes_by(hass: HomeAssistant) -> None:
-    """As a Roborock Q7 has it: no mop or water tank, no Cleaning sensor and no sensors of faults, said at the top of
-    its settings with its make and model, so it's clear why it does what it does"""
+    """As a roborock.vacuum.ss07 has it: no mop or water tank, no Cleaning sensor and no sensors of faults, said at the
+    top of its settings with its make and model, so it's clear why it does what it does"""
     device_id, _, _, _, progress = add_roborock(hass)
     dr.async_get(hass).async_update_device(device_id, manufacturer="Roborock", model="roborock.vacuum.ss07")
     hass.states.async_set(progress, "100", {"friendly_name": "Bruno Cleaning progress"})
@@ -1157,7 +1157,7 @@ async def test_vacuum_settings_say_what_it_goes_by(hass: HomeAssistant) -> None:
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert placeholders(result)["about"] == (
-        "**Roborock roborock.vacuum.ss07** through roborock: Known with gaps\n"
+        "**Roborock roborock.vacuum.ss07** through roborock: Supported\n"
         "- Over 5 min after it's back on its dock, since it isn't expected to go back part way through\n"
         "- No sensor of whether it's still cleaning, so a recharge part way through can look like the end\n"
         "- Progress from *Bruno Cleaning progress*\n"

@@ -12,11 +12,9 @@ from typing import Final, Literal
 
 from .const import (
     APPLIANCE_TYPES,
-    CAPABILITY_FAULTS,
     CAPABILITY_FINISH,
     CAPABILITY_PARTWAY_STATUS,
     CAPABILITY_PROGRESS,
-    CAPABILITY_RUNNING,
     CYCLE_KEY,
     FINISH_TIME_KEY,
     KEY_TYPE_PREFIXES,
@@ -66,8 +64,9 @@ class PlatformProfile:
     # whether it's been seen to work with a real appliance, one that hasn't being known with gaps, its first cycles
     # traced and asked about, as one in beta is, while its appliances are still set up by themselves
     tried: bool = True
-    # capabilities its appliances are expected to have, one without any of them being known with gaps, as a Roborock
-    # Q7 without Cleaning is
+    # capabilities of the appliances it has been seen to work with, so only what one of those had: one without any of
+    # them is known with gaps, as a Roborock Q7 without its own progress is, while one with more, as a Roborock with
+    # Cleaning and sensors of faults too, is taken to work the same, a capability only ever adding to what's known
     expects: frozenset[str] = frozenset()
     # capabilities its appliances have where the entity for them is there but can't say so itself, as a status
     # sensor with no list of its states
@@ -263,13 +262,14 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
             quirks={QUIRK_PROGRESS_HELD: True},
             issue_url="https://github.com/rhizomatics/appliance_autonotify/issues/114",
         ),
-        # Roborock, whose vacuums of most models have Cleaning, their own progress and sensors of faults, and keep
-        # their progress at 100 from the cleaning before. Its Q7 and Q10 have none of these, and the Q7 has a status of
-        # its own (#116)
+        # Roborock, seen to work with a roborock.vacuum.ss07, which has its own progress but neither Cleaning nor
+        # sensors of faults, so a Roborock with its progress, and more or not, is supported. Most models have Cleaning
+        # and sensors of faults too, while the Q7 has none of these, but a status of its own (#116). Its vacuums keep
+        # their progress at 100 from the cleaning before
         PlatformProfile(
             "roborock",
             role_keys={"q7_status": STAGE_KEY},
-            expects=frozenset({CAPABILITY_RUNNING, CAPABILITY_PROGRESS, CAPABILITY_FAULTS}),
+            expects=frozenset({CAPABILITY_PROGRESS}),
             quirks={QUIRK_PROGRESS_HELD: True},
         ),
         # Ecovacs, which reports a vacuum docked as it leaves each time it sets off again after washing its mop
