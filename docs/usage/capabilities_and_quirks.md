@@ -32,14 +32,14 @@ The *Support* sensor, see [Support](how_it_works.md#support), is worked out from
 | Support | When |
 | --- | --- |
 | Supported | Its integration has been seen to work, and it has every capability its integration's vacuums are expected to have |
-| Known with gaps | Its integration is known here, but either hasn't yet been seen to work, or the vacuum lacks a capability its integration's vacuums are expected to have |
+| Known with gaps | Its integration is known here, but either hasn't yet been seen to work with a real vacuum, or the vacuum lacks a capability its integration's vacuums are expected to have |
 | Best effort | Its integration isn't known here |
 
 | Integration | Expected capabilities | Quirks |
 | --- | --- | --- |
 | Roborock | `running_sensor`, `progress`, `faults` | Progress held at 100 |
 | Ecovacs | — | Docked for a moment as it sets off |
-| Roomba+ | — | Progress held at 100 |
+| Roomba+ (yet to be seen to work, so *Known with gaps* for now) | `progress`, `finish_time` | Progress held at 100 |
 | Any other | — | All of them, to be safe |
 
 So a Roborock Q7 or Q10, without *Cleaning*, its own progress or sensors of faults, is *Known with gaps*. Its first 3

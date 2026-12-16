@@ -13,6 +13,7 @@ from typing import Final, Literal
 from .const import (
     APPLIANCE_TYPES,
     CAPABILITY_FAULTS,
+    CAPABILITY_FINISH,
     CAPABILITY_PARTWAY_STATUS,
     CAPABILITY_PROGRESS,
     CAPABILITY_RUNNING,
@@ -60,8 +61,11 @@ class PlatformProfile:
     program_meter_keys: frozenset[str] = frozenset()
     # the types of appliance seen to work, for one in beta, its others still yet to be tried
     supported_types: frozenset[str] = frozenset()
-    # where to tell of how it went, for one in beta
+    # where to tell of how it went, for one in beta or yet to be tried
     issue_url: str | None = None
+    # whether it's been seen to work with a real appliance, one that hasn't being known with gaps, its first cycles
+    # traced and asked about, as one in beta is, while its appliances are still set up by themselves
+    tried: bool = True
     # capabilities its appliances are expected to have, one without any of them being known with gaps, as a Roborock
     # Q7 without Cleaning is
     expects: frozenset[str] = frozenset()
@@ -244,16 +248,20 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
         # Roomba+ (johnnyh1975/ha_roomba_plus), for iRobot Roombas, whose progress and estimated end are worked out
         # from how long each room has taken before, on models that map their rooms, holding the last mission's
         # progress till the next gets going, and whose status says when it's back on its dock part way through a
-        # cleaning, written from its source (#114), and set up by itself like any other vacuum
+        # cleaning, written from its source (#114), and set up by itself like any other vacuum, though yet to be tried.
+        # Its progress and estimated end are expected, which a Roomba that doesn't map its rooms, as a 980, hasn't
         PlatformProfile(
             "roomba_plus",
+            tried=False,
             role_keys={
                 "mission_progress": PROGRESS_KEY,
                 "estimated_end_time": FINISH_TIME_KEY,
                 "phase": STAGE_KEY,
             },
             declares=frozenset({CAPABILITY_PARTWAY_STATUS}),
+            expects=frozenset({CAPABILITY_PROGRESS, CAPABILITY_FINISH}),
             quirks={QUIRK_PROGRESS_HELD: True},
+            issue_url="https://github.com/rhizomatics/appliance_autonotify/issues/114",
         ),
         # Roborock, whose vacuums of most models have Cleaning, their own progress and sensors of faults, and keep
         # their progress at 100 from the cleaning before. Its Q7 and Q10 have none of these, and the Q7 has a status of

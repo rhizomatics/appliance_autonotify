@@ -14,7 +14,7 @@
 ## 🔧 Diagnostics
 - The debug log says when a cycle is carried on from before a restart, and when a cycle is over
 ## 🔧 Changes
-- Roomba+ is now known here, so a Roomba through it is *Supported* rather than *Best effort*, and no longer has its first cycles kept for its diagnostics
+- Roomba+ is now known here, *Known with gaps* rather than *Best effort* until it's been seen to work with a real Roomba, with its first cycles still kept for its diagnostics. Its vacuums are still set up by themselves. Once it has been seen to work, a Roomba without its *Mission – Progress* and *Mission – Estimated end*, as a 980, stays *Known with gaps*
 
 # 1.4.2
 ## ✨ Enhancements
