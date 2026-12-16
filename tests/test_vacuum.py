@@ -22,6 +22,7 @@ from custom_components.appliance_autonotify.const import (
     VACUUM_MIDWAY_SETTLE,
     VACUUM_SETTLE,
 )
+from custom_components.appliance_autonotify.diagnostics import async_get_config_entry_diagnostics
 from tests.ha_testing import MockConfigEntry, async_fire_time_changed, async_mock_service
 
 from .conftest import mock_supernotify, placeholders, schema
@@ -1238,3 +1239,20 @@ async def test_roomba_plus_back_to_recharge_part_way(hass: HomeAssistant, freeze
     await set_state(hass, vacuum, "docked")
     await advance(hass, freezer, VACUUM_COMPLETE_SETTLE)
     assert finished(calls)
+
+
+async def test_vacuum_of_an_unknown_integration_in_diagnostics(hass: HomeAssistant) -> None:
+    """Its own integration and its support, rather than those of the profile for any integration not known here,
+    which said none and supported (#107)"""
+    device_id, vacuum = add_vacuum(hass, platform="narwal")
+    mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["platform"] == {
+        "platform": "narwal",
+        "name": "narwal",
+        "status": "supported",
+        "support": "best_effort",
+    }

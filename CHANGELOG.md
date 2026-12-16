@@ -1,3 +1,11 @@
+# 1.4.3
+## 🐛 Fixes
+- A Live Activity opened before an upgrade that brought Supernotify's live actions, as from 1.2.0, is now cleared once the live actions have it, rather than left on phones beside theirs and after the end (#107)
+  - The same for any cycle whose Live Activity was opened one way and carried on the other, as when the *Live Activity through Supernotify's live actions* setting is changed part way through
+- Diagnostics give the integration of an appliance through one not known here, and how well it's supported, rather than no integration and *Supported*
+## 🔧 Diagnostics
+- The debug log says when a cycle is carried on from before a restart, and when a cycle is over
+
 # 1.4.2
 ## ✨ Enhancements
 - An iRobot Roomba through [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) has its mission's progress on the bar of its Live Activity, and a countdown to its estimated end, where it reports them, as a Roomba i7 does (#114)
