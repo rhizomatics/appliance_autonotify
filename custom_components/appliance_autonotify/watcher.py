@@ -196,6 +196,7 @@ from .const import (
     VACUUM_PARTWAY_SIGNS,
     VACUUM_PARTWAY_STATUSES,
     VACUUM_PAUSED,
+    VACUUM_PROBLEM_FAULT_KEY,
     VACUUM_PROGRAM_KEYS,
     VACUUM_PROGRESS_KEYS,
     VACUUM_QUIRKS,
@@ -2372,13 +2373,10 @@ class VacuumWatcher(ApplianceWatcher):
         entities = er.async_get(self.hass)
         device_ids = self._device_ids(device_id, vacuum)
         self.fault_ids = {
-            entity.translation_key: entity.entity_id
+            (entity.translation_key or ""): entity.entity_id
             for found in device_ids
             for entity in er.async_entries_for_device(entities, found)
-            if entity.domain == "sensor"
-            and not entity.disabled
-            and entity.platform == vacuum.platform
-            and entity.translation_key in VACUUM_FAULT_KEYS
+            if not entity.disabled and entity.platform == vacuum.platform and _fault_sensor(entity)
         }
         if not self.fault_ids or not self.notify_fault:
             return
@@ -2410,7 +2408,7 @@ class VacuumWatcher(ApplianceWatcher):
         if waiting is not None and waiting[0] == state.state:
             return
         self._stop_fault(key)
-        if state.state in FAULTS_NONE:
+        if _no_fault(state):
             if self._faults_told.pop(key, None) is not None:
                 self._save()
                 await self._clear_fault(key, context)
@@ -2428,7 +2426,21 @@ class VacuumWatcher(ApplianceWatcher):
             return
         self._faults_told[key] = fault
         self._save()
-        await self._tell_fault(f"{self.name}: {self._translated(state)}", key, Context())
+        # a problem sensor says only that there is one, so it's told by its name, as the Narwal's Error
+        what = self._own_name(state) if state.domain == "binary_sensor" else self._translated(state)
+        await self._tell_fault(f"{self.name}: {what}", key, Context())
+
+    def _own_name(self, state: State) -> str:
+        """An entity's name without the vacuum's in front, as Home Assistant has it in its language"""
+        name = state.name
+        for device in (self.name, self._device_name()):
+            if device and name.casefold().startswith(f"{device.casefold()} "):
+                return name[len(device) + 1 :]
+        return name
+
+    def _device_name(self) -> str | None:
+        device = source_device(self.hass, self.entry)
+        return device.name if device is not None else None
 
     @callback
     def _stop_fault(self, key: str) -> None:
@@ -2783,3 +2795,23 @@ class VacuumWatcher(ApplianceWatcher):
         self._faults_told[key] = fault.state
         self._save()
         await self._tell_fault(f"{message}: {self._translated(fault)}", key, context)
+
+
+def _fault_sensor(entity: er.RegistryEntry) -> bool:
+    """A sensor of what's wrong with a robot vacuum or its dock, as Roborock's, or a problem binary sensor whose key
+    says it's an error, as the Narwal's"""
+    key = entity.translation_key or ""
+    if entity.domain == "sensor":
+        return key in VACUUM_FAULT_KEYS
+    return (
+        entity.domain == "binary_sensor"
+        and (entity.device_class or entity.original_device_class) == BinarySensorDeviceClass.PROBLEM
+        and (key == VACUUM_PROBLEM_FAULT_KEY or key.endswith(f"_{VACUUM_PROBLEM_FAULT_KEY}"))
+    )
+
+
+def _no_fault(state: State) -> bool:
+    """Nothing wrong: a fault sensor with none, or that nobody need do anything about, or a problem sensor off"""
+    if state.domain == "binary_sensor":
+        return state.state != STATE_ON
+    return state.state in FAULTS_NONE

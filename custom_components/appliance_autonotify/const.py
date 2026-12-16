@@ -761,6 +761,10 @@ VACUUM_MAP_KEYS: Final[tuple[str, ...]] = ("map",)
 CUSTOM_CARDS: Final[dict[str, str]] = {"vacuum-card": "vacuum-card.js"}
 # sensors of what's wrong with the vacuum or its dock, by translation key, as Roborock has them
 VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
+# or a problem binary sensor whose translation key says it's an error, on while there is one, as the Narwal's Error,
+# which can't say what's wrong, so is told by its name. Not one for maintenance due, as the Narwal's Maintenance
+# required, which has its reminders, nor one of the dock's own state, as Roborock's Water shortage (#123)
+VACUUM_PROBLEM_FAULT_KEY: Final[str] = "error"
 # added to the identifier of a vacuum for that of its dock, where that's a device of its own, as Roborock has it
 VACUUM_DOCK_SUFFIX: Final[str] = "_dock"
 # whether a robot vacuum goes back to its dock part way through a cleaning, to wash its mop, fill or empty a tank,

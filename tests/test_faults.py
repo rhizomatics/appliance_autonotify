@@ -227,3 +227,61 @@ async def test_setting_only_where_there_are_faults(hass: HomeAssistant) -> None:
     hass.states.async_set(vacuum, "docked")
     other = await setup_vacuum(hass, other_id)
     assert "notify_fault" not in {str(k) for k in schema(await hass.config_entries.options.async_init(other.entry_id))}
+
+
+def add_narwal(hass: HomeAssistant) -> tuple[str, str, dict[str, str]]:
+    """A Narwal Freo 20 through narwal 1.0.12, as in #107, with problem binary sensors of an error, of maintenance
+    required and of parts to replace, and no sensor saying what's wrong"""
+    device_id, vacuum = add_vacuum(hass, platform="narwal")
+    problems = {
+        key: add_sensor(hass, device_id, "binary_sensor", key, "problem", translation_key=key)
+        for key in ("error", "maintenance_required", "replacement_required")
+    }
+    hass.states.async_set(vacuum, "docked")
+    for key, entity_id in problems.items():
+        hass.states.async_set(entity_id, "off", {"friendly_name": f"Bruno {key.replace('_', ' ').capitalize()}"})
+    return device_id, vacuum, problems
+
+
+async def test_problem_sensor_of_an_error_is_a_fault(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """The Narwal's Error, on once it has lasted, told by its name since it can't say what's wrong, and cleared once
+    it's off, while its maintenance and replacement sensors, which have reminders of their own, are no faults (#123)"""
+    device_id, _, problems = add_narwal(hass)
+    calls = mock_supernotify(hass)
+    entry = await setup_vacuum(hass, device_id)
+    assert entry.runtime_data.fault_ids == {"error": problems["error"]}
+    assert "faults" in entry.runtime_data.capabilities
+
+    await set_state(hass, problems["maintenance_required"], "on")
+    # as Home Assistant has it, with its name in the vacuum's language
+    hass.states.async_set(problems["error"], "on", {"friendly_name": "Bruno Error"})
+    await hass.async_block_till_done()
+    await advance(hass, freezer, FAULT_SETTLE - 1)
+    assert calls == []
+    await advance(hass, freezer, 1)
+    assert told(calls) == [("Bruno: Error", "error", False)]
+
+    await set_state(hass, problems["error"], "off")
+    assert told(calls)[1:] == [("Bruno", "error", True)]
+
+
+async def test_problem_sensor_on_for_a_moment_is_not_told(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """As the Narwal in #107, in error for five seconds before carrying on"""
+    device_id, _, problems = add_narwal(hass)
+    calls = mock_supernotify(hass)
+    await setup_vacuum(hass, device_id)
+
+    await set_state(hass, problems["error"], "on")
+    await advance(hass, freezer, 5)
+    await set_state(hass, problems["error"], "off")
+    await advance(hass, freezer, FAULT_SETTLE)
+    assert calls == []
+
+
+async def test_problem_sensor_of_the_dock_is_not_a_fault(hass: HomeAssistant) -> None:
+    """Roborock's Water shortage, of its dock's own state, alongside its Dock error, isn't one"""
+    device_id, _, error = add_faulty(hass)
+    add_sensor(hass, device_id, "binary_sensor", "water_shortage", "problem", translation_key="water_shortage")
+    mock_supernotify(hass)
+    entry = await setup_vacuum(hass, device_id)
+    assert entry.runtime_data.fault_ids == {"vacuum_error": error}
