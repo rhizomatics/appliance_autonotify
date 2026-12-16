@@ -22,7 +22,7 @@ Both are in the vacuum's diagnostics, under `watcher`, as `capabilities` and `qu
 | `partway_status` | A status sensor with states for going back part way through, as Roborock's *Going to wash the mop* or Roomba+'s *Docking mid-mission* | Going back to wash its mop or recharge is the same cleaning, whatever *Goes back part way through* says | Back on its dock straight from cleaning goes by *Goes back part way through* |
 | `progress` | Its own progress sensor, as Roborock's *Cleaning progress* or Roomba+'s *Mission – Progress* | The progress bar, and the end 30 seconds after it's back with its progress at 100% | No bar, and the end comes after the *Wait on the dock* |
 | `finish_time` | When it will be done, as Roomba+'s *Mission – Estimated end* | A countdown on the Live Activity | No countdown |
-| `faults` | Sensors that say what's wrong, as Roborock's *Vacuum error* and *Dock error* | A notification of a fault that lasts 5 minutes, such as "No dustbin" | Only *needs help*, once it has stayed in error |
+| `faults` | Sensors that say what's wrong, as Roborock's *Vacuum error* and *Dock error*, or a *problem* binary sensor whose key says it's an error, as the Narwal's *Error*. Not one for maintenance due, nor of the dock's own state, as Roborock's *Water shortage* | A notification of a fault that lasts 5 minutes, such as "No dustbin", or for a problem sensor, its name, such as "Error" | Only *needs help*, once it has stayed in error |
 | `partway_signs` | A dock that's a device of its own, or entities for a mop or water tank | *Goes back part way through* starts on | It starts off |
 
 ## Support
