@@ -88,6 +88,9 @@ def _watcher(watcher: ApplianceWatcher) -> dict[str, Any]:
         "entity_ids": dict(watcher.entity_ids),
         "fallback_ids": dict(watcher.fallback_ids),
         "fault_ids": dict(watcher.fault_ids),
+        # what it can be seen to have, and its integration's quirks as allowed for, where known for its type
+        "capabilities": sorted(watcher.capabilities),
+        "quirks": dict(watcher.quirks),
     }
 
 

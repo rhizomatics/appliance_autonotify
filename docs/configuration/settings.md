@@ -129,6 +129,12 @@ The *Live Activity progress steps* are how often the progress bar is updated. Ea
 
 Choose 10% or 20% for fewer pushes, with many appliances or many phones, and 2% for a bar closer to the appliance, as on a short cycle. *Notify progress* still notifies every 10% whatever the steps.
 
+## Quirks
+
+A robot vacuum's settings have a collapsed *Quirks* section, with a switch for each quirk of its integration allowed
+for, such as reporting it docked for a moment as it sets off. Switch one off if your vacuum doesn't do it, see
+[Capabilities and Quirks](../usage/capabilities_and_quirks.md).
+
 ## Advanced
 
 *Live Activity through Supernotify's live actions* is on by default, and offered with Supernotify v2.21.0 or later.

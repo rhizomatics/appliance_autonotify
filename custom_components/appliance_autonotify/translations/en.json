@@ -148,6 +148,20 @@
                         "data_description": {
                             "live_actions": "Start, update and end the Live Activity with Supernotify's live actions, which take care of opening and closing it, rather than as part of the notifications. It's always quiet, so start and end notifications are sent beside it as chosen above. On by default: switch it off to go back to the Live Activity sent with the notifications, should there be new problems with it."
                         }
+                    },
+                    "quirks": {
+                        "name": "Quirks",
+                        "description": "What this vacuum's integration does that its entities don't show. Each is allowed for as its integration is known to, or where nothing is known, to be safe. Switch one off if the vacuum doesn't do it.",
+                        "data": {
+                            "quirk_docked_on_leaving": "Docked for a moment as it sets off",
+                            "quirk_progress_held": "Progress held at 100 from the cleaning before",
+                            "quirk_error_replayed": "Past errors reported again"
+                        },
+                        "data_description": {
+                            "quirk_docked_on_leaving": "Its integration reports it docked just after it sets off, and keeps to that while it cleans, as Ecovacs does. Back within 5 seconds of setting off is then only taken as the end after 3 hours. Switch off for that to be the end as usual.",
+                            "quirk_progress_held": "Its integration keeps its progress at 100 from the cleaning before until a moment after it sets off, as Roborock does. No progress is shown until it drops below 100. Switch off to show it from the start.",
+                            "quirk_error_replayed": "Its integration reports a past error again for a while after reconnecting, while the vacuum carries on. An error must last 10 minutes before you're told it needs help. Switch off to be told after 30 seconds."
+                        }
                     }
                 }
             },

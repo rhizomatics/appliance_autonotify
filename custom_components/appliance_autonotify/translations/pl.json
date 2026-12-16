@@ -148,6 +148,20 @@
                         "data_description": {
                             "live_actions": "Rozpoczyna, aktualizuje i kończy Aktywność na żywo akcjami na żywo Supernotify, które dbają o jej otwarcie i zamknięcie, zamiast jako część powiadomień. Zawsze jest cicha, więc powiadomienia o starcie i końcu są wysyłane obok niej, jak wybrano powyżej. Domyślnie włączone: wyłącz, aby wrócić do Aktywności na żywo wysyłanej z powiadomieniami, gdyby pojawiły się z nią nowe problemy."
                         }
+                    },
+                    "quirks": {
+                        "name": "Osobliwości",
+                        "description": "Co robi integracja tego robota sprzątającego, czego nie pokazują jego encje. Każda jest uwzględniana tak, jak wiadomo o jego integracji, lub dla bezpieczeństwa, gdy nic nie wiadomo. Wyłącz którąś, jeśli robot tak nie robi.",
+                        "data": {
+                            "quirk_docked_on_leaving": "Na stacji przez chwilę przy wyjeździe",
+                            "quirk_progress_held": "Postęp na 100 z poprzedniego sprzątania",
+                            "quirk_error_replayed": "Dawne błędy zgłaszane ponownie"
+                        },
+                        "data_description": {
+                            "quirk_docked_on_leaving": "Jego integracja zgłasza go na stacji tuż po wyjeździe i trzyma się tego podczas sprzątania, jak Ecovacs. Powrót w ciągu 5 sekund od wyjazdu jest wtedy uznawany za koniec dopiero po 3 godzinach. Wyłącz, aby był to koniec jak zwykle.",
+                            "quirk_progress_held": "Jego integracja trzyma postęp na 100 z poprzedniego sprzątania do chwili po wyjeździe, jak Roborock. Postęp nie jest pokazywany, dopóki nie spadnie poniżej 100. Wyłącz, aby pokazywać go od początku.",
+                            "quirk_error_replayed": "Jego integracja po ponownym połączeniu przez jakiś czas znów zgłasza dawny błąd, podczas gdy robot sprząta dalej. Błąd musi trwać 10 minut, zanim dowiesz się, że robot potrzebuje pomocy. Wyłącz, aby dowiedzieć się po 30 sekundach."
+                        }
                     }
                 }
             },

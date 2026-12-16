@@ -148,6 +148,20 @@
                         "data_description": {
                             "live_actions": "Start, werk bij en beëindig de Live Activity met de live-acties van Supernotify, die het openen en sluiten regelen, in plaats van als deel van de meldingen. Hij is altijd stil, dus start- en eindmeldingen worden ernaast verzonden zoals hierboven gekozen. Standaard aan: zet het uit om terug te gaan naar de Live Activity die met de meldingen wordt verzonden, mochten er nieuwe problemen mee zijn."
                         }
+                    },
+                    "quirks": {
+                        "name": "Eigenaardigheden",
+                        "description": "Wat de integratie van deze robotstofzuiger doet zonder dat de entiteiten het tonen. Elke wordt meegenomen zoals bekend is van de integratie, of voor de zekerheid als er niets bekend is. Zet er een uit als de robot het niet doet.",
+                        "data": {
+                            "quirk_docked_on_leaving": "Even gedockt bij vertrek",
+                            "quirk_progress_held": "Voortgang op 100 van de vorige schoonmaak",
+                            "quirk_error_replayed": "Eerdere fouten opnieuw gemeld"
+                        },
+                        "data_description": {
+                            "quirk_docked_on_leaving": "De integratie meldt hem gedockt vlak na vertrek en houdt dat vast terwijl hij schoonmaakt, zoals Ecovacs. Terug binnen 5 seconden na vertrek geldt dan pas na 3 uur als het einde. Zet uit om dat zoals gewoonlijk het einde te laten zijn.",
+                            "quirk_progress_held": "De integratie houdt de voortgang op 100 van de vorige schoonmaak tot even na vertrek, zoals Roborock. Er wordt geen voortgang getoond tot die onder 100 zakt. Zet uit om hem vanaf het begin te tonen.",
+                            "quirk_error_replayed": "De integratie meldt na opnieuw verbinden een tijdje een eerdere fout opnieuw, terwijl de robot doorgaat. Een fout moet 10 minuten duren voordat je hoort dat hij hulp nodig heeft. Zet uit om het na 30 seconden te horen."
+                        }
                     }
                 }
             },

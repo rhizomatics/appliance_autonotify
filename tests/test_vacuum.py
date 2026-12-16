@@ -18,6 +18,7 @@ from custom_components.appliance_autonotify.const import (
     LIVE_SETTLE,
     VACUUM_BLIP_SETTLE,
     VACUUM_COMPLETE_SETTLE,
+    VACUUM_ERROR_SETTLE,
     VACUUM_HELD_SETTLE,
     VACUUM_MIDWAY_SETTLE,
     VACUUM_SETTLE,
@@ -1155,7 +1156,7 @@ async def test_vacuum_settings_say_what_it_goes_by(hass: HomeAssistant) -> None:
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert placeholders(result)["about"] == (
-        "**Roborock roborock.vacuum.ss07** through roborock: Supported\n"
+        "**Roborock roborock.vacuum.ss07** through roborock: Known with gaps\n"
         "- Over 5 min after it's back on its dock, since it isn't expected to go back part way through\n"
         "- No sensor of whether it's still cleaning, so a recharge part way through can look like the end\n"
         "- Progress from *Bruno Cleaning progress*\n"
@@ -1241,18 +1242,104 @@ async def test_roomba_plus_back_to_recharge_part_way(hass: HomeAssistant, freeze
     assert finished(calls)
 
 
-async def test_vacuum_of_an_unknown_integration_in_diagnostics(hass: HomeAssistant) -> None:
-    """Its own integration and its support, rather than those of the profile for any integration not known here,
-    which said none and supported (#107)"""
+async def test_vacuum_quirks_offered_as_its_integration_has_them(hass: HomeAssistant) -> None:
+    """In a section of their own, each on as its integration is known to have it, or on where nothing is known, and a
+    setting only once changed from that, so it goes on following its integration (#116)"""
+    device_id, vacuum = add_vacuum(hass, platform="ecovacs")
+    mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+    assert entry.runtime_data.quirks == {"docked_on_leaving": True, "progress_held": True, "error_replayed": True}
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    quirks = next(v for k, v in schema(result).items() if k == "quirks")
+    assert quirks.options == {"collapsed": True}
+    fields = {str(k): k.default() for k in quirks.schema.schema}
+    assert fields == {"quirk_docked_on_leaving": True, "quirk_progress_held": True, "quirk_error_replayed": True}
+
+    form: dict[str, object] = {
+        "start": {},
+        "end": {},
+        "notify": {},
+        "quirks": {"quirk_docked_on_leaving": True, "quirk_progress_held": True, "quirk_error_replayed": False},
+    }
+    await hass.config_entries.options.async_configure(result["flow_id"], form)
+    await hass.async_block_till_done()
+    assert {k: v for k, v in entry.options.items() if k.startswith("quirk_")} == {"quirk_error_replayed": False}
+    assert entry.runtime_data.quirks["error_replayed"] is False
+
+
+async def test_vacuum_error_not_replayed_is_stuck_sooner(hass: HomeAssistant) -> None:
+    """With its integration taken not to report past errors again, stuck is told after half a minute, not ten"""
+    device_id, vacuum = add_vacuum(hass)
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "cleaning")
+    await setup_vacuum(hass, device_id, quirk_error_replayed=False)
+
+    await set_state(hass, vacuum, "error")
+    await pass_time(hass, VACUUM_ERROR_SETTLE - 1)
+    assert calls == []
+    await pass_time(hass, VACUUM_ERROR_SETTLE)
+    assert calls[-1].data["message"] == "Bruno needs help"
+
+
+async def test_vacuum_not_docked_on_leaving_is_over_once_back(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """With its integration taken not to report it docked as it sets off, back within moments is the end as usual,
+    rather than left three hours"""
     device_id, vacuum = add_vacuum(hass, platform="narwal")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    await setup_vacuum(hass, device_id, quirk_docked_on_leaving=False)
+
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 1)
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE)
+    assert finished(calls)
+
+
+async def test_vacuum_progress_not_held_shown_from_the_start(hass: HomeAssistant) -> None:
+    """With its integration taken not to keep the 100 from the cleaning before, its progress is shown as it comes"""
+    device_id, vacuum, _, _, progress = add_roborock(hass)
+    calls = mock_supernotify(hass)
+    hass.states.async_set(progress, "0")
+    await setup_vacuum(hass, device_id, quirk_progress_held=False)
+
+    await set_state(hass, vacuum, "cleaning")
+    await set_state(hass, progress, "1")
+    assert calls[-1].data["extra_data"]["progress"] == 1
+
+
+async def test_vacuum_capabilities_in_diagnostics(hass: HomeAssistant) -> None:
+    """What it can be seen to have, its status saying why it went back by its list of states, and its quirks"""
+    device_id, vacuum = add_vacuum(hass)
+    status = add_sensor(hass, device_id, "sensor", "status", "enum", translation_key="status")
+    er.async_get(hass).async_update_entity(status, capabilities={"options": ["sweeping", "washing_the_mop"]})
+    add_running(hass, device_id, "in_cleaning")
     mock_supernotify(hass)
     hass.states.async_set(vacuum, "docked")
     entry = await setup_vacuum(hass, device_id)
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert diagnostics["platform"] == {
-        "platform": "narwal",
-        "name": "narwal",
-        "status": "supported",
-        "support": "best_effort",
+    assert diagnostics["watcher"]["capabilities"] == ["partway_status", "running_sensor"]
+    assert diagnostics["watcher"]["quirks"] == {
+        "docked_on_leaving": True,
+        "progress_held": True,
+        "error_replayed": True,
     }
+
+
+async def test_roborock_q7_status_is_its_status(hass: HomeAssistant) -> None:
+    """A Roborock Q7's status has a key of its own, shown as what it's doing like any other's (#116)"""
+    device_id, vacuum = add_vacuum(hass)
+    status = add_sensor(hass, device_id, "sensor", "q7_status", "enum", translation_key="q7_status")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    hass.states.async_set(status, "charging")
+    await setup_vacuum(hass, device_id)
+
+    await set_state(hass, status, "sweeping")
+    await set_state(hass, vacuum, "cleaning")
+    assert calls[-1].data["message"] == "sweeping"

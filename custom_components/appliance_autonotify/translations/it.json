@@ -148,6 +148,20 @@
                         "data_description": {
                             "live_actions": "Avvia, aggiorna e termina l'Attività in tempo reale con le azioni live di Supernotify, che si occupano di aprirla e chiuderla, invece che come parte delle notifiche. È sempre silenziosa, quindi le notifiche di inizio e fine vengono inviate accanto come scelto sopra. Attivo per impostazione predefinita: disattivalo per tornare all'Attività in tempo reale inviata con le notifiche, se dovessero esserci nuovi problemi."
                         }
+                    },
+                    "quirks": {
+                        "name": "Particolarità",
+                        "description": "Ciò che fa l'integrazione di questo robot aspirapolvere senza che lo mostrino le sue entità. Ognuna è considerata come è noto per la sua integrazione, o per sicurezza quando non si sa nulla. Disattivane una se il robot non lo fa.",
+                        "data": {
+                            "quirk_docked_on_leaving": "Alla base per un attimo alla partenza",
+                            "quirk_progress_held": "Avanzamento fermo a 100 dalla pulizia precedente",
+                            "quirk_error_replayed": "Errori passati segnalati di nuovo"
+                        },
+                        "data_description": {
+                            "quirk_docked_on_leaving": "La sua integrazione lo segnala alla base subito dopo la partenza e lo mantiene mentre pulisce, come Ecovacs. Il ritorno entro 5 secondi dalla partenza è considerato la fine solo dopo 3 ore. Disattiva perché sia la fine come al solito.",
+                            "quirk_progress_held": "La sua integrazione mantiene l'avanzamento a 100 dalla pulizia precedente fino a poco dopo la partenza, come Roborock. Nessun avanzamento viene mostrato finché non scende sotto 100. Disattiva per mostrarlo dall'inizio.",
+                            "quirk_error_replayed": "La sua integrazione segnala di nuovo un errore passato per un po' dopo essersi ricollegata, mentre il robot continua. Un errore deve durare 10 minuti prima che ti venga detto che ha bisogno di aiuto. Disattiva per saperlo dopo 30 secondi."
+                        }
                     }
                 }
             },

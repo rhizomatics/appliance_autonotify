@@ -12,10 +12,16 @@ from typing import Final, Literal
 
 from .const import (
     APPLIANCE_TYPES,
+    CAPABILITY_FAULTS,
+    CAPABILITY_PARTWAY_STATUS,
+    CAPABILITY_PROGRESS,
+    CAPABILITY_RUNNING,
     CYCLE_KEY,
     FINISH_TIME_KEY,
     KEY_TYPE_PREFIXES,
     PROGRESS_KEY,
+    QUIRK_DOCKED_ON_LEAVING,
+    QUIRK_PROGRESS_HELD,
     REMAINING_TIME_KEY,
     ROLE_KEY_PREFIXES,
     ROLE_KEYS,
@@ -56,6 +62,18 @@ class PlatformProfile:
     supported_types: frozenset[str] = frozenset()
     # where to tell of how it went, for one in beta
     issue_url: str | None = None
+    # capabilities its appliances are expected to have, one without any of them being known with gaps, as a Roborock
+    # Q7 without Cleaning is
+    expects: frozenset[str] = frozenset()
+    # capabilities its appliances have where the entity for them is there but can't say so itself, as a status
+    # sensor with no list of its states
+    declares: frozenset[str] = frozenset()
+    # its quirks, as known: True for one it has, False for one it's known not to, any other allowed for to be safe
+    quirks: Mapping[str, bool] = field(default_factory=dict)
+
+    def quirk(self, quirk: str) -> bool:
+        """Whether its appliances are taken to have a quirk, unless switched in their settings"""
+        return self.quirks.get(quirk, True)
 
     @property
     def beta(self) -> bool:
@@ -224,16 +242,32 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
             program_meter_keys=frozenset({"energy_consumption"}),
         ),
         # Roomba+ (johnnyh1975/ha_roomba_plus), for iRobot Roombas, whose progress and estimated end are worked out
-        # from how long each room has taken before, on models that map their rooms, and whose status says when it's
-        # back on its dock part way through a cleaning, written from its source (#114)
+        # from how long each room has taken before, on models that map their rooms, holding the last mission's
+        # progress till the next gets going, and whose status says when it's back on its dock part way through a
+        # cleaning, written from its source (#114)
         PlatformProfile(
             "roomba_plus",
+            status=STATUS_BETA,
             role_keys={
                 "mission_progress": PROGRESS_KEY,
                 "estimated_end_time": FINISH_TIME_KEY,
                 "phase": STAGE_KEY,
             },
+            declares=frozenset({CAPABILITY_PARTWAY_STATUS}),
+            quirks={QUIRK_PROGRESS_HELD: True},
+            issue_url="https://github.com/rhizomatics/appliance_autonotify/issues/114",
         ),
+        # Roborock, whose vacuums of most models have Cleaning, their own progress and sensors of faults, and keep
+        # their progress at 100 from the cleaning before. Its Q7 and Q10 have none of these, and the Q7 has a status of
+        # its own (#116)
+        PlatformProfile(
+            "roborock",
+            role_keys={"q7_status": STAGE_KEY},
+            expects=frozenset({CAPABILITY_RUNNING, CAPABILITY_PROGRESS, CAPABILITY_FAULTS}),
+            quirks={QUIRK_PROGRESS_HELD: True},
+        ),
+        # Ecovacs, which reports a vacuum docked as it leaves each time it sets off again after washing its mop
+        PlatformProfile("ecovacs", quirks={QUIRK_DOCKED_ON_LEAVING: True}),
     )
     if profile.platform is not None
 }

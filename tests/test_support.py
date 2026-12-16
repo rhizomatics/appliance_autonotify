@@ -13,7 +13,7 @@ from custom_components.appliance_autonotify.const import DOMAIN, VACUUM_SETTLE
 from .conftest import add_appliance, mock_supernotify, placeholders, setup_watcher
 from .test_lg_thinq import DISHWASHER_ID, thinq_device
 from .test_samsung import setup_appliance
-from .test_vacuum import add_vacuum, advance, setup_vacuum
+from .test_vacuum import add_running, add_sensor, add_vacuum, advance, setup_vacuum
 from .test_watcher import set_state, setup_power_watcher
 
 if TYPE_CHECKING:
@@ -52,11 +52,25 @@ async def test_power_monitored_appliance_is_supported(hass: HomeAssistant) -> No
 
 
 async def test_vacuum_of_an_integration_seen_to_work_is_supported(hass: HomeAssistant) -> None:
+    """A Roborock with what its vacuums are expected to have: Cleaning, its own progress and a sensor of faults"""
     device_id, vacuum = add_vacuum(hass, platform="roborock")
+    add_running(hass, device_id, "in_cleaning")
+    add_sensor(hass, device_id, "sensor", "cleaning_progress", None, "%", translation_key="clean_percent")
+    add_sensor(hass, device_id, "sensor", "vacuum_error", "enum", translation_key="vacuum_error")
     hass.states.async_set(vacuum, "docked")
     entry = await setup_vacuum(hass, device_id)
     assert support(hass, entry) == "supported"
     assert entry.runtime_data.trace is None
+
+
+async def test_vacuum_without_what_its_integration_expects_is_known_with_gaps(hass: HomeAssistant) -> None:
+    """A Roborock Q7 or Q10, with none of Cleaning, its own progress or sensors of faults, so traced through its first
+    cycles, without being listed as a model of its own (#116)"""
+    device_id, vacuum = add_vacuum(hass, platform="roborock")
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+    assert support(hass, entry) == "partial"
+    assert entry.runtime_data.trace is not None
 
 
 async def test_vacuum_of_an_integration_not_known_is_best_effort(
