@@ -8,12 +8,7 @@ Nothing needs changing for notifications to work. Each appliance on the integrat
 
 Last of them, in a collapsed *Capabilities* section, is what's known of the appliance: its make and model, how well it's supported, see [Support](../usage/how_it_works.md#support), and what it goes by and does without, such as a robot vacuum with no mop or water tank being taken not to go back to its dock part way through, or one with no sensors of faults having none notified. It's worked out afresh each time, so it says what's being done now, and why a setting might be worth changing:
 
-> **Roborock roborock.vacuum.ss07** through roborock: Supported
->
-> - Over 5 min after it's back on its dock, since it isn't expected to go back part way through
-> - No sensor of whether it's still cleaning, so a recharge part way through can look like the end
-> - Progress from *My Robot Vac Cleaning progress*
-> - No sensors of faults, so none are notified
+> Roborock roborock.vacuum.ss07 through Roborock: Supported. Over 5 min after it's back on its dock, since it isn't expected to go back part way through. No sensor of whether it's still cleaning, so a recharge part way through can look like the end. Progress from “My Robot Vac Cleaning progress”. No sensors of faults, so none are notified.
 
 The settings are:
 

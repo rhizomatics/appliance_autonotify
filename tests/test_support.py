@@ -101,7 +101,7 @@ async def test_vacuum_of_an_integration_not_known_is_best_effort(
 async def test_power_monitored_appliance_settings_say_what_it_goes_by(hass: HomeAssistant) -> None:
     entry = await setup_power_watcher(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert placeholders(result)["about"].startswith("**Washer**: Supported\n- Running while *")
+    assert placeholders(result)["about"].startswith("Washer: Supported. Running while “")
 
 
 async def test_roborock_as_seen_to_work_is_supported_and_not_asked_about(hass: HomeAssistant) -> None:
