@@ -13,7 +13,8 @@
 - Diagnostics give the integration of an appliance through one not known here, and how well it's supported, rather than no integration and *Supported*
 ## 🔧 Diagnostics
 - The debug log says when a cycle is carried on from before a restart, and when a cycle is over
-- Roomba+ is now in beta, *Known with gaps* rather than *Best effort*, with its first cycles still kept for its diagnostics, and a new Roomba+ vacuum is offered rather than added by itself
+## 🔧 Changes
+- Roomba+ is now known here, so a Roomba through it is *Supported* rather than *Best effort*, and no longer has its first cycles kept for its diagnostics
 
 # 1.4.2
 ## ✨ Enhancements

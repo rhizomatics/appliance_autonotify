@@ -1343,3 +1343,20 @@ async def test_roborock_q7_status_is_its_status(hass: HomeAssistant) -> None:
     await set_state(hass, status, "sweeping")
     await set_state(hass, vacuum, "cleaning")
     assert calls[-1].data["message"] == "sweeping"
+
+
+async def test_vacuum_of_an_unknown_integration_in_diagnostics(hass: HomeAssistant) -> None:
+    """Its own integration and its support, rather than those of the profile for any integration not known here,
+    which said none and supported (#107)"""
+    device_id, vacuum = add_vacuum(hass, platform="narwal")
+    mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["platform"] == {
+        "platform": "narwal",
+        "name": "narwal",
+        "status": "supported",
+        "support": "best_effort",
+    }

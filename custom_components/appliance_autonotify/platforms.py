@@ -244,10 +244,9 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
         # Roomba+ (johnnyh1975/ha_roomba_plus), for iRobot Roombas, whose progress and estimated end are worked out
         # from how long each room has taken before, on models that map their rooms, holding the last mission's
         # progress till the next gets going, and whose status says when it's back on its dock part way through a
-        # cleaning, written from its source (#114)
+        # cleaning, written from its source (#114), and set up by itself like any other vacuum
         PlatformProfile(
             "roomba_plus",
-            status=STATUS_BETA,
             role_keys={
                 "mission_progress": PROGRESS_KEY,
                 "estimated_end_time": FINISH_TIME_KEY,
@@ -255,7 +254,6 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
             },
             declares=frozenset({CAPABILITY_PARTWAY_STATUS}),
             quirks={QUIRK_PROGRESS_HELD: True},
-            issue_url="https://github.com/rhizomatics/appliance_autonotify/issues/114",
         ),
         # Roborock, whose vacuums of most models have Cleaning, their own progress and sensors of faults, and keep
         # their progress at 100 from the cleaning before. Its Q7 and Q10 have none of these, and the Q7 has a status of
