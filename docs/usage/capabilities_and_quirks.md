@@ -39,7 +39,7 @@ The *Support* sensor, see [Support](how_it_works.md#support), is worked out from
 | --- | --- | --- |
 | Roborock | `running_sensor`, `progress`, `faults` | Progress held at 100 |
 | Ecovacs | — | Docked for a moment as it sets off |
-| Roomba+ (in beta) | — | Progress held at 100 |
+| Roomba+ | — | Progress held at 100 |
 | Any other | — | All of them, to be safe |
 
 So a Roborock Q7 or Q10, without *Cleaning*, its own progress or sensors of faults, is *Known with gaps*. Its first 3
