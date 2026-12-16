@@ -46,6 +46,12 @@ from .const import (
     ACTION_TRACK_MAINTENANCE,
     ANDROID_BUTTONS,
     ANDROID_CHANNEL,
+    CAPABILITY_FAULTS,
+    CAPABILITY_FINISH,
+    CAPABILITY_PARTWAY_SIGNS,
+    CAPABILITY_PARTWAY_STATUS,
+    CAPABILITY_PROGRESS,
+    CAPABILITY_RUNNING,
     CAVITY_TEMPERATURE_KEY,
     CONF_CUSTOM_TARGET,
     CONF_DELIVERIES,
@@ -65,6 +71,7 @@ from .const import (
     CONF_NOTIFY_START,
     CONF_OFFLINE_AFTER,
     CONF_POWER_ENTITY,
+    CONF_QUIRK_PREFIX,
     CONF_REMINDER,
     CONF_REMINDER_REPEATS,
     CONF_RETURNS_PARTWAY,
@@ -133,6 +140,9 @@ from .const import (
     PROGRESS_NOTIFY_STEP,
     PROGRESS_STEP,
     PROGRESS_TICK,
+    QUIRK_DOCKED_ON_LEAVING,
+    QUIRK_ERROR_REPLAYED,
+    QUIRK_PROGRESS_HELD,
     REMAINING_TIME_KEY,
     STAGE_KEY,
     STAGES_FINISHED,
@@ -174,6 +184,7 @@ from .const import (
     VACUUM_DOCK_SUFFIX,
     VACUUM_DONE,
     VACUUM_ERROR,
+    VACUUM_ERROR_SETTLE,
     VACUUM_FAULT_KEYS,
     VACUUM_HELD_KIND,
     VACUUM_HELD_SETTLE,
@@ -185,11 +196,11 @@ from .const import (
     VACUUM_PAUSED,
     VACUUM_PROGRAM_KEYS,
     VACUUM_PROGRESS_KEYS,
+    VACUUM_QUIRKS,
     VACUUM_RETURNING,
     VACUUM_SETTLE,
     VACUUM_STATUS_KEYS,
     VACUUM_STATUSES_NONE,
-    VACUUM_SUPPORTED,
 )
 from .dashboards import tap_url
 from .device import source_device
@@ -371,6 +382,11 @@ class ApplianceWatcher:
         self.offline_tag: str = f"{self.tag}_offline"
         # sensors of what's wrong with the appliance, by translation key, and the fault of each that's been told
         self.fault_ids: dict[str, str] = {}
+        # what it can be seen to have, and its integration's quirks, as allowed for, and as they'd be unless switched,
+        # where these are known for its type of appliance
+        self.capabilities: frozenset[str] = frozenset()
+        self.quirks: dict[str, bool] = {}
+        self.quirk_defaults: dict[str, bool] = {}
         self._faults_told: dict[str, str] = {}
         self._kept: dict[str, Any] = {}
         self._written: dict[str, Any] | None = None
@@ -2092,8 +2108,12 @@ class VacuumWatcher(ApplianceWatcher):
 
     @property
     def support(self) -> str:
-        # every make goes by the same vacuum entity, seen to work through some integrations
-        return SUPPORT_SUPPORTED if self.platform in VACUUM_SUPPORTED else SUPPORT_BEST_EFFORT
+        # every make goes by the same vacuum entity, seen to work through some integrations, and through those with
+        # gaps where it lacks something its integration's vacuums are expected to have, as a Roborock Q7 its Cleaning
+        support = super().support
+        if support == SUPPORT_SUPPORTED and self.profile.expects - self.capabilities:
+            return SUPPORT_PARTIAL
+        return support
 
     def _about_lines(self, texts: Mapping[str, str]) -> list[str]:
         wait = f"{self.settle / 60:g} min" if self.settle % 60 == 0 else f"{self.settle:g} s"
@@ -2240,6 +2260,12 @@ class VacuumWatcher(ApplianceWatcher):
         self.partway_default = self._has_partway_signs(device_id, vacuum)
         self.returns_partway = self.partway_default if self._partway_chosen is None else self._partway_chosen
         self._start_faults(device_id, vacuum)
+        self.capabilities = self._found_capabilities()
+        self.quirk_defaults = {quirk: self.profile.quirk(quirk) for quirk in VACUUM_QUIRKS}
+        self.quirks = {
+            quirk: bool(self.entry.options.get(f"{CONF_QUIRK_PREFIX}{quirk}", default))
+            for quirk, default in self.quirk_defaults.items()
+        }
         if self._restore():
             self._resume(state)
         if self.running:
@@ -2273,6 +2299,26 @@ class VacuumWatcher(ApplianceWatcher):
             for entity in er.async_entries_for_device(entities, found)
             for sign in VACUUM_PARTWAY_SIGNS
         )
+
+    def _found_capabilities(self) -> frozenset[str]:
+        """What it can be seen to have from its entities, or its integration says its entities have"""
+        found: set[str] = set()
+        if self._runnings:
+            found.add(CAPABILITY_RUNNING)
+        if (status := self.entity_ids.get(STAGE_KEY)) is not None:
+            entity = er.async_get(self.hass).async_get(status)
+            options = (entity.capabilities or {}).get("options") or [] if entity is not None else []
+            if set(options) & set(VACUUM_PARTWAY_STATUSES) or CAPABILITY_PARTWAY_STATUS in self.profile.declares:
+                found.add(CAPABILITY_PARTWAY_STATUS)
+        if PROGRESS_KEY in self.entity_ids:
+            found.add(CAPABILITY_PROGRESS)
+        if FINISH_TIME_KEY in self.entity_ids:
+            found.add(CAPABILITY_FINISH)
+        if self.fault_ids:
+            found.add(CAPABILITY_FAULTS)
+        if self.partway_default:
+            found.add(CAPABILITY_PARTWAY_SIGNS)
+        return frozenset(found)
 
     def _partway_status(self) -> bool:
         """Whether its own status says it's back, or on its way, part way through, as to wash its mop"""
@@ -2539,7 +2585,7 @@ class VacuumWatcher(ApplianceWatcher):
 
     def _progress(self) -> int | None:
         """Its progress, once it's no longer the 100 the cleaning before left"""
-        return super()._progress() if self._progressing else None
+        return super()._progress() if self._progressing or not self.quirks.get(QUIRK_PROGRESS_HELD, True) else None
 
     @callback
     def _keep_running(self) -> None:
@@ -2597,7 +2643,10 @@ class VacuumWatcher(ApplianceWatcher):
                 if self._pending != VACUUM_COMPLETE_KIND:
                     self._wait(self._settled, VACUUM_COMPLETE_KIND, event.context, VACUUM_COMPLETE_SETTLE)
             elif old_state is not None and old_state.state == VACUUM_CLEANING:
-                if (new_state.last_changed - old_state.last_changed).total_seconds() < VACUUM_BLIP:
+                if (
+                    self.quirks.get(QUIRK_DOCKED_ON_LEAVING, True)
+                    and (new_state.last_changed - old_state.last_changed).total_seconds() < VACUUM_BLIP
+                ):
                     # back within a moment of setting off, which some integrations report as a vacuum leaves its dock
                     # and then keep to while it cleans, so only believed if nothing more is heard for a long while
                     if self._pending is None:
@@ -2621,7 +2670,14 @@ class VacuumWatcher(ApplianceWatcher):
             # stuck only if it stays so, since some integrations report a past error again on reconnecting, while
             # the vacuum carries on, and an error once back on its dock is for its own app to tell
             if self._pending is None:
-                self._wait(self._stuck_for_good, VACUUM_ERROR, event.context)
+                # or soon after, where its integration isn't one to report a past error again
+                replayed = self.quirks.get(QUIRK_ERROR_REPLAYED, True)
+                self._wait(
+                    self._stuck_for_good,
+                    VACUUM_ERROR,
+                    event.context,
+                    VACUUM_SETTLE if replayed else VACUUM_ERROR_SETTLE,
+                )
         elif state == VACUUM_PAUSED and self._pending in (
             VACUUM_DONE,
             VACUUM_MIDWAY_KIND,

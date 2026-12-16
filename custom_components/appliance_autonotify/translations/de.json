@@ -148,6 +148,20 @@
                         "data_description": {
                             "live_actions": "Startet, aktualisiert und beendet die Live-Aktivität mit den Live-Aktionen von Supernotify, die sich um das Öffnen und Schließen kümmern, statt als Teil der Benachrichtigungen. Sie ist immer leise, daher werden Start- und End-Benachrichtigungen wie oben gewählt daneben gesendet. Standardmäßig an: ausschalten, um zur Live-Aktivität mit den Benachrichtigungen zurückzukehren, falls neue Probleme damit auftreten."
                         }
+                    },
+                    "quirks": {
+                        "name": "Eigenheiten",
+                        "description": "Was die Integration dieses Saugroboters tut, ohne dass es seine Entitäten zeigen. Jede wird berücksichtigt, wie es für seine Integration bekannt ist, oder sicherheitshalber, wo nichts bekannt ist. Schalte eine aus, wenn der Saugroboter sie nicht hat.",
+                        "data": {
+                            "quirk_docked_on_leaving": "Kurz angedockt beim Losfahren",
+                            "quirk_progress_held": "Fortschritt bleibt auf 100 von der letzten Reinigung",
+                            "quirk_error_replayed": "Frühere Fehler erneut gemeldet"
+                        },
+                        "data_description": {
+                            "quirk_docked_on_leaving": "Die Integration meldet ihn kurz nach dem Losfahren als angedockt und bleibt dabei, während er reinigt, wie bei Ecovacs. Zurück innerhalb von 5 Sekunden nach dem Losfahren gilt dann erst nach 3 Stunden als Ende. Ausschalten, damit das wie sonst das Ende ist.",
+                            "quirk_progress_held": "Die Integration hält den Fortschritt auf 100 von der letzten Reinigung, bis kurz nach dem Losfahren, wie bei Roborock. Kein Fortschritt wird angezeigt, bis er unter 100 fällt. Ausschalten, um ihn von Anfang an anzuzeigen.",
+                            "quirk_error_replayed": "Die Integration meldet nach dem Wiederverbinden eine Weile einen früheren Fehler erneut, während der Saugroboter weitermacht. Ein Fehler muss 10 Minuten bestehen, bevor du erfährst, dass er Hilfe braucht. Ausschalten, um es nach 30 Sekunden zu erfahren."
+                        }
                     }
                 }
             },

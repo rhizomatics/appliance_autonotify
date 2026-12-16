@@ -148,6 +148,20 @@
                         "data_description": {
                             "live_actions": "Inicia, actualiza y termina la Actividad en vivo con las acciones en vivo de Supernotify, que se encargan de abrirla y cerrarla, en lugar de como parte de las notificaciones. Siempre es silenciosa, así que las notificaciones de inicio y fin se envían junto a ella según lo elegido arriba. Activado por defecto: desactívalo para volver a la Actividad en vivo enviada con las notificaciones, si surgen nuevos problemas con ella."
                         }
+                    },
+                    "quirks": {
+                        "name": "Peculiaridades",
+                        "description": "Lo que hace la integración de este robot aspirador sin que lo muestren sus entidades. Cada una se tiene en cuenta según se sabe de su integración o, por seguridad, cuando no se sabe nada. Desactiva una si el robot no lo hace.",
+                        "data": {
+                            "quirk_docked_on_leaving": "En la base un momento al salir",
+                            "quirk_progress_held": "Progreso en 100 de la limpieza anterior",
+                            "quirk_error_replayed": "Errores pasados notificados de nuevo"
+                        },
+                        "data_description": {
+                            "quirk_docked_on_leaving": "Su integración lo indica en la base justo después de salir y lo mantiene mientras limpia, como Ecovacs. Volver en los 5 segundos tras salir solo se toma como el final después de 3 horas. Desactívalo para que sea el final como de costumbre.",
+                            "quirk_progress_held": "Su integración mantiene el progreso en 100 de la limpieza anterior hasta un momento después de salir, como Roborock. No se muestra progreso hasta que baja de 100. Desactívalo para mostrarlo desde el principio.",
+                            "quirk_error_replayed": "Su integración vuelve a indicar un error pasado durante un tiempo tras reconectarse, mientras el robot sigue. Un error debe durar 10 minutos antes de avisarte de que necesita ayuda. Desactívalo para que se te avise a los 30 segundos."
+                        }
                     }
                 }
             },

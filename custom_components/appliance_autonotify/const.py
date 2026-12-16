@@ -780,8 +780,38 @@ VACUUM_PARTWAY_STATUSES: Final[tuple[str, ...]] = (
 )
 # statuses that say no more than that it's cleaning, as Roomba+'s running, so not shown as what it's doing
 VACUUM_STATUSES_NONE: Final[tuple[str, ...]] = ("running",)
-# the integrations of robot vacuums seen to work with real ones, any other handled as well as can be
-VACUUM_SUPPORTED: Final[frozenset[str]] = frozenset({"roborock", "ecovacs"})
+# what a robot vacuum can be seen to have from its entities, each making it better told: a running sensor that stays on
+# through a recharge part way through, as Roborock's Cleaning, a status that says why it went back, as Roborock's mop
+# wash, its own progress, when it will be done, sensors of what's wrong, and a mop, water tank or dock of its own, which
+# make it likely to go back part way through. An integration known here expects some of them, and a vacuum without one
+# it expects, as a Roborock Q7 or Q10 without Cleaning, is known with gaps
+CAPABILITY_RUNNING: Final[str] = "running_sensor"
+CAPABILITY_PARTWAY_STATUS: Final[str] = "partway_status"
+CAPABILITY_PROGRESS: Final[str] = "progress"
+CAPABILITY_FINISH: Final[str] = "finish_time"
+CAPABILITY_FAULTS: Final[str] = "faults"
+CAPABILITY_PARTWAY_SIGNS: Final[str] = "partway_signs"
+VACUUM_CAPABILITIES: Final[tuple[str, ...]] = (
+    CAPABILITY_RUNNING,
+    CAPABILITY_PARTWAY_STATUS,
+    CAPABILITY_PROGRESS,
+    CAPABILITY_FINISH,
+    CAPABILITY_FAULTS,
+    CAPABILITY_PARTWAY_SIGNS,
+)
+# what a robot vacuum's integration does that can't be seen from its entities, each allowed for unless switched off,
+# its integration's profile saying which it has, and all allowed for where nothing is known: reporting it docked for a
+# moment as it sets off, as Ecovacs does, keeping its progress at 100 from the cleaning before till a moment after it
+# sets off, as Roborock does, and reporting a past error again on reconnecting while it carries on
+QUIRK_DOCKED_ON_LEAVING: Final[str] = "docked_on_leaving"
+QUIRK_PROGRESS_HELD: Final[str] = "progress_held"
+QUIRK_ERROR_REPLAYED: Final[str] = "error_replayed"
+VACUUM_QUIRKS: Final[tuple[str, ...]] = (QUIRK_DOCKED_ON_LEAVING, QUIRK_PROGRESS_HELD, QUIRK_ERROR_REPLAYED)
+# each quirk's setting, stored only where it's been changed from what its integration has
+CONF_QUIRK_PREFIX: Final[str] = "quirk_"
+# seconds in error before a vacuum whose integration doesn't report past errors again is stuck, long enough for one
+# that reports an error for a moment as it sorts itself out
+VACUUM_ERROR_SETTLE: Final[float] = 30
 
 # how well an appliance is supported: its integration, and type of appliance through it, seen to work with a real one,
 # known but not yet seen to work, or not known at all and handled as well as can be from what it reports, the last two

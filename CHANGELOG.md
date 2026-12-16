@@ -1,3 +1,15 @@
+# 1.5.0
+## ✨ Enhancements
+### Capabilities and quirks (#116)
+- A robot vacuum's support level is worked out from what it has, rather than only its integration: a Roborock without *Cleaning*, its own progress or sensors of faults, as a Q7 or Q10, is now *Known with gaps*, so its first cycles are kept for its diagnostics and a repair asks how the first one went
+- A Roborock Q7's status is shown as what it's doing, as other Roborocks' is
+- The quirks of a vacuum's integration that are allowed for can be switched off, in a collapsed *Quirks* section of its settings: docked for a moment as it sets off, progress held at 100 from the cleaning before, and past errors reported again
+  - Switching off *Past errors reported again* has a vacuum stuck in error told of after 30 seconds rather than 10 minutes
+- Diagnostics list a vacuum's capabilities and quirks
+- See [Capabilities and Quirks](https://appliance-autonotify.rhizomatics.org.uk/usage/capabilities_and_quirks/)
+## 🔧 Changes
+- Roomba+ is now in beta, *Known with gaps* rather than *Best effort*, with its first cycles still kept for its diagnostics, and a new Roomba+ vacuum is offered rather than added by itself
+
 # 1.4.2
 ## ✨ Enhancements
 - An iRobot Roomba through [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) has its mission's progress on the bar of its Live Activity, and a countdown to its estimated end, where it reports them, as a Roomba i7 does (#114)

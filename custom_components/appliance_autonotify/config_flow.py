@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
 from homeassistant.const import CONF_DEVICE_ID, CONF_NAME, CONF_TYPE, UnitOfPower, UnitOfTime
@@ -51,6 +51,7 @@ from .const import (
     CONF_NOTIFY_START,
     CONF_OFFLINE_AFTER,
     CONF_POWER_ENTITY,
+    CONF_QUIRK_PREFIX,
     CONF_REMINDER,
     CONF_REMINDER_REPEATS,
     CONF_RETURNS_PARTWAY,
@@ -97,6 +98,9 @@ from .platforms import profile_for
 from .supernotify_api import deliveries_by_transport, live_actions_available, supernotify_available
 from .words import DATA_WORDS, async_load_words
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 STEP_POWER = "power"
 STEP_DISCOVERY = "discovery"
 STEP_SETTINGS = "settings"
@@ -105,6 +109,7 @@ SECTION_END = "end"
 SECTION_NOTIFY = "notify"
 SECTION_ADVANCED = "advanced"
 SECTION_MAINTENANCE = "maintenance_items"
+SECTION_QUIRKS = "quirks"
 
 # a switch or a choice left as it comes isn't a setting either
 DEFAULT_CHOICES: dict[str, Any] = {
@@ -162,6 +167,7 @@ async def settings_schema(
     partway: bool = True,
     steps: bool | None = None,
     timer: bool = False,
+    quirks: Mapping[str, bool] | None = None,
 ) -> vol.Schema:
     """The settings of an appliance, with maintenance for one with something to maintain, and the cycles between each
     of the items for its type, as `maintenance` has them"""
@@ -257,6 +263,13 @@ async def settings_schema(
         sections[SECTION_ADVANCED] = {
             vol.Required(CONF_LIVE_ACTIONS, default=LIVE_DEFAULTS[CONF_LIVE_ACTIONS]): BooleanSelector()
         }
+    if quirks:
+        # what its integration does that its entities don't show, each allowed for as its integration is known to,
+        # for anyone who finds otherwise
+        sections[SECTION_QUIRKS] = {
+            vol.Required(f"{CONF_QUIRK_PREFIX}{quirk}", default=default): BooleanSelector()
+            for quirk, default in quirks.items()
+        }
     if maintenance:
         # 0 for an item not to be tracked
         sections[SECTION_MAINTENANCE] = {
@@ -266,9 +279,9 @@ async def settings_schema(
             for key, every in maintenance.items()
         }
     # all tuning, so out of the way until it's wanted
-    # the maintenance items as they come unless changed, so the section needn't be sent
+    # the maintenance items and quirks as they come unless changed, so the section needn't be sent
     fields.update({
-        (vol.Optional if name == SECTION_MAINTENANCE else vol.Required)(name): section(
+        (vol.Optional if name in (SECTION_MAINTENANCE, SECTION_QUIRKS) else vol.Required)(name): section(
             vol.Schema(contents), {"collapsed": True}
         )
         for name, contents in sections.items()
@@ -446,6 +459,10 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
         watcher = getattr(self.config_entry, "runtime_data", None)
         return watcher is not None and FINISH_TIME_KEY in watcher.entity_ids
 
+    def _quirk_defaults(self) -> dict[str, bool]:
+        """A robot vacuum's quirks as its integration is known to have them, where it's running"""
+        return dict(getattr(getattr(self.config_entry, "runtime_data", None), "quirk_defaults", None) or {})
+
     def _partway_default(self) -> bool:
         """Whether a robot vacuum is likely to go back to its dock part way through, by what it has, or if it isn't
         running, taken to, as it was before this could be chosen"""
@@ -524,6 +541,8 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
                     # left as likely, so it follows what the vacuum has
                     CONF_RETURNS_PARTWAY: self._partway_default(),
                 }
+                # and each quirk as its integration has it, so it follows that
+                | {f"{CONF_QUIRK_PREFIX}{quirk}": default for quirk, default in self._quirk_defaults().items()}
             )
             # maintenance left off is only turned down once it had been on, so it's still offered to anyone who
             # hasn't been asked
@@ -567,6 +586,7 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             # a robot vacuum has a bar where it reports its progress, without progress being notified
             steps=self._has_progress() if vacuum else None,
             timer=vacuum and self._has_finish(),
+            quirks=self._quirk_defaults() if vacuum else None,
         )
         shown = dict(self.config_entry.options)
         # where a tap goes now, so one removed since it was chosen isn't shown, and one picked up since is

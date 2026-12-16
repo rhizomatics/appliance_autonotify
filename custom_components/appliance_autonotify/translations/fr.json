@@ -148,6 +148,20 @@
                         "data_description": {
                             "live_actions": "Démarre, met à jour et termine l'Activité en direct avec les actions en direct de Supernotify, qui s'occupent de l'ouvrir et de la fermer, plutôt que dans les notifications. Elle est toujours silencieuse, donc les notifications de début et de fin sont envoyées à côté, comme choisi plus haut. Activé par défaut : désactivez-le pour revenir à l'Activité en direct envoyée avec les notifications, en cas de nouveaux problèmes."
                         }
+                    },
+                    "quirks": {
+                        "name": "Particularités",
+                        "description": "Ce que fait l'intégration de ce robot aspirateur sans que ses entités le montrent. Chacune est prise en compte comme on le sait de son intégration, ou par précaution quand rien n'est connu. Désactivez-en une si le robot ne le fait pas.",
+                        "data": {
+                            "quirk_docked_on_leaving": "Sur sa base un instant au départ",
+                            "quirk_progress_held": "Progression gardée à 100 du nettoyage précédent",
+                            "quirk_error_replayed": "Erreurs passées signalées à nouveau"
+                        },
+                        "data_description": {
+                            "quirk_docked_on_leaving": "Son intégration l'indique sur sa base juste après son départ, et s'y tient pendant qu'il nettoie, comme Ecovacs. Un retour dans les 5 secondes après le départ n'est alors pris pour la fin qu'au bout de 3 heures. Désactivez pour que ce soit la fin comme d'habitude.",
+                            "quirk_progress_held": "Son intégration garde la progression à 100 du nettoyage précédent jusqu'à un instant après le départ, comme Roborock. Aucune progression n'est affichée avant qu'elle passe sous 100. Désactivez pour l'afficher dès le début.",
+                            "quirk_error_replayed": "Son intégration signale de nouveau une erreur passée pendant un moment après s'être reconnectée, alors que le robot continue. Une erreur doit durer 10 minutes avant que vous soyez prévenu qu'il a besoin d'aide. Désactivez pour être prévenu après 30 secondes."
+                        }
                     }
                 }
             },

@@ -74,6 +74,7 @@ plugins:
           - usage/mobile_platforms.md: What Android and iOS phones show for each field sent, Live Activities and Live Updates, phone settings that change them, and delivery limits such as the relay's 500 pushes a day
           - usage/kitchen_appliances.md: Integrations for dishwashers, washers, dryers and ovens, and oven pre-heating and why it may not show
           - usage/robot_vacuums.md: When a cleaning starts and ends, docking, mop washing, errors, and what its Live Activity shows
+          - usage/capabilities_and_quirks.md: What a robot vacuum is found to have, its integration's quirks, how they decide its support level, and switching a quirk off
           - usage/power_monitors.md: Adding any appliance with a power sensor or smart plug, its threshold, grace period and minimum running time
           - usage/maintenance.md: Maintenance reminders counted by cycles or a part's life left, the to-do list, and resetting or snoozing them
         Help:

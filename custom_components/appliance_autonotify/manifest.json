@@ -2,6 +2,7 @@
     "domain": "appliance_autonotify",
     "name": "Appliance Auto Notify",
     "after_dependencies": [
+        "ecovacs",
         "energy",
         "frontend",
         "home_connect",
@@ -10,6 +11,7 @@
         "lg_thinq",
         "localthings",
         "miele",
+        "roborock",
         "roomba_plus",
         "smartthings",
         "supernotify"
