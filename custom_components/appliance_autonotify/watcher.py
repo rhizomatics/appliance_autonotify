@@ -630,8 +630,8 @@ class ApplianceWatcher:
         return SUPPORT_PARTIAL if self.beta or not self.profile.tried else SUPPORT_SUPPORTED
 
     def about(self) -> str:
-        """What's known of the appliance and taken of it, at the top of its settings: its make and model, how well
-        it's supported, and what it goes by and does without"""
+        """What's known of the appliance and taken of it, in plain text for the Capabilities section of its settings: its
+        make and model, how well it's supported, and what it goes by and does without"""
         texts = translated(self.hass, ABOUT_TEXTS)
         header = texts["header"] if self.platform else texts["header_plain"]
         lines = [
@@ -641,8 +641,8 @@ class ApplianceWatcher:
                 support=texts[self.support],
             )
         ]
-        lines += [f"- {line}" for line in self._about_lines(texts)]
-        return "\n".join(lines)
+        lines += self._about_lines(texts)
+        return texts["next"].join(lines) + texts["stop"]
 
     def _about_device(self) -> str:
         """The appliance's make and model, as its integration has them, or else its name"""

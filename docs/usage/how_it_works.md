@@ -38,7 +38,7 @@ Each appliance's device has a *Support* sensor, under *Diagnostic*, saying how w
 | Known with gaps | Its integration is known here, but its type of appliance hasn't yet been seen to work through it, as support written from the integration's source alone, or, for a robot vacuum, it lacks something its integration's vacuums are expected to have, see [Capabilities and Quirks](capabilities_and_quirks.md) |
 | Best effort | Its integration isn't known here, so it's handled as well as can be from what its entities report, as a robot vacuum of a make other than Ecovacs or Roborock |
 
-The top of the appliance's settings says the same, with its make and model and what it goes by, see [Settings](../configuration/settings.md).
+The *Capabilities* section of the appliance's settings says the same, with its make and model and what it goes by, see [Settings](../configuration/settings.md).
 
 For the last two, every change of the entities made use of is kept through the appliance's first 3 cycles, and downloaded with its diagnostics. Once the first is over, a repair asks how it went, with where to say so. That is how support gets right, or gets added.
 

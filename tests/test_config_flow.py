@@ -412,10 +412,10 @@ async def test_settings_without_supernotify(hass: HomeAssistant) -> None:
         "program_placeholder": "{program}",
         "start_time_placeholder": "{start_time}",
         "totals_placeholders": "{duration}, {energy}, {cost}",
-        # what's known of it and what it goes by, in a section of its own
-        "about": "**Dishwasher** through home_connect: Supported\n"
-        "- Progress from *sensor.dishwasher_program_progress*\n"
-        "- Time left from *sensor.dishwasher_program_finish_time*",
+        # what's known of it and what it goes by, in a section of its own, whose description is plain text
+        "about": "Dishwasher through home_connect: Supported. "
+        "Progress from “sensor.dishwasher_program_progress”. "
+        "Time left from “sensor.dishwasher_program_finish_time”.",
     }
     # with no Live Activity, there's no title for the program to go in
     assert not {"live_timer", "live_show", "live_step"} & {str(k) for k in schema(result)}
