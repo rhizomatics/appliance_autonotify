@@ -6,7 +6,7 @@ description: The capabilities a robot vacuum can have and the quirks of its inte
 # Capabilities and Quirks
 
 Robot vacuums, even through the same integration, differ in what they report to Home Assistant. A Roborock of most
-models says whether it's still cleaning through a recharge, while a Roborock Q7 or Q10 doesn't. Appliance AutoNotify
+models says whether it's still cleaning through a recharge, while some others don't. Appliance AutoNotify
 goes by what each vacuum has, rather than by a list of models:
 
 - **Capabilities** are what a vacuum can be seen to have from its entities, found for each vacuum as it's set up
@@ -31,18 +31,19 @@ The *Support* sensor, see [Support](how_it_works.md#support), is worked out from
 
 | Support | When |
 | --- | --- |
-| Supported | Its integration has been seen to work, and it has every capability its integration's vacuums are expected to have |
-| Known with gaps | Its integration is known here, but either hasn't yet been seen to work with a real vacuum, or the vacuum lacks a capability its integration's vacuums are expected to have |
+| Supported | Its integration has been seen to work, and it has every capability of the vacuums it was seen to work with, and maybe more |
+| Known with gaps | Its integration is known here, but either hasn't yet been seen to work with a real vacuum, or the vacuum lacks a capability the vacuums it was seen to work with had |
 | Best effort | Its integration isn't known here |
 
-| Integration | Expected capabilities | Quirks |
+| Integration | Capabilities of the vacuums seen to work | Quirks |
 | --- | --- | --- |
-| Roborock | `running_sensor`, `progress`, `faults` | Progress held at 100 |
+| Roborock | `progress` | Progress held at 100 |
 | Ecovacs | — | Docked for a moment as it sets off |
 | Roomba+ (yet to be seen to work, so *Known with gaps* for now) | `progress`, `finish_time` | Progress held at 100 |
 | Any other | — | All of them, to be safe |
 
-So a Roborock Q7 or Q10, without *Cleaning*, its own progress or sensors of faults, is *Known with gaps*. Its first 3
+So a Roborock with its own *Cleaning progress* is *Supported*, whether or not it has *Cleaning* and sensors of faults
+too, while a Roborock Q7, without its own progress, is *Known with gaps*. Its first 3
 cycles are kept for its diagnostics, and a repair asks how the first one went.
 
 ## Quirks

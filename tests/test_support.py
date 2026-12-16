@@ -9,6 +9,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
 from custom_components.appliance_autonotify.const import DOMAIN, VACUUM_SETTLE
+from custom_components.appliance_autonotify.trace import async_ask_feedback, feedback_issue_id
+from tests.ha_testing import MockConfigEntry
 
 from .conftest import add_appliance, mock_supernotify, placeholders, setup_watcher
 from .test_lg_thinq import DISHWASHER_ID, thinq_device
@@ -19,8 +21,6 @@ from .test_watcher import set_state, setup_power_watcher
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
-
-    from tests.ha_testing import MockConfigEntry
 
 
 def support(hass: HomeAssistant, entry: MockConfigEntry) -> str:
@@ -102,3 +102,25 @@ async def test_power_monitored_appliance_settings_say_what_it_goes_by(hass: Home
     entry = await setup_power_watcher(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert placeholders(result)["about"].startswith("**Washer**: Supported\n- Running while *")
+
+
+async def test_roborock_as_seen_to_work_is_supported_and_not_asked_about(hass: HomeAssistant) -> None:
+    """A roborock.vacuum.ss07, the Roborock seen to work, with its own progress and status but neither Cleaning nor
+    sensors of faults, was taken as known with gaps by 1.5.0, traced and asked how it did. It's supported, and the
+    repair asking is removed as it starts (#116)"""
+    device_id, vacuum = add_vacuum(hass, platform="roborock")
+    add_sensor(hass, device_id, "sensor", "cleaning_progress", None, "%", translation_key="clean_percent")
+    add_sensor(hass, device_id, "sensor", "status", "enum", translation_key="status")
+    add_sensor(hass, device_id, "switch", "dust_collection", None, translation_key="dust_collection")
+    hass.states.async_set(vacuum, "docked")
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="Jill", unique_id=device_id, data={"device_id": device_id, "type": "vacuum"}
+    )
+    entry.add_to_hass(hass)
+    async_ask_feedback(hass, entry.entry_id, "Jill", "Roborock", None)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert support(hass, entry) == "supported"
+    assert entry.runtime_data.trace is None
+    assert ir.async_get(hass).async_get_issue(DOMAIN, feedback_issue_id(entry.entry_id)) is None
