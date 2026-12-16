@@ -2,6 +2,7 @@
 ## ✨ Enhancements
 - A robot vacuum's *problem* binary sensor whose key says it's an error, as the Narwal's *Error*, is a sensor of faults: on for 5 minutes, it's told of by its name, such as "Scruffy: Error", and cleared once it's off (#123)
   - Not one for maintenance due, as the Narwal's *Maintenance required*, nor of the dock's own state, as Roborock's *Water shortage*
+- An appliance's settings are tidier: what's known of it, its support and capabilities, is in a collapsed *Capabilities* section rather than at the top, and the note about Supernotify only shows when Supernotify isn't set up
 ## 🐛 Fixes
 - A Roborock without *Cleaning* or sensors of faults, as a roborock.vacuum.ss07, is *Supported* again rather than *Known with gaps*, and no longer has a repair asking how its cleaning went. Only a Roborock without its own *Cleaning progress*, as a Q7, is *Known with gaps*
   - The repair is removed once the fixed version starts

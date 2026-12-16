@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Notifications for {name}",
-                "description": "{about}\n\nEverything here is optional.\n\n{supernotify}",
+                "description": "{supernotify}",
                 "data": {
                     "notify_start": "Notify start",
                     "notify_end": "Notify end",
@@ -148,6 +148,10 @@
                         "data_description": {
                             "live_actions": "Start, update and end the Live Activity with Supernotify's live actions, which take care of opening and closing it, rather than as part of the notifications. It's always quiet, so start and end notifications are sent beside it as chosen above. On by default: switch it off to go back to the Live Activity sent with the notifications, should there be new problems with it."
                         }
+                    },
+                    "capabilities": {
+                        "name": "Capabilities",
+                        "description": "{about}"
                     },
                     "quirks": {
                         "name": "Quirks",

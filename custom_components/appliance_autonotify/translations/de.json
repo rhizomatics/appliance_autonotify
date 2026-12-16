@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Benachrichtigungen für {name}",
-                "description": "{about}\n\nAlles hier ist optional.\n\n{supernotify}",
+                "description": "{supernotify}",
                 "data": {
                     "notify_start": "Start melden",
                     "notify_end": "Ende melden",
@@ -148,6 +148,10 @@
                         "data_description": {
                             "live_actions": "Startet, aktualisiert und beendet die Live-Aktivität mit den Live-Aktionen von Supernotify, die sich um das Öffnen und Schließen kümmern, statt als Teil der Benachrichtigungen. Sie ist immer leise, daher werden Start- und End-Benachrichtigungen wie oben gewählt daneben gesendet. Standardmäßig an: ausschalten, um zur Live-Aktivität mit den Benachrichtigungen zurückzukehren, falls neue Probleme damit auftreten."
                         }
+                    },
+                    "capabilities": {
+                        "name": "Fähigkeiten",
+                        "description": "{about}"
                     },
                     "quirks": {
                         "name": "Eigenheiten",

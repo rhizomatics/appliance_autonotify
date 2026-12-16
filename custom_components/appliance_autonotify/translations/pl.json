@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Powiadomienia dla {name}",
-                "description": "{about}\n\nWszystko tutaj jest opcjonalne.\n\n{supernotify}",
+                "description": "{supernotify}",
                 "data": {
                     "notify_start": "Powiadamiaj o starcie",
                     "notify_end": "Powiadamiaj o zakończeniu",
@@ -148,6 +148,10 @@
                         "data_description": {
                             "live_actions": "Rozpoczyna, aktualizuje i kończy Aktywność na żywo akcjami na żywo Supernotify, które dbają o jej otwarcie i zamknięcie, zamiast jako część powiadomień. Zawsze jest cicha, więc powiadomienia o starcie i końcu są wysyłane obok niej, jak wybrano powyżej. Domyślnie włączone: wyłącz, aby wrócić do Aktywności na żywo wysyłanej z powiadomieniami, gdyby pojawiły się z nią nowe problemy."
                         }
+                    },
+                    "capabilities": {
+                        "name": "Możliwości",
+                        "description": "{about}"
                     },
                     "quirks": {
                         "name": "Osobliwości",

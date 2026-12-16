@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import importlib
+import importlib.util
 from typing import Any
 
 import pytest
@@ -13,6 +15,7 @@ from homeassistant.config_entries import (
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -410,18 +413,37 @@ async def test_settings_without_supernotify(hass: HomeAssistant) -> None:
         "program_placeholder": "{program}",
         "start_time_placeholder": "{start_time}",
         "totals_placeholders": "{duration}, {energy}, {cost}",
-        # what's known of it and what it goes by, at the top
+        # what's known of it and what it goes by, in a section of its own
         "about": "**Dishwasher** through home_connect: Supported\n"
         "- Progress from *sensor.dishwasher_program_progress*\n"
         "- Time left from *sensor.dishwasher_program_finish_time*",
     }
     # with no Live Activity, there's no title for the program to go in
     assert not {"live_timer", "live_show", "live_step"} & {str(k) for k in schema(result)}
-    # everything but whether to notify progress is tucked away in three sections
+    # everything but whether to notify progress is tucked away in sections, its capabilities last, with nothing to
+    # set as yet, and none of them needing to be sent
     sections = {str(k): v for k, v in schema(result).items()}
     for switch in ("notify_start", "notify_end", "maintenance", "notify_progress", "offline_after"):
         assert sections.pop(switch) is not None
-    assert list(sections) == ["start", "end", "notify", "maintenance_items"]
+    assert list(sections) == ["start", "end", "notify", "maintenance_items", "capabilities"]
+    assert list(sections["capabilities"].schema.schema) == []
+    assert isinstance(next(k for k in schema(result) if str(k) == "capabilities"), vol.Optional)
+    # and sent to the frontend as Home Assistant sends any form, a section with no fields being a header and its text
+    # probatio from Home Assistant 2026.10, voluptuous_serialize before
+    to_field_list = (
+        importlib.import_module("probatio").to_field_list
+        if importlib.util.find_spec("probatio")
+        else importlib.import_module("voluptuous_serialize").convert
+    )
+    form = to_field_list(result["data_schema"], custom_serializer=cv.custom_serializer)
+    assert isinstance(form, list)
+    assert {
+        "name": "capabilities",
+        "type": "expandable",
+        "schema": [],
+        "expanded": False,
+        "required": False,
+    }.items() <= next(f for f in form if f["name"] == "capabilities").items()
     assert all(s.options == {"collapsed": True} for s in sections.values())
     assert list(sections["notify"].schema.schema) == ["targets"]
     assert list(sections["end"].schema.schema) == ["end_title", "end_message"]
@@ -467,7 +489,8 @@ async def test_settings_with_supernotify(hass: HomeAssistant) -> None:
     entry = await setup_watcher(hass, appliance, {"start_title": "{name}", "start_message": "{name} is go"})
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert placeholders(result)["supernotify"] == SUPERNOTIFY_PRESENT
+    # nothing to say of Supernotify where it's there
+    assert placeholders(result)["supernotify"] == ""
     assert suggested(result)["start_title"] == "Dishwasher"
     assert suggested(result)["start_message"] == "Dishwasher is go"
     # progress isn't notified until asked for, and the choice isn't hidden away in a section
@@ -484,6 +507,7 @@ async def test_settings_with_supernotify(hass: HomeAssistant) -> None:
         "end",
         "notify",
         "maintenance_items",
+        "capabilities",
     ]
     switches = {str(k): k.default() for k in schema(result) if k.default is not vol.UNDEFINED}
     assert switches == {
