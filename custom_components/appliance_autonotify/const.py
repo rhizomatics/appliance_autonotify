@@ -923,6 +923,10 @@ CYCLE_STORE_VERSION: Final[int] = 1
 CYCLE_SAVE_DELAY: Final[float] = 1
 # hours after which a cycle kept is too old to carry on from, as when Home Assistant has been off since
 CYCLE_KEPT_HOURS: Final[float] = 24
+# how a cycle's Live Activity was opened, kept with the cycle: through Supernotify's live actions, which tag it their own
+# way, or pushed to phones with the appliance's own tag, which only a clear with that tag closes
+LIVE_VIA_ACTIONS: Final[str] = "actions"
+LIVE_VIA_PUSH: Final[str] = "push"
 # the cycle is over without finishing, so the Live Activity goes without an end notification
 STATES_ABANDONED: Final[tuple[str, ...]] = ("error", "aborting")
 

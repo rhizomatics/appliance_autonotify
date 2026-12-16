@@ -7,7 +7,12 @@
   - Switching off *Past errors reported again* has a vacuum stuck in error told of after 30 seconds rather than 10 minutes
 - Diagnostics list a vacuum's capabilities and quirks
 - See [Capabilities and Quirks](https://appliance-autonotify.rhizomatics.org.uk/usage/capabilities_and_quirks/)
-## 🔧 Changes
+## 🐛 Fixes
+- A Live Activity opened before an upgrade that brought Supernotify's live actions, as from 1.2.0, is now cleared once the live actions have it, rather than left on phones beside theirs and after the end (#107)
+  - The same for any cycle whose Live Activity was opened one way and carried on the other, as when the *Live Activity through Supernotify's live actions* setting is changed part way through
+- Diagnostics give the integration of an appliance through one not known here, and how well it's supported, rather than no integration and *Supported*
+## 🔧 Diagnostics
+- The debug log says when a cycle is carried on from before a restart, and when a cycle is over
 - Roomba+ is now in beta, *Known with gaps* rather than *Best effort*, with its first cycles still kept for its diagnostics, and a new Roomba+ vacuum is offered rather than added by itself
 
 # 1.4.2

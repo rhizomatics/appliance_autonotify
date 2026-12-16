@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
 
+    from .platforms import PlatformProfile
     from .watcher import ApplianceWatcher
 
 # who is notified is nobody's business but the household's
@@ -57,16 +58,22 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             "data": async_redact_data(dict(entry.data), TO_REDACT),
             "options": async_redact_data(dict(entry.options), TO_REDACT),
         },
-        "platform": None
-        if profile is None
-        else {
-            "platform": profile.platform,
-            "name": integration_name(hass, profile.platform),
-            "status": profile.status,
-        },
+        "platform": None if profile is None else _platform(hass, profile, watcher),
         "watcher": None if watcher is None else _watcher(watcher),
         "devices": [_device(hass, device_id) for device_id in device_ids],
         "trace": trace.as_dict(),
+    }
+
+
+def _platform(hass: HomeAssistant, profile: PlatformProfile, watcher: ApplianceWatcher | None) -> dict[str, Any]:
+    """The appliance's integration, as its watcher found it where it's running, which for one not known here isn't
+    in its profile, and how well it's supported"""
+    platform = (watcher.platform if watcher is not None else None) or profile.platform
+    return {
+        "platform": platform,
+        "name": integration_name(hass, platform),
+        "status": profile.status,
+        "support": watcher.support if watcher is not None else None,
     }
 
 
