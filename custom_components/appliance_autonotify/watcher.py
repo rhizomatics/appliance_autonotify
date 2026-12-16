@@ -112,6 +112,8 @@ from .const import (
     LIVE_SHOW_STATE,
     LIVE_TITLE,
     LIVE_TITLE_ROOM,
+    LIVE_VIA_ACTIONS,
+    LIVE_VIA_PUSH,
     MAINTENANCE_ACTION_TITLES,
     MOBILE_ACTION_EVENT,
     MOBILE_APP_PLATFORM,
@@ -299,6 +301,8 @@ class ApplianceWatcher:
         step = int(entry.options.get(CONF_LIVE_STEP, LIVE_DEFAULTS[CONF_LIVE_STEP]))
         self.progress_step: int = step if step in PROGRESS_FINAL_STEPS else PROGRESS_STEP
         self._live_started: bool = False
+        # how this cycle's Live Activity was opened, not known for one kept by a version that didn't keep it
+        self._live_via: str | None = None
         # what the live actions were last given, so an update need only say what has changed
         self._live_fields: dict[str, Any] = {}
         # the state last shown on the Live Activity, so it's brought up to date as the appliance pauses and carries on
@@ -429,7 +433,17 @@ class ApplianceWatcher:
         if (due := _time(kept.get("reminder_due"))) is not None:
             # told straight away if it fell due while Home Assistant was off, once however long that was
             self._remind_at(due, Context())
-        return bool(kept.get("running"))
+        via = kept.get("live_via")
+        self._live_via = via if via in (LIVE_VIA_ACTIONS, LIVE_VIA_PUSH) else None
+        running = bool(kept.get("running"))
+        if running:
+            _LOGGER.debug(
+                "APPLIANCES %s carrying on a cycle kept from before the restart, started %s, Live Activity through %s",
+                self.name,
+                kept.get("started_at"),
+                self._live_via or "not known",
+            )
+        return running
 
     async def async_close_lost(self) -> None:
         """Close the Live Activity of a cycle kept from before Home Assistant restarted that was too old to carry on
@@ -467,6 +481,7 @@ class ApplianceWatcher:
                 "reminders_sent": self._reminders_sent,
                 # the offer to track maintenance, still made by the reminders of the end it was made on
                 "offering": self._offering,
+                "live_via": self._live_via,
                 "phase": self._phase_data(),
                 "totals": {
                     "started": _iso(self.cycle_started),
@@ -831,6 +846,7 @@ class ApplianceWatcher:
         self.started_at = dt_util.utcnow()
         # the last cycle's reminders are no use once the next one is under way
         self._stop_reminding()
+        self._live_via = LIVE_VIA_ACTIONS if self._live_actions else LIVE_VIA_PUSH
         self._save()
         async with self._sending:
             self._stop_live()
@@ -972,6 +988,7 @@ class ApplianceWatcher:
         title = self._text(CONF_END_TITLE, DEFAULT_TITLE)
         message = self._text(CONF_END_MESSAGE, self._texts[TEXT_END])
         notify = finished and self.notify_end
+        _LOGGER.debug("APPLIANCES %s cycle over, finished: %s, notified: %s", self.name, finished, notify)
         self._save()
         if self.trace is not None and self.trace.async_cycle_ended(finished):
             async_ask_feedback(
@@ -1007,6 +1024,7 @@ class ApplianceWatcher:
                     end |= {"title": title, "message": message}
                 await self._live_action("live_end", end, context)
                 self._live_started = False
+                await self._clear_pushed_live(context)
             else:
                 # closing the Live Activity is not a notification in itself, so the end is told separately
                 await self._supernotify(
@@ -1452,6 +1470,27 @@ class ApplianceWatcher:
             start["target"] = target
         self._live_started = await self._live_action("live_start", start, context)
         self._live_fields = fields if self._live_started else {}
+        if self._live_started:
+            await self._clear_pushed_live(context)
+
+    async def _clear_pushed_live(self, context: Context) -> None:
+        """Clear the Live Activity pushed to phones with the appliance's own tag, where this cycle's was opened that way
+        or may have been, now the live actions have it, as when the cycle began before an upgrade that brought them,
+        which otherwise stays on phones beside theirs, and after it (#107)"""
+        if self._live_via == LIVE_VIA_ACTIONS:
+            return
+        _LOGGER.debug("APPLIANCES %s clearing a Live Activity pushed with its own tag", self.name)
+        self._live_via = LIVE_VIA_ACTIONS
+        self._save()
+        await self._supernotify(
+            self._text(CONF_START_MESSAGE, self._texts[TEXT_START]),
+            self._text(CONF_START_TITLE, DEFAULT_TITLE),
+            context,
+            mobile_only=True,
+            # not dropped as a repeat of the start, which says the same
+            resend=True,
+            extra_data={"mobile_push_notification_tag": self.tag, "mobile_push_clear_notification": True},
+        )
 
     async def _live_action(self, action: str, data: dict[str, Any], context: Context) -> bool:
         try:

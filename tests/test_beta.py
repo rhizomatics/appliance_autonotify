@@ -116,7 +116,12 @@ async def test_first_cycles_traced_and_feedback_asked_for_once(hass: HomeAssista
     assert issues.async_get_issue(DOMAIN, issue_id) is None
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert diagnostics["platform"] == {"platform": "home_connect", "name": "home_connect", "status": "beta"}
+    assert diagnostics["platform"] == {
+        "platform": "home_connect",
+        "name": "home_connect",
+        "status": "beta",
+        "support": "partial",
+    }
     assert diagnostics["trace"]["cycles_ended"] == TRACE_CYCLES
     assert diagnostics["watcher"]["cycle_entity_id"] == appliance.cycle
     [device] = diagnostics["devices"]

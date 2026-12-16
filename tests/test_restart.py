@@ -18,6 +18,7 @@ from custom_components.appliance_autonotify.const import (
 from tests.ha_testing import MockConfigEntry
 
 from .conftest import add_appliance, mock_supernotify, setup_watcher
+from .test_live_actions import mock_live
 from .test_vacuum import add_vacuum, setup_vacuum
 from .test_watcher import PIZZA, ended, pass_time, set_state, set_temperature, setup_power_watcher, start_oven
 
@@ -511,3 +512,81 @@ async def test_oven_warming_up_through_a_restart(hass: HomeAssistant, freezer: F
     # and told once up to heat
     await set_temperature(hass, cavity, "201")
     assert messages(calls)[told + 1 :] == ["Oven is pre-heated", f"{PIZZA}, 201°C"]
+
+
+async def test_live_activity_pushed_before_an_upgrade_cleared_once_live_actions_have_it(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """A Narwal cleaning since before an upgrade that brought the live actions, whose Live Activity was pushed to
+    phones with the appliance's own tag, which the live actions' own one doesn't replace. It's cleared as theirs
+    starts, rather than left on phones beside it and after the end, the once (#107)"""
+    device_id, vacuum = add_vacuum(hass, platform="narwal")
+    notified = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    entry = await setup_vacuum(hass, device_id, notify_end=False)
+    await set_state(hass, vacuum, "cleaning")
+    assert entry.runtime_data._live_via == "push"
+
+    # upgraded, with Supernotify's live actions now there, and restarted mid-cleaning
+    live = mock_live(hass)
+    del notified[:]
+    await restart(hass, entry, freezer)
+    assert entry.runtime_data.running
+    await set_state(hass, vacuum, "paused")
+    await wait(hass, freezer, 600)
+
+    assert [c.service for c in live] == ["live_start"]
+    [cleared] = notified
+    assert cleared.data["extra_data"] == {
+        "mobile_push_notification_tag": f"appliance_{entry.entry_id}",
+        "mobile_push_clear_notification": True,
+    }
+
+    await set_state(hass, vacuum, "cleaning")
+    await wait(hass, freezer, 600)
+    await set_state(hass, vacuum, "docked")
+    await wait(hass, freezer, VACUUM_SETTLE)
+    assert [c.service for c in live][-1] == "live_end"
+    assert len(notified) == 1
+
+
+async def test_live_activity_pushed_before_an_upgrade_cleared_at_the_end(
+    hass: HomeAssistant, hass_storage: dict[str, Any], freezer: FrozenDateTimeFactory
+) -> None:
+    """Over with nothing sent through the live actions since the restart, so cleared as the cycle ends (#107)"""
+    notified = mock_supernotify(hass)
+    live = mock_live(hass)
+    hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
+    entry = await setup_kept_power_watcher(
+        hass, hass_storage, timedelta(minutes=30), {"live_actions": True, "notify_end": False}, live_via="push"
+    )
+    assert entry.runtime_data.running
+    await wait(hass, freezer, 120)
+
+    assert [c.service for c in live] == ["live_end"]
+    assert [c.data["extra_data"].get("mobile_push_notification_tag") for c in notified] == ["appliance_washer"]
+
+
+async def test_live_activity_through_live_actions_not_cleared_again(
+    hass: HomeAssistant, hass_storage: dict[str, Any], freezer: FrozenDateTimeFactory
+) -> None:
+    """Kept as opened through the live actions, so nothing pushed to clear"""
+    notified = mock_supernotify(hass)
+    mock_live(hass)
+    hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
+    await setup_kept_power_watcher(
+        hass, hass_storage, timedelta(minutes=30), {"live_actions": True, "notify_end": False}, live_via="actions"
+    )
+    await wait(hass, freezer, 120)
+    assert notified == []
+
+
+async def test_how_the_live_activity_was_opened_kept(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    calls = mock_supernotify(hass)
+    hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
+    entry = await setup_power_watcher(hass)
+    await set_state(hass, POWER, "500")
+    await wait(hass, freezer, 60)
+    assert calls
+    await restart(hass, entry, freezer)
+    assert entry.runtime_data._live_via == "push"
