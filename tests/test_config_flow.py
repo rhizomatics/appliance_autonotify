@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import importlib
-import importlib.util
 from typing import Any
 
 import pytest
@@ -11,13 +9,14 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigEntryDisabler,
     ConfigFlowResult,
+    OptionsFlowManager,
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
-from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.data_entry_flow import FlowManagerIndexView
 from homeassistant.setup import async_setup_component
 
 from custom_components.appliance_autonotify.compat import vol
@@ -429,13 +428,9 @@ async def test_settings_without_supernotify(hass: HomeAssistant) -> None:
     assert list(sections["capabilities"].schema.schema) == []
     assert isinstance(next(k for k in schema(result) if str(k) == "capabilities"), vol.Optional)
     # and sent to the frontend as Home Assistant sends any form, a section with no fields being a header and its text
-    # probatio from Home Assistant 2026.10, voluptuous_serialize before
-    to_field_list = (
-        importlib.import_module("probatio").to_field_list
-        if importlib.util.find_spec("probatio")
-        else importlib.import_module("voluptuous_serialize").convert
-    )
-    form = to_field_list(result["data_schema"], custom_serializer=cv.custom_serializer)
+    # through Home Assistant's own view, with whichever library its release serializes with
+    view: FlowManagerIndexView[OptionsFlowManager, ConfigFlowResult] = FlowManagerIndexView(hass.config_entries.options)
+    form = view._prepare_result_json(result)["data_schema"]
     assert isinstance(form, list)
     assert {
         "name": "capabilities",
