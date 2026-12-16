@@ -626,7 +626,7 @@ class ApplianceWatcher:
         integration not known here at all"""
         if self.profile is GENERIC:
             return SUPPORT_BEST_EFFORT
-        return SUPPORT_PARTIAL if self.beta else SUPPORT_SUPPORTED
+        return SUPPORT_PARTIAL if self.beta or not self.profile.tried else SUPPORT_SUPPORTED
 
     def about(self) -> str:
         """What's known of the appliance and taken of it, at the top of its settings: its make and model, how well

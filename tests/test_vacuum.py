@@ -24,6 +24,7 @@ from custom_components.appliance_autonotify.const import (
     VACUUM_SETTLE,
 )
 from custom_components.appliance_autonotify.diagnostics import async_get_config_entry_diagnostics
+from custom_components.appliance_autonotify.discovery import appliance_beta
 from tests.ha_testing import MockConfigEntry, async_fire_time_changed, async_mock_service
 
 from .conftest import mock_supernotify, placeholders, schema
@@ -1360,3 +1361,15 @@ async def test_vacuum_of_an_unknown_integration_in_diagnostics(hass: HomeAssista
         "status": "supported",
         "support": "best_effort",
     }
+
+
+async def test_roomba_plus_yet_to_be_tried_is_known_with_gaps(hass: HomeAssistant) -> None:
+    """Written from its source, so traced through its first cycles and asked about, while still set up by itself as
+    one in beta isn't, and expected to have its progress and estimated end, which a Roomba 980 hasn't"""
+    device_id, *_ = add_roomba_plus(hass)
+    mock_supernotify(hass)
+    entry = await setup_vacuum(hass, device_id)
+    assert not appliance_beta(hass, device_id)
+    assert entry.runtime_data.support == "partial"
+    assert entry.runtime_data.trace is not None
+    assert entry.runtime_data.profile.expects <= entry.runtime_data.capabilities
