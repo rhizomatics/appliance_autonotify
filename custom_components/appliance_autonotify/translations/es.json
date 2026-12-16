@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Notificaciones de {name}",
-                "description": "{about}\n\nTodo aquí es opcional.\n\n{supernotify}",
+                "description": "{supernotify}",
                 "data": {
                     "notify_start": "Avisar del inicio",
                     "notify_end": "Avisar del fin",
@@ -148,6 +148,10 @@
                         "data_description": {
                             "live_actions": "Inicia, actualiza y termina la Actividad en vivo con las acciones en vivo de Supernotify, que se encargan de abrirla y cerrarla, en lugar de como parte de las notificaciones. Siempre es silenciosa, así que las notificaciones de inicio y fin se envían junto a ella según lo elegido arriba. Activado por defecto: desactívalo para volver a la Actividad en vivo enviada con las notificaciones, si surgen nuevos problemas con ella."
                         }
+                    },
+                    "capabilities": {
+                        "name": "Capacidades",
+                        "description": "{about}"
                     },
                     "quirks": {
                         "name": "Peculiaridades",

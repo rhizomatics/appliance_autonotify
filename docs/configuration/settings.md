@@ -6,7 +6,7 @@ description: All of the ways to tune AutoNotify if the automatic settings don't 
 
 Nothing needs changing for notifications to work. Each appliance on the integration's page has settings.
 
-At the top of them is what's known of the appliance: its make and model, how well it's supported, see [Support](../usage/how_it_works.md#support), and what it goes by and does without, such as a robot vacuum with no mop or water tank being taken not to go back to its dock part way through, or one with no sensors of faults having none notified. It's worked out afresh each time, so it says what's being done now, and why a setting might be worth changing:
+Last of them, in a collapsed *Capabilities* section, is what's known of the appliance: its make and model, how well it's supported, see [Support](../usage/how_it_works.md#support), and what it goes by and does without, such as a robot vacuum with no mop or water tank being taken not to go back to its dock part way through, or one with no sensors of faults having none notified. It's worked out afresh each time, so it says what's being done now, and why a setting might be worth changing:
 
 > **Roborock roborock.vacuum.ss07** through roborock: Supported
 >

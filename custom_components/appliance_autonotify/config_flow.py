@@ -110,6 +110,9 @@ SECTION_NOTIFY = "notify"
 SECTION_ADVANCED = "advanced"
 SECTION_MAINTENANCE = "maintenance_items"
 SECTION_QUIRKS = "quirks"
+# what's known of the appliance and what it goes by, its description only for now, to have switches or values of its
+# own in time
+SECTION_CAPABILITIES = "capabilities"
 
 # a switch or a choice left as it comes isn't a setting either
 DEFAULT_CHOICES: dict[str, Any] = {
@@ -168,6 +171,7 @@ async def settings_schema(
     steps: bool | None = None,
     timer: bool = False,
     quirks: Mapping[str, bool] | None = None,
+    about: bool = False,
 ) -> vol.Schema:
     """The settings of an appliance, with maintenance for one with something to maintain, and the cycles between each
     of the items for its type, as `maintenance` has them"""
@@ -263,13 +267,6 @@ async def settings_schema(
         sections[SECTION_ADVANCED] = {
             vol.Required(CONF_LIVE_ACTIONS, default=LIVE_DEFAULTS[CONF_LIVE_ACTIONS]): BooleanSelector()
         }
-    if quirks:
-        # what its integration does that its entities don't show, each allowed for as its integration is known to,
-        # for anyone who finds otherwise
-        sections[SECTION_QUIRKS] = {
-            vol.Required(f"{CONF_QUIRK_PREFIX}{quirk}", default=default): BooleanSelector()
-            for quirk, default in quirks.items()
-        }
     if maintenance:
         # 0 for an item not to be tracked
         sections[SECTION_MAINTENANCE] = {
@@ -278,12 +275,21 @@ async def settings_schema(
             )
             for key, every in maintenance.items()
         }
+    if about:
+        sections[SECTION_CAPABILITIES] = {}
+    if quirks:
+        # what its integration does that its entities don't show, each allowed for as its integration is known to,
+        # for anyone who finds otherwise
+        sections[SECTION_QUIRKS] = {
+            vol.Required(f"{CONF_QUIRK_PREFIX}{quirk}", default=default): BooleanSelector()
+            for quirk, default in quirks.items()
+        }
     # all tuning, so out of the way until it's wanted
     # the maintenance items and quirks as they come unless changed, so the section needn't be sent
     fields.update({
-        (vol.Optional if name in (SECTION_MAINTENANCE, SECTION_QUIRKS) else vol.Required)(name): section(
-            vol.Schema(contents), {"collapsed": True}
-        )
+        (vol.Optional if name in (SECTION_MAINTENANCE, SECTION_QUIRKS, SECTION_CAPABILITIES) else vol.Required)(
+            name
+        ): section(vol.Schema(contents), {"collapsed": True})
         for name, contents in sections.items()
     })
     return vol.Schema(fields)
@@ -587,6 +593,7 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             steps=self._has_progress() if vacuum else None,
             timer=vacuum and self._has_finish(),
             quirks=self._quirk_defaults() if vacuum else None,
+            about=getattr(self.config_entry, "runtime_data", None) is not None,
         )
         shown = dict(self.config_entry.options)
         # where a tap goes now, so one removed since it was chosen isn't shown, and one picked up since is
@@ -600,7 +607,8 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
             data_schema=self.add_suggested_values_to_schema(schema, sectioned(schema, shown)),
             description_placeholders={
                 "name": name,
-                "supernotify": supernotify_status(self.hass),
+                # only a word where it's missing, there being nothing to say of it otherwise
+                "supernotify": "" if supernotify_available(self.hass) else SUPERNOTIFY_MISSING,
                 # as it's to be typed, which a translation can't say for itself
                 "program_placeholder": PROGRAM_PLACEHOLDER,
                 "start_time_placeholder": START_TIME_PLACEHOLDER,

@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "{name} 的通知",
-                "description": "{about}\n\n这里的所有设置都是可选的。\n\n{supernotify}",
+                "description": "{supernotify}",
                 "data": {
                     "notify_start": "通知开始",
                     "notify_end": "通知结束",
@@ -148,6 +148,10 @@
                         "data_description": {
                             "live_actions": "用 Supernotify 的实时操作开始、更新和结束实时活动，由它负责打开和关闭，而不是作为通知的一部分。它始终静音，因此开始和结束通知会按上面的选择在它旁边发送。默认开启：如果它出现新的问题，可关闭以恢复随通知发送的实时活动。"
                         }
+                    },
+                    "capabilities": {
+                        "name": "功能",
+                        "description": "{about}"
                     },
                     "quirks": {
                         "name": "特殊行为",

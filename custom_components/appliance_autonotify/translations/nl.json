@@ -58,7 +58,7 @@
             },
             "settings": {
                 "title": "Meldingen voor {name}",
-                "description": "{about}\n\nAlles hier is optioneel.\n\n{supernotify}",
+                "description": "{supernotify}",
                 "data": {
                     "notify_start": "Start melden",
                     "notify_end": "Einde melden",
@@ -148,6 +148,10 @@
                         "data_description": {
                             "live_actions": "Start, werk bij en beëindig de Live Activity met de live-acties van Supernotify, die het openen en sluiten regelen, in plaats van als deel van de meldingen. Hij is altijd stil, dus start- en eindmeldingen worden ernaast verzonden zoals hierboven gekozen. Standaard aan: zet het uit om terug te gaan naar de Live Activity die met de meldingen wordt verzonden, mochten er nieuwe problemen mee zijn."
                         }
+                    },
+                    "capabilities": {
+                        "name": "Mogelijkheden",
+                        "description": "{about}"
                     },
                     "quirks": {
                         "name": "Eigenaardigheden",
