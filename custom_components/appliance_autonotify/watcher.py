@@ -211,7 +211,7 @@ from .discovery import companions, cycle_entities, device_type, integration_name
 from .maintenance import DATA_MAINTENANCE, MaintenanceItem, MaintenanceTracker, maintenance_items, translated
 from .platforms import GENERIC, PlatformProfile, profile_for
 from .repairs import async_forget_no_targets, async_report_no_targets
-from .supernotify_api import deliveries_by_transport, live_actions_available, supernotify_available
+from .supernotify_api import deliveries_by_transport, live_actions_available, source_available, supernotify_available
 from .totals import (
     CycleTotals,
     counts_program,
@@ -1466,6 +1466,20 @@ class ApplianceWatcher:
         device = own[0] if own else source_device(self.hass, self.entry)
         return {"tracker_device_id": device.id} if device is not None else {"tracker_id": self.tag}
 
+    def _source_entity_id(self) -> str | None:
+        """The entity that best stands for the appliance: what says it's running"""
+        return self.cycle_entity_id or self.fallback_cycle_entity_id
+
+    def _source(self) -> dict[str, Any]:
+        """What sent a notification or started a Live Activity, and what it's about, as Supernotify keeps in its
+        archive and `live_status`, and gives its conditions, from v2.22.0, and never sends on to a phone"""
+        if not source_available(self.hass):
+            return {}
+        source: dict[str, str] = {"integration": DOMAIN, "name": self.name}
+        if entity_id := self._source_entity_id():
+            source["entity_id"] = entity_id
+        return {"source": source}
+
     async def _tell_live_action(self, title: str, message: str, data: dict[str, Any], context: Context) -> None:
         """The Live Activity as it is now, through Supernotify's live actions, started if it's yet to be this cycle,
         from what the mobile app would otherwise have been sent"""
@@ -1482,7 +1496,7 @@ class ApplianceWatcher:
             if changed and await self._live_action("live_update", self._live_tracker | changed, context):
                 self._live_fields |= changed
             return
-        start = self._live_tracker | fields
+        start = self._live_tracker | fields | self._source()
         if target := self.entry.options.get(CONF_TARGET):
             start["target"] = target
         self._live_started = await self._live_action("live_start", start, context)
@@ -1527,7 +1541,7 @@ class ApplianceWatcher:
         extra_data: dict[str, Any] | None = None,
         actions: list[dict[str, str]] | None = None,
     ) -> None:
-        data: dict[str, Any] = {"message": message, "title": title}
+        data: dict[str, Any] = {"message": message, "title": title} | self._source()
         if actions:
             data["actions"] = actions
         if resend:
@@ -2104,6 +2118,10 @@ class PowerWatcher(ApplianceWatcher):
     def _health_entity_ids(self) -> list[str]:
         """Its power sensor, which goes unavailable with the smart plug"""
         return [self.power_entity_id]
+
+    def _source_entity_id(self) -> str | None:
+        """Its power sensor, all it's known by"""
+        return self.power_entity_id
 
     def _totals_device_id(self) -> str | None:
         """The smart plug's device, whose energy meter tells what a cycle used"""

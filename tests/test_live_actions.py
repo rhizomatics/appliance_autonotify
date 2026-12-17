@@ -13,7 +13,7 @@ from homeassistant.helpers import device_registry as dr
 
 from custom_components.appliance_autonotify.compat import LINKED_DEVICES
 
-from .conftest import FakeAppliance, add_appliance, mock_supernotify, schema, setup_watcher
+from .conftest import FakeAppliance, add_appliance, mock_supernotify, schema, setup_watcher, supernotify_version
 
 # shared with Supernotify, whose tests check it accepts these calls and what it sends phones for them
 LIVE_CALLS: dict[str, list[dict[str, Any]]] = yaml.safe_load(
@@ -299,6 +299,8 @@ def _shape(steps: list[dict[str, Any]]) -> tuple[list[str], dict[str, set[str]]]
 async def test_calls_have_the_shape_shared_with_supernotify(
     hass: HomeAssistant, cycle: str, finish_time: str | None, progress: str | None, finished: bool, notify_end: bool
 ) -> None:
+    # as the Supernotify that takes a source, so that's checked too
+    supernotify_version(hass, "2.22.0")
     appliance, _notified, live = await _setup(hass, {"dashboard": None, "notify_end": notify_end})
     expected_actions, expected_fields = _shape(LIVE_CALLS[cycle])
 
@@ -321,6 +323,7 @@ async def test_calls_have_the_shape_shared_with_supernotify(
     assert ("progress" in updates) is ("progress" in expected_fields["live_update"])
     assert ("message" in fields["live_end"]) is ("message" in expected_fields["live_end"])
     assert ("grace_period" in fields["live_end"]) is ("grace_period" in expected_fields["live_end"])
+    assert "source" in fields["live_start"]
 
 
 def test_shared_calls_kept_in_step_with_supernotify() -> None:
