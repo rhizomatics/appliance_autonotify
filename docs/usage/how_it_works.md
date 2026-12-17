@@ -28,6 +28,12 @@ moved on or finished.
 Pausing and resuming an appliance counts as the same cycle. An appliance that is switched off, like an oven,
 counts as finished.
 
+With Supernotify v2.22.0 or later, each notification, and each Live Activity as it opens, says where it came from, as
+its [source](https://supernotify.rhizomatics.org.uk/latest/usage/notifying/#saying-where-a-notification-came-from): Appliance AutoNotify, the appliance's name, and the entity that says it's running, or for a
+power monitored appliance its power sensor. Supernotify keeps it in its archive and shows it in `live_status`, and a
+scenario or delivery condition can pick out appliance notifications by it, such as
+`{{ notification_source.caller.integration == 'appliance_autonotify' }}`. It's never sent to a phone.
+
 ## Support
 
 Each appliance's device has a *Support* sensor, under *Diagnostic*, saying how well it's supported:
