@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from awesomeversion import AwesomeVersion, AwesomeVersionException
 from homeassistant.core import Context, HomeAssistant, callback
+from homeassistant.loader import IntegrationNotLoaded, async_get_loaded_integration
 
 from .const import SUPERNOTIFY_DOMAIN
+
+# the first Supernotify to take a `source`
+SOURCE_SINCE = AwesomeVersion("2.22.0")
 
 
 @callback
@@ -18,6 +23,17 @@ def supernotify_available(hass: HomeAssistant) -> bool:
 def live_actions_available(hass: HomeAssistant) -> bool:
     """Whether Supernotify has the live actions, from v2.21.0"""
     return hass.services.has_service(SUPERNOTIFY_DOMAIN, "live_start")
+
+
+@callback
+def source_available(hass: HomeAssistant) -> bool:
+    """Whether Supernotify takes a `source`, from v2.22.0. Before that `live_start` refuses one, and `notify` would
+    pass it on to the transports, so it's only sent to a version known to take it"""
+    try:
+        version = async_get_loaded_integration(hass, SUPERNOTIFY_DOMAIN).version
+        return version is not None and version >= SOURCE_SINCE
+    except IntegrationNotLoaded, AwesomeVersionException:
+        return False
 
 
 async def _enquire(hass: HomeAssistant, action: str, context: Context) -> dict[str, Any]:

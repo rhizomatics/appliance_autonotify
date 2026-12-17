@@ -15,7 +15,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from custom_components.appliance_autonotify.const import DOMAIN
-from tests.ha_testing import MockConfigEntry, async_mock_service
+from tests.ha_testing import MockConfigEntry, MockModule, async_mock_service, mock_integration
 
 
 @pytest.fixture(autouse=True)
@@ -156,6 +156,11 @@ def mock_supernotify(hass: HomeAssistant) -> list[ServiceCall]:
         supports_response=SupportsResponse.ONLY,
     )
     return async_mock_service(hass, "supernotify", "notify")
+
+
+def supernotify_version(hass: HomeAssistant, version: str) -> None:
+    """Supernotify loaded, as a custom integration of this version"""
+    mock_integration(hass, MockModule("supernotify", partial_manifest={"version": version}), built_in=False)
 
 
 async def setup_watcher(
