@@ -1,4 +1,4 @@
-# 1.6.0
+# 1.5.2
 ## ✨ Enhancements
 - With Supernotify v2.22.0 or later, notifications and the start of each Live Activity say where they came from, as Supernotify's new `source`: Appliance AutoNotify, the appliance's name and the entity that says it's running, or the power sensor of a power monitored appliance
   - Supernotify keeps it in its archive, shows it in `live_status`, and gives it to conditions as `notification_source`, so a scenario can pick out appliance notifications without matching their text
