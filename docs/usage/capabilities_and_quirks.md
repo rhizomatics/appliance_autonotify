@@ -1,18 +1,22 @@
 ---
 icon: material/tune-variant
-description: The capabilities a robot vacuum can have and the quirks of its integration, how they decide its support level, and how to switch a quirk off.
+description: What each integration really reports for robot vacuums and kitchen appliances, its quirks, and how Appliance AutoNotify allows for them. Useful for your own automations and dashboard cards too.
 ---
 
 # Capabilities and Quirks
 
-Robot vacuums, even through the same integration, differ in what they report to Home Assistant. A Roborock of most
-models says whether it's still cleaning through a recharge, while some others don't. Appliance AutoNotify
-goes by what each vacuum has, rather than by a list of models:
+Appliances differ in what they report to Home Assistant, even through the same integration. A Roborock of most
+models says whether it's still cleaning through a recharge, while some others don't. This page records what's been
+learned about each integration, from real appliances and from the integrations' source:
 
-- **Capabilities** are what a vacuum can be seen to have from its entities, found for each vacuum as it's set up
-- **Quirks** are things its integration does that its entities don't show, each with a workaround here
+- **Capabilities** are what an appliance can be seen to have from its entities
+- **Quirks** are things its integration does that its entities don't show
 
-Both are in the vacuum's diagnostics, under `watcher`, as `capabilities` and `quirks`.
+[By integration](#by-integration) is written in plain Home Assistant terms, for anyone building their own
+notifications, automations or dashboard cards, such as
+[Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards). The rest of the page
+is how Appliance AutoNotify uses it for robot vacuums, which it goes by what each vacuum has, rather than by a list of
+models. A vacuum's capabilities and quirks are in its diagnostics, under `watcher`, as `capabilities` and `quirks`.
 
 ## Capabilities
 
@@ -64,3 +68,78 @@ integration in later releases.
 If you find your integration doesn't have a quirk, or has one not listed here, please
 [raise an issue](https://github.com/rhizomatics/appliance_autonotify/issues) with the vacuum's diagnostics, so its
 defaults can be put right for everyone.
+
+## By integration
+
+What each integration has been found to report, and how it's known: **seen** on a real appliance, or **source**, read
+from the integration's code without one to try. The issues linked have the details. Entity names are as Home Assistant
+shows them in English, with their translation keys, which stay the same in every language, in brackets.
+
+### Robot vacuums
+
+#### Roborock
+
+Seen on a `roborock.vacuum.ss07`, which has *Status* and *Cleaning progress* but neither *Cleaning* nor the error
+sensors; the statuses were checked in Home Assistant's own Roborock source, as of 2026.12
+([#108](https://github.com/rhizomatics/appliance_autonotify/issues/108)).
+
+| What | How it behaves | Known |
+| --- | --- | --- |
+| *Status* (`status`) | Most models. Tells a trip back to wash the mop (`going_to_wash_the_mop`, then `washing_the_mop` on the dock) from going home (`returning_home`, `docking`). Going home doesn't say whether the cleaning is over or it's going to recharge and carry on. `emptying_the_bin` usually comes after a run | Source, and seen |
+| Q7 and Q10 status | A Q7 has its own `q7_status`, with only `docking` for any return, then `mop_cleaning` and `mop_airdrying`. A Q10 has `status` with fewer values: `returning_home`, `emptying_the_bin`, `charging`, and none for washing a mop. Neither can say why it went back | Source |
+| *Cleaning* (`in_cleaning`) | A running binary sensor that comes on as it sets off, stays on through a recharge part way through, and goes off only once the cleaning is over: the best end signal there is. Not every model has it: the `ss07`, Q7 and Q10 don't | Source |
+| *Cleaning progress* (`clean_percent`) | Stays at 100 from the cleaning before until a moment after it sets off, so 100 at the start isn't the end | Seen |
+| *Vacuum error* (`vacuum_error`), *Dock error* (`dock_error`) | Say what's wrong, such as "No dustbin". Only on some models | Source |
+| Dock problems | `problem` binary sensors of the dock's own state, such as *Water shortage* (`water_shortage`), `dirty_box_full` and `clean_fluid_empty`, on models that also have *Dock error* ([#123](https://github.com/rhizomatics/appliance_autonotify/issues/123)) | Source |
+| *Dust collection*, *Empty dustbin* | The dock emptying the bin, once the cleaning is over, not a trip back part way through | Seen |
+| Dock, water boxes | The dock is a device of its own; clean and dirty water boxes are signs of a mop, so of trips back to wash it | Source |
+| *Cleaning time* (`cleaning_time`), *Cleaning area* (`cleaning_area`), *Current room* (`current_room`), *Cleaning mode* (`cleaning_mode`), map (`map`) | What the cleaning has done and how. The map is an image, not a camera | Seen |
+
+#### Ecovacs
+
+| What | How it behaves | Known |
+| --- | --- | --- |
+| Docked as it leaves | Reported `docked` within a second of most times it sets off, as each time it sets off again after washing its mop, and stays `docked` while it cleans, until it's back to wash its mop | Seen |
+| Paused once back | Reported `paused` a minute or two after it's back on its dock, which isn't setting off again | Seen |
+| Lifespans and their reset buttons | A sensor of how much life each part has left, with a button to reset it, its key the part's with `reset_` before it | Seen |
+
+#### Roomba+
+
+From its source ([#114](https://github.com/rhizomatics/appliance_autonotify/issues/114)), not yet tried on a Roomba with both entities. A Roomba 980 has neither *Mission – Progress* nor *Mission – Estimated end*.
+
+| What | How it behaves | Known |
+| --- | --- | --- |
+| *Mission – Progress* | Held at 100 from the mission before until it has set off | Source |
+| *Mission – Estimated end* | When it will be done, for a countdown | Source |
+| *Status* | `docking_mid_mission` and `charging_mid_mission` are a recharge part way through. `running` says no more than that it's cleaning | Source |
+| *Map learning* | Can reach 100% part way through a cleaning, so isn't a sign of the end | Source |
+
+#### Narwal
+
+Seen on a Freo 20 with `narwal` 1.0.12 ([#107](https://github.com/rhizomatics/appliance_autonotify/issues/107)).
+
+| What | How it behaves | Known |
+| --- | --- | --- |
+| Trips back part way through | Don't show at all. Through a vacuum-and-mop run that went back to wash its mop, the vacuum stays `cleaning`, apart from pauses of a few seconds, *Docked* stays off and charging stays `not_charging`. A run looks like one unbroken cleaning, which is what's wanted for its end | Seen |
+| *Error* (`error`) | A problem binary sensor, on while there's an error, that can't say what. Errors of a few seconds are common, as when it catches on the edge of a mat and pauses | Seen |
+| Stuck and given up | Paused, then after an hour `idle`, away from its dock | Seen |
+| *Last clean result* (`last_clean_result`) | No use as an end signal: it stayed `normal_end` through a run it gave up on, and a run that ends as the one before shows no change in Home Assistant | Seen |
+| *Remaining time* (`remaining_time`) | `unknown` while cleaning, `unavailable` docked: no countdown | Seen |
+| *Mop strength*, *Mopping humidity* (`water`) | Signs of a mop | Seen |
+| *Maintenance required*, *Replacement required* | Maintenance due, not a fault of the cleaning | Seen |
+
+### Kitchen appliances, washers and dryers
+
+See [How it works](how_it_works.md) for the integrations and how an appliance is found.
+
+| Integration | How it behaves | Known |
+| --- | --- | --- |
+| Home Connect | An oven started with its own knobs or buttons often leaves *Setpoint temperature* unavailable for the whole cycle, and many ovens send *Pre-heat finished* only now and then, or never ([Kitchen appliances](kitchen_appliances.md)). A dishwasher reports no program phase. Programs are keys such as `dishcare_dishwasher_program_eco_50`, which Home Assistant translates when it shows them | Seen |
+| Home Connect Local | Reports a dishwasher's program phase, such as *Main wash*, under its own entity names, such as `sensor_operation_state` | Seen |
+| LG ThinQ | One state says both that it's running and what it's doing, such as *Rinsing*. No progress: it has to be worked out from the time the cycle takes and the time left | Source |
+| Miele | Every appliance has the same status, a fridge's as much as a washer's, so only one with a program phase has a cycle. `in_use` is running. No progress: worked out from the time taken and the time left | Source |
+| SmartThings and LocalThings | The same Samsung appliance through both shares its `id`, one through the cloud and the other on the local network | Seen |
+
+Found something about your integration that isn't here, or is wrong? Please
+[raise an issue](https://github.com/rhizomatics/appliance_autonotify/issues), with the appliance's diagnostics if you
+use Appliance AutoNotify, or what you saw in its history if not.
