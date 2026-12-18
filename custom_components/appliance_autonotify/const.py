@@ -789,8 +789,29 @@ VACUUM_ROOM_KEYS: Final[tuple[str, ...]] = ("current_room",)
 # translation keys of an image of a vacuum's map, as Roborock's is
 VACUUM_MAP_KEYS: Final[tuple[str, ...]] = ("map",)
 # cards from the Marketplace the appliance dashboard makes use of where they're installed, by the file each is loaded
-# from as a dashboard resource: Vacuum Card (denysdovhan/vacuum-card) as a vacuum's main card
-CUSTOM_CARDS: Final[dict[str, str]] = {"vacuum-card": "vacuum-card.js"}
+# from as a dashboard resource, which is how they're told apart from others of the same element name:
+# - Vacuum Card (denysdovhan/vacuum-card) as a vacuum's main card
+# - Dreame Vacuum Map Card (noambergauz/dreame-vacuum-map-card) as a Dreame vacuum's, ahead of Vacuum Card
+# - Animated Appliance & Energy Cards (skyrotter/ha-appliance-electromenager-cards) as a power monitored washer's,
+#   dryer's, washer-dryer's, dishwasher's or oven's
+CARD_VACUUM: Final[str] = "vacuum-card"
+CARD_DREAME: Final[str] = "dreame-vacuum-map-card"
+CARD_ELECTROMENAGER: Final[str] = "electromenager-cards"
+CUSTOM_CARDS: Final[dict[str, str]] = {
+    CARD_VACUUM: "vacuum-card.js",
+    CARD_DREAME: "dreame-vacuum-map-card.js",
+    CARD_ELECTROMENAGER: "ha-appliance-electromenager-cards.js",
+}
+# the integration of Dreame's robot vacuums (Tasshack/dreame-vacuum), whose map the Dreame card shows
+DREAME_PLATFORM: Final[str] = "dreame_vacuum"
+# the Animated Appliance card of each type of power monitored appliance it draws
+ELECTROMENAGER_CARDS: Final[dict[str, str]] = {
+    "washer": "appliance-washer-card",
+    "dryer": "appliance-dryer-card",
+    "washer_dryer": "appliance-washer-dryer-card",
+    "dishwasher": "appliance-dishwasher-card",
+    "oven": "appliance-oven-card",
+}
 # sensors of what's wrong with the vacuum or its dock, by translation key, as Roborock has them
 VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
 # or a problem binary sensor whose translation key says it's an error, on while there is one, as the Narwal's Error,
