@@ -1,21 +1,30 @@
-# 1.5.2
+# 1.6.0
 ## ✨ Enhancements
 - With Supernotify v2.22.0 or later, notifications and the start of each Live Activity say where they came from, as Supernotify's new `source`: Appliance AutoNotify, the appliance's name and the entity that says it's running, or the power sensor of a power monitored appliance
   - Supernotify keeps it in its archive, shows it in `live_status`, and gives it to conditions as `notification_source`, so a scenario can pick out appliance notifications without matching their text
   - Never sent with an older Supernotify, which would refuse it on a Live Activity, or pass it on to the transports
   - See [Saying Where a Notification Came From](https://supernotify.rhizomatics.org.uk/latest/usage/notifying/#saying-where-a-notification-came-from)
-- Closing notification now defaults to a useful summary of time taken, floor space cleaned, energy used etc where these are available. Can be modified using the notification template.
-- Appliance dashboards now automatically use the lovely [Animated Appliances](https://github.com/skyrotter/ha-appliance-electromenager-cards) card icons if installed
-  - Additional fallback now for Dreame vacuums to use the [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card), and [Vacuum Card](https://github.com/denysdovhan/vacuum-card) will continue to be used if  Animated Appliances not installed
+- The end notification now has a summary of the cycle by default: the time taken, floor space cleaned, energy used and its cost, each where the appliance reports it (#121)
+  - The new `{area}` placeholder gives a robot vacuum's floor space cleaned, in m² or ft² as Home Assistant's unit system has it
+  - Only in the end notification, not on the Live Activity as it closes
+  - An end message you've already changed is kept as it is. See [the FAQ](https://appliance-autonotify.rhizomatics.org.uk/help/faqs/#why-is-the-summary-in-the-end-notification-wrong-for-my-appliance) for changing the summary
+- Appliance dashboards now automatically use the lovely [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) where installed, for washers, dryers, washer-dryers, dishwashers, ovens and robot vacuums
+  - Both for appliances with a power monitor, and those reported through their own integration, such as a Home Connect dishwasher, with its program, time left and progress, or oven, with its temperature and what it's set to
+  - Today's energy and its cost, at the price set on the *Energy* dashboard, and what the last cycle came to
+  - Without them, Dreame vacuums use the [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card), and other vacuums [Vacuum Card](https://github.com/denysdovhan/vacuum-card), as before
+- Every appliance's dashboard tab is laid out alike: the main card at the top, with the maintenance list beside it where there is one and *Activity*, then the appliance's entities. A robot vacuum's map is no longer shown, other than by the Dreame card (#135)
+## 🐛 Fixes
+- A browser now always loads the latest dashboard after an upgrade, rather than a cached one, even between betas of the same version
+- The *Capabilities* section of an appliance's settings is in plain sentences, since Home Assistant showed its formatting as asterisks and dashes on one line (#128)
 ## 📚 Documentation
-- A [Capabilities and Quirks](https://appliance-autonotify.rhizomatics.org.uk/usage/capabilities_and_quirks/) page records what's discovered on appliance oddities, so far focusing on robot vacuums. Intended as a resource for anyone automating with this appliances, contributions welcome.
-- New FAQs on Live Activities and closing summary changes
+- A [Capabilities and Quirks](https://appliance-autonotify.rhizomatics.org.uk/usage/capabilities_and_quirks/) page records what's been found about how each integration's appliances really behave, for robot vacuums (Roborock, Ecovacs, Roomba+, Narwal) and kitchen appliances, washers and dryers (Home Connect, Home Connect Local, LG ThinQ, Miele, SmartThings). Intended as a resource for anyone automating these appliances or building cards for them, and contributions are welcome
+- New FAQs on Live Activities and on changing the end notification's summary
 
 # 1.5.1
 ## ✨ Enhancements
 - A robot vacuum's *problem* binary sensor whose key says it's an error, as the Narwal's *Error*, is a sensor of faults: on for 5 minutes, it's told of by its name, such as "Scruffy: Error", and cleared once it's off (#123)
   - Not one for maintenance due, as the Narwal's *Maintenance required*, nor of the dock's own state, as Roborock's *Water shortage*
-- An appliance's settings are tidier: what's known of it, its support and capabilities, is in a collapsed *Capabilities* section rather than at the top, as plain sentences since Home Assistant shows a section's text without formatting, and the note about Supernotify only shows when Supernotify isn't set up
+- An appliance's settings are tidier: what's known of it, its support and capabilities, is in a collapsed *Capabilities* section rather than at the top, and the note about Supernotify only shows when Supernotify isn't set up
 ## 🐛 Fixes
 - A Roborock without *Cleaning* or sensors of faults, as a roborock.vacuum.ss07, is *Supported* again rather than *Known with gaps*, and no longer has a repair asking how its cleaning went. Only a Roborock without its own *Cleaning progress*, as a Q7, is *Known with gaps*
   - The repair is removed once the fixed version starts
