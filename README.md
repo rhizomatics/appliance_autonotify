@@ -57,9 +57,8 @@ See the [Usage](docs/usage/index.md) for more information on different categorie
 !!! tip "Works well with"
     Appliance AutoNotify's own dashboard gives each appliance a tab, and uses these dashboard cards from the Marketplace where they're installed, with nothing to set up:
 
-    - [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards), for an animated washer, dryer, washer-dryer, dishwasher or oven known by its power
-    - [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card), for a Dreame robot vacuum and its map
-    - [Vacuum Card](https://github.com/denysdovhan/vacuum-card), for any other robot vacuum
+    - [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards), first choice, for an animated washer, dryer, washer-dryer, dishwasher, oven or robot vacuum, whether known by its power or from its own integration
+    - without them, [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card) for a Dreame robot vacuum and its map, and [Vacuum Card](https://github.com/denysdovhan/vacuum-card) for any other robot vacuum
 
     See [The Appliance AutoNotify Dashboard](docs/configuration/settings.md#the-appliance-autonotify-dashboard).
 

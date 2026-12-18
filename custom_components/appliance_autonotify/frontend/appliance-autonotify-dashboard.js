@@ -71,6 +71,19 @@ function vacuumCards(hass, vacuum, cards) {
   return { cards: found, shown };
 }
 
+// A card made for the appliance, from the integration, and for a robot vacuum its map below where the card doesn't
+// show it already, as the Animated Appliance card doesn't
+function mainCards(hass, appliance) {
+  const found = [appliance.card.config];
+  const shown = [...appliance.card.shown];
+  const map = appliance.vacuum && (appliance.vacuum.camera || appliance.vacuum.map);
+  if (map && hass.states[map] && !shown.includes(map)) {
+    found.push({ type: "picture-entity", entity: map, show_state: false, show_name: false });
+    shown.push(map);
+  }
+  return { cards: found, shown };
+}
+
 // Shown on every tab, so it is still there, and still true, once the user takes control
 const NOTE = markdown(
   "<small>Built by Appliance AutoNotify each time it opens, so an appliance added gets its tab straight away. " +
@@ -141,7 +154,7 @@ function applianceView(hass, appliance, maintenanceEntity, cards) {
   const states = (appliance.badges || []).filter((id) => hass.states[id]);
   // a card of its own, chosen in strategy.py by its integration or type, or else a robot vacuum's
   const main = appliance.card
-    ? { cards: [appliance.card.config], shown: appliance.card.shown }
+    ? mainCards(hass, appliance)
     : vacuumCards(hass, appliance.vacuum, cards);
   // what's in a badge or the main card isn't repeated as a tile
   const shown = new Set([...states, ...main.shown]);

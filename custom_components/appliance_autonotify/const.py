@@ -792,8 +792,8 @@ VACUUM_MAP_KEYS: Final[tuple[str, ...]] = ("map",)
 # from as a dashboard resource, which is how they're told apart from others of the same element name:
 # - Vacuum Card (denysdovhan/vacuum-card) as a vacuum's main card
 # - Dreame Vacuum Map Card (noambergauz/dreame-vacuum-map-card) as a Dreame vacuum's, ahead of Vacuum Card
-# - Animated Appliance & Energy Cards (skyrotter/ha-appliance-electromenager-cards) as a power monitored washer's,
-#   dryer's, washer-dryer's, dishwasher's or oven's
+# - Animated Appliance & Energy Cards (skyrotter/ha-appliance-electromenager-cards) as a washer's, dryer's,
+#   washer-dryer's, dishwasher's or oven's, whether known by its power or through its integration
 CARD_VACUUM: Final[str] = "vacuum-card"
 CARD_DREAME: Final[str] = "dreame-vacuum-map-card"
 CARD_ELECTROMENAGER: Final[str] = "electromenager-cards"
@@ -804,7 +804,10 @@ CUSTOM_CARDS: Final[dict[str, str]] = {
 }
 # the integration of Dreame's robot vacuums (Tasshack/dreame-vacuum), whose map the Dreame card shows
 DREAME_PLATFORM: Final[str] = "dreame_vacuum"
-# the Animated Appliance card of each type of power monitored appliance it draws
+# the Animated Appliance card of each type of appliance it draws
+# its robot vacuum, first choice for every vacuum where the cards are installed, so the tabs look and work alike, ahead
+# of the Dreame card and Vacuum Card
+ELECTROMENAGER_VACUUM_CARD: Final[str] = "appliance-robot-vacuum-solo-card"
 ELECTROMENAGER_CARDS: Final[dict[str, str]] = {
     "washer": "appliance-washer-card",
     "dryer": "appliance-dryer-card",
