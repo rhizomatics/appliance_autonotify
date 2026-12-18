@@ -6,6 +6,14 @@ description: Where to look and what to check when Appliance AutoNotify doesn't n
 
 # Troubleshooting
 
+## Quirks
+
+Appliances differ a lot in what sensors they offer, what values those sensors offer and other behaviour, even what it appears there's a 'standard' Home Assistant integration for them.
+
+The [Capabilities and Quirks](../usage/capabilities_and_quirks.md) page documents the known ones, and you can switch quirks on or off in the device settings.
+
+![Quirks](../assets/images/quirks.png)
+
 ## Repair Issues
 
 Appliance AutoNotify uses the Home Assistant repair system to report configuration problems, in *Settings*, *System*, *Repairs*.
