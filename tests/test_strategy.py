@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+import pytest
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantHTTP
 from homeassistant.config_entries import ConfigEntryDisabler
@@ -293,13 +294,17 @@ async def test_power_monitored_appliance_has_an_animated_card(hass: HomeAssistan
     power, energy, switch = add_plug(hass)
     dryer = await setup_power(hass, "Tumble Dryer", power_entity=power, switch_entity=switch)
 
-    assert main_card(hass, dryer, ALL_CARDS) == {
+    assert main_card(hass, dryer, ALL_CARDS, price=0.25) == {
         "config": {
             "type": "custom:appliance-dryer-card",
             "name": "Tumble Dryer",
             "power": power,
             "energy": energy,
             "switch": switch,
+            "price_per_kwh": 0.25,
+            # today's energy, not all the plug has ever used, and between cycles the last one
+            "energy_period": "day",
+            "last_cycle": True,
         },
         "shown": [power, energy, switch],
     }
@@ -318,6 +323,27 @@ async def test_animated_card_only_for_appliances_it_draws(hass: HomeAssistant) -
     assert card is not None
     assert card["config"]["type"] == "custom:appliance-washer-card"
     assert "switch" not in card["config"]
+    # nor a cost, with no price set on the Energy dashboard
+    assert "price_per_kwh" not in card["config"]
     # a kettle is one of its cards, but not one AutoNotify chooses one for
     kettle = await setup_power(hass, "Kettle", power_entity=power)
     assert main_card(hass, kettle, ALL_CARDS) is None
+
+
+async def test_price_read_for_the_animated_cards(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    power, _energy, _switch = add_plug(hass)
+    await setup_power(hass, "Tumble Dryer", power_entity=power)
+    items = [{"url": "/hacsfiles/ha-appliance-electromenager-cards/ha-appliance-electromenager-cards.js"}]
+
+    async def async_get_info() -> dict[str, int]:
+        return {"resources": len(items)}
+
+    hass.data["lovelace"] = SimpleNamespace(
+        resources=SimpleNamespace(async_get_info=async_get_info, async_items=lambda: items)
+    )
+    websocket_api.async_register_command(hass, ws_appliances)
+    client = await hass_ws_client(hass)
+    with patch.object(strategy, "energy_price", return_value=0.3):
+        await client.send_json({"id": 1, "type": f"{DOMAIN}/appliances"})
+        response = await client.receive_json()
+    assert response["result"]["appliances"][0]["card"]["config"]["price_per_kwh"] == pytest.approx(0.3)

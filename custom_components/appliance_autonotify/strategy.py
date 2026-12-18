@@ -44,7 +44,7 @@ from .const import (
 )
 from .dashboards import appliance_entries, appliance_name, appliance_tab
 from .device import source_device
-from .totals import energy_entity_id
+from .totals import energy_entity_id, energy_price
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -162,7 +162,9 @@ def vacuum_card(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str] | Non
     return {key: value for key, value in card.items() if value}
 
 
-def main_card(hass: HomeAssistant, entry: ConfigEntry, cards: list[str]) -> dict[str, Any] | None:
+def main_card(
+    hass: HomeAssistant, entry: ConfigEntry, cards: list[str], price: float | None = None
+) -> dict[str, Any] | None:
     """A card made for the appliance's integration or its type, where one is installed: the card config, and the
     entities it shows, so they aren't shown again"""
     watcher = getattr(entry, "runtime_data", None)
@@ -191,8 +193,13 @@ def main_card(hass: HomeAssistant, entry: ConfigEntry, cards: list[str]) -> dict
             "power": getattr(watcher, "power_entity_id", None),
             "energy": energy_entity_id(hass, source.id),
             "switch": getattr(watcher, "switch_entity_id", None),
+            # the grid price set on the Energy dashboard, as the end notification's cost
+            "price_per_kwh": price,
         }
-        config = {key: value for key, value in card.items() if value}
+        config: dict[str, Any] = {key: value for key, value in card.items() if value}
+        # today's energy, from the statistics of the plug's meter, which adds up all it has ever used, or else of its
+        # power, and between cycles, what the last one came to
+        config |= {"energy_period": "day", "last_cycle": True}
         return {"config": config, "shown": [config[key] for key in ("power", "energy", "switch") if key in config]}
     return None
 
@@ -203,6 +210,7 @@ async def appliances(hass: HomeAssistant) -> dict[str, Any]:
     they share, with the cards installed that it can make use of"""
     devices = dr.async_get(hass)
     cards = await installed_cards(hass)
+    price = await energy_price(hass) if CARD_ELECTROMENAGER in cards else None
     found: list[dict[str, Any]] = []
     for entry in appliance_entries(hass):
         source = source_device(hass, entry)
@@ -218,7 +226,7 @@ async def appliances(hass: HomeAssistant) -> dict[str, Any]:
             "maintenance": bool(entry.options.get(CONF_MAINTENANCE)),
             "badges": badges(hass, entry),
             "vacuum": vacuum_card(hass, entry),
-            "card": main_card(hass, entry, cards),
+            "card": main_card(hass, entry, cards, price),
         })
     maintenance = er.async_get(hass).async_get_entity_id("todo", DOMAIN, "maintenance")
     return {"appliances": found, "maintenance_entity": maintenance, "cards": cards}

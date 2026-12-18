@@ -61,7 +61,7 @@ Some appliances have a main card at the top, where one made for them is installe
 | --- | --- | --- |
 | Dreame robot vacuum, through [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) | [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card) | the vacuum, the card finding its map |
 | Any other robot vacuum | [Vacuum Card](https://github.com/denysdovhan/vacuum-card) | the vacuum, its battery, and its map where that's a camera |
-| Washer, dryer, washer-dryer, dishwasher or oven known by its power | the animated card of its kind from [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) | its power, its smart plug's energy meter, and the plug itself where one's chosen, for its power button |
+| Washer, dryer, washer-dryer, dishwasher or oven known by its power | the animated card of its kind from [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) | its power, the energy it has used today and its cost at the price set on the *Energy* dashboard, what the last cycle came to, and the plug itself where one's chosen, for its power button |
 
 A robot vacuum without either card has a tile with its controls, and a map that's only an image, as Roborock's is, is shown beside its card. A card is known to be installed by its file among the dashboard resources, as the Marketplace adds it, so one installed by hand is found too if its file keeps its name.
 
