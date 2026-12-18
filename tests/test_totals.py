@@ -429,6 +429,8 @@ async def test_end_as_it_comes_tells_a_vacuums_time_and_area(
     await setup_vacuum(hass, device_id)
     await clean(hass, freezer, vacuum, "50")
     assert calls[-1].data["message"] == "Bruno is finished\n⏱ 20 min · 📐 50 m²"
+    # read out by a voice assistant, as Alexa, without the summary, which is no use heard
+    assert calls[-1].data["spoken_message"] == "Bruno is finished"
 
 
 @pytest.mark.end_summary
@@ -467,6 +469,18 @@ async def test_end_as_it_comes_tells_what_a_wash_used(hass: HomeAssistant, freez
         await setup_power_watcher(hass, grace_period=120)
         await wash(hass, freezer, 0.74)
     assert calls[-1].data["message"] == "Washer is finished\n⏱ 50 min · ⚡ 0.74 kWh · 💰 €0.19"
+    assert calls[-1].data["spoken_message"] == "Washer is finished"
+
+
+async def test_no_spoken_message_where_there_is_no_summary(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """The end message as it was before the summary, or as changed, said the same everywhere"""
+    device_id, vacuum = add_vacuum(hass)
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    await setup_vacuum(hass, device_id)
+    await clean(hass, freezer, vacuum, "50")
+    assert calls[-1].data["message"] == "Bruno is finished"
+    assert "spoken_message" not in calls[-1].data
 
 
 async def unmetered_wash(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
