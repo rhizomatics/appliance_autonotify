@@ -3,6 +3,7 @@ for each appliance each time the dashboard opens, so that nothing is ever writte
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
@@ -16,31 +17,35 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.loader import async_get_integration
 
 from .compat import DASHBOARD_STRATEGIES, vol
 from .const import (
     CARD_DREAME,
     CARD_ELECTROMENAGER,
+    CAVITY_TEMPERATURE_KEY,
     CONF_MAINTENANCE,
     CUSTOM_CARDS,
     DOMAIN,
     DREAME_PLATFORM,
     ELAPSED_TIME_KEY,
     ELECTROMENAGER_CARDS,
+    ELECTROMENAGER_VACUUM_CARD,
     FINISH_TIME_KEY,
     LOVELACE_DOMAIN,
     PROGRAM_KEYS,
     PROGRESS_KEY,
     REMAINING_TIME_KEY,
     STAGE_KEY,
+    TARGET_TEMPERATURE_KEY,
     TOTAL_TIME_KEY,
+    TYPE_OVEN,
     TYPE_POWER,
     TYPE_VACUUM,
     VACUUM_AREA_KEYS,
     VACUUM_CLEANING_TIME_KEYS,
     VACUUM_MAP_KEYS,
     VACUUM_ROOM_KEYS,
+    VACUUM_STATUS_KEYS,
 )
 from .dashboards import appliance_entries, appliance_name, appliance_tab
 from .device import source_device
@@ -64,9 +69,10 @@ async def async_register_strategy(hass: HomeAssistant) -> None:
         return
     websocket_api.async_register_command(hass, ws_appliances)
     await hass.http.async_register_static_paths([StaticPathConfig(STRATEGY_URL, str(STRATEGY_JS), cache_headers=True)])
-    # the version in the URL has a browser fetch it again after an upgrade
-    integration = await async_get_integration(hass, DOMAIN)
-    add_extra_js_url(hass, f"{STRATEGY_URL}?v={integration.version}")
+    # what it holds in the URL, so a browser fetches it again whenever it changes, betas of one version included, which
+    # share its version number
+    digest = hashlib.sha256(await hass.async_add_executor_job(STRATEGY_JS.read_bytes)).hexdigest()[:12]
+    add_extra_js_url(hass, f"{STRATEGY_URL}?v={digest}")
 
 
 async def installed_cards(hass: HomeAssistant) -> list[str]:
@@ -166,7 +172,9 @@ def main_card(
     hass: HomeAssistant, entry: ConfigEntry, cards: list[str], price: float | None = None
 ) -> dict[str, Any] | None:
     """A card made for the appliance's integration or its type, where one is installed: the card config, and the
-    entities it shows, so they aren't shown again"""
+    entities it shows, so they aren't shown again. The Animated Appliance cards come first, for a robot vacuum and for
+    a washer, dryer, washer-dryer, dishwasher or oven, from its power or from its integration; without them, a Dreame
+    vacuum has the Dreame card"""
     watcher = getattr(entry, "runtime_data", None)
     source = source_device(hass, entry)
     if watcher is None or source is None:
@@ -175,6 +183,21 @@ def main_card(
     kind = entry.data.get(CONF_TYPE)
     appliance_type = getattr(watcher, "appliance_type", None)
     entities = [e for e in er.async_entries_for_device(er.async_get(hass), source.id) if not e.disabled]
+    if kind == TYPE_VACUUM and CARD_ELECTROMENAGER in cards and watcher.cycle_entity_id:
+        # in its compact layout, the size and style of the other appliances' cards; its map, which it hasn't, is shown
+        # under it by the dashboard
+        card = {
+            "type": f"custom:{ELECTROMENAGER_VACUUM_CARD}",
+            "name": appliance_name(entry),
+            "entity": watcher.cycle_entity_id,
+            "layout": "compact",
+            "entity_battery": _battery(entities),
+            "entity_status": _keyed(entities, "sensor", VACUUM_STATUS_KEYS),
+            "entity_time": _keyed(entities, "sensor", VACUUM_CLEANING_TIME_KEYS),
+            "entity_area": _keyed(entities, "sensor", VACUUM_AREA_KEYS),
+        }
+        config: dict[str, Any] = {key: value for key, value in card.items() if value}
+        return {"config": config, "shown": [value for key, value in config.items() if key.startswith("entity")]}
     if kind == TYPE_VACUUM and platform == DREAME_PLATFORM and CARD_DREAME in cards and watcher.cycle_entity_id:
         # its map found by the card, the vacuum's own live map camera
         cameras = [e.entity_id for e in entities if e.domain == "camera"]
@@ -196,12 +219,47 @@ def main_card(
             # the grid price set on the Energy dashboard, as the end notification's cost
             "price_per_kwh": price,
         }
-        config: dict[str, Any] = {key: value for key, value in card.items() if value}
+        config = {key: value for key, value in card.items() if value}
         # today's energy, from the statistics of the plug's meter, which adds up all it has ever used, or else of its
         # power, and between cycles, what the last one came to
         config |= {"energy_period": "day", "last_cycle": True}
         return {"config": config, "shown": [config[key] for key in ("power", "energy", "switch") if key in config]}
+    if (
+        kind != TYPE_VACUUM
+        and (element := ELECTROMENAGER_CARDS.get(appliance_type or ""))
+        and CARD_ELECTROMENAGER in cards
+    ):
+        return _animated_card(hass, entry, element, appliance_type == TYPE_OVEN, source.id, price)
     return None
+
+
+def _animated_card(
+    hass: HomeAssistant, entry: ConfigEntry, element: str, oven: bool, device_id: str, price: float | None
+) -> dict[str, Any]:
+    """The Animated Appliance card of an appliance that reports its cycle through its integration, as a Home Connect
+    dishwasher does: its state, which the card reads as running, finished or idle, and what it knows of the cycle, an
+    oven its temperature where an appliance with a drum has its progress"""
+    watcher = entry.runtime_data
+    ids: dict[str, str] = watcher.entity_ids
+    energy = energy_entity_id(hass, device_id)
+    card = {
+        "type": f"custom:{element}",
+        "name": appliance_name(entry),
+        "entity": watcher.cycle_entity_id,
+        # shown by the card as Home Assistant shows it, the program's name rather than its key
+        "program": next((ids[key] for key in PROGRAM_KEYS if key in ids), None),
+        "remaining": ids.get(FINISH_TIME_KEY) or ids.get(REMAINING_TIME_KEY),
+        "energy": energy,
+        "price_per_kwh": price if energy else None,
+        "energy_period": "day" if energy else None,
+    }
+    if oven:
+        card |= {"temperature": ids.get(CAVITY_TEMPERATURE_KEY), "target_temperature": ids.get(TARGET_TEMPERATURE_KEY)}
+    else:
+        card["progress"] = ids.get(PROGRESS_KEY)
+    config = {key: value for key, value in card.items() if value}
+    shown = ("entity", "program", "remaining", "energy", "progress", "temperature", "target_temperature")
+    return {"config": config, "shown": [config[key] for key in shown if key in config]}
 
 
 async def appliances(hass: HomeAssistant) -> dict[str, Any]:

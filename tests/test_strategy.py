@@ -3,6 +3,7 @@ JavaScript, so it isn't tested here."""
 
 from __future__ import annotations
 
+import hashlib
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import patch
@@ -50,9 +51,10 @@ async def test_strategy_is_served_and_loaded_with_the_frontend(hass: HomeAssista
     (paths,) = register.call_args.args
     assert [(p.url_path, p.path) for p in paths] == [(STRATEGY_URL, str(STRATEGY_JS))]
     assert STRATEGY_JS.is_file()
-    # with the version, so a browser fetches it again after an upgrade
+    # with a hash of what it holds, so a browser fetches it again whenever it changes, even between two betas that
+    # share a version number
     (url,) = add_extra_js_url.call_args.args[1:]
-    assert url.startswith(f"{STRATEGY_URL}?v=")
+    assert url == f"{STRATEGY_URL}?v={hashlib.sha256(STRATEGY_JS.read_bytes()).hexdigest()[:12]}"
     assert register_command.call_args.args[1] is ws_appliances
 
 
@@ -234,12 +236,49 @@ ALL_CARDS = [
 ]
 
 
-async def test_dreame_vacuum_has_its_own_card(hass: HomeAssistant) -> None:
+async def test_vacuum_has_the_animated_card_first(hass: HomeAssistant) -> None:
+    """As every other appliance has, so the tabs look and work alike, whatever the vacuum's integration"""
     device_id, vacuum = add_vacuum(hass, platform="dreame_vacuum")
+    # as Roborock has them, and Dreame much the same
+    status = add_sensor(hass, device_id, "sensor", "status", "enum", translation_key="status")
+    battery = add_sensor(hass, device_id, "sensor", "battery", "battery", "%")
+    time = add_sensor(hass, device_id, "sensor", "cleaning_time", "duration", "min", translation_key="cleaning_time")
+    area = add_sensor(hass, device_id, "sensor", "cleaning_area", None, "m²", translation_key="cleaning_area")
     camera = add_sensor(hass, device_id, "camera", "map", None)
     entry = await setup_vacuum(hass, device_id)
 
     assert main_card(hass, entry, ALL_CARDS) == {
+        "config": {
+            "type": "custom:appliance-robot-vacuum-solo-card",
+            "name": entry.title,
+            "entity": vacuum,
+            "layout": "compact",
+            "entity_battery": battery,
+            "entity_status": status,
+            "entity_time": time,
+            "entity_area": area,
+        },
+        # its map, which the card hasn't, shown under it by the dashboard
+        "shown": [vacuum, battery, status, time, area],
+    }
+    found = vacuum_card(hass, entry)
+    assert found is not None
+    assert found["camera"] == camera
+
+    # with only what every vacuum has
+    plain_id, plain = add_vacuum(hass, name="Plain")
+    plain_entry = await setup_vacuum(hass, plain_id)
+    card = main_card(hass, plain_entry, ["electromenager-cards"])
+    assert card is not None
+    assert card["shown"] == [plain]
+
+
+async def test_dreame_vacuum_has_its_own_card_without_the_animated_one(hass: HomeAssistant) -> None:
+    device_id, vacuum = add_vacuum(hass, platform="dreame_vacuum")
+    camera = add_sensor(hass, device_id, "camera", "map", None)
+    entry = await setup_vacuum(hass, device_id)
+
+    assert main_card(hass, entry, ["vacuum-card", "dreame-vacuum-map-card"]) == {
         "config": {"type": "custom:dreame-vacuum-map-card", "entity": vacuum},
         "shown": [vacuum, camera],
     }
@@ -247,15 +286,79 @@ async def test_dreame_vacuum_has_its_own_card(hass: HomeAssistant) -> None:
     assert main_card(hass, entry, ["vacuum-card"]) is None
 
 
-async def test_other_vacuums_keep_vacuum_card(hass: HomeAssistant) -> None:
+async def test_other_vacuums_keep_vacuum_card_without_the_animated_one(hass: HomeAssistant) -> None:
     device_id, _ = add_vacuum(hass)
     entry = await setup_vacuum(hass, device_id)
-    assert main_card(hass, entry, ALL_CARDS) is None
+    assert main_card(hass, entry, ["vacuum-card", "dreame-vacuum-map-card"]) is None
 
 
-async def test_home_connect_appliances_have_no_card(hass: HomeAssistant) -> None:
-    dishwasher = await setup_watcher(hass, add_appliance(hass))
-    assert main_card(hass, dishwasher, ALL_CARDS) is None
+async def test_home_connect_appliances_have_an_animated_card(hass: HomeAssistant) -> None:
+    """Integration appliances as the user's own Home Connect dishwasher and oven are: what they report, with no plug"""
+    dishwasher_appliance = add_appliance(hass)
+    dishwasher = await setup_watcher(hass, dishwasher_appliance)
+    oven_appliance = add_appliance(hass, name="Oven", ha_id="BOSCH-3", oven=True)
+    oven = await setup_watcher(hass, oven_appliance)
+
+    assert main_card(hass, dishwasher, ALL_CARDS, price=0.25) == {
+        "config": {
+            "type": "custom:appliance-dishwasher-card",
+            "name": "Dishwasher",
+            "entity": dishwasher_appliance.cycle,
+            "program": dishwasher_appliance.program,
+            "remaining": dishwasher_appliance.finish_time,
+            "progress": dishwasher_appliance.progress,
+        },
+        "shown": [
+            dishwasher_appliance.cycle,
+            dishwasher_appliance.program,
+            dishwasher_appliance.finish_time,
+            dishwasher_appliance.progress,
+        ],
+    }
+    # an oven has its temperature and what it's set to, and no progress, which the card doesn't take for an oven
+    card = main_card(hass, oven, ALL_CARDS)
+    assert card is not None
+    assert card["config"] == {
+        "type": "custom:appliance-oven-card",
+        "name": "Oven",
+        "entity": oven_appliance.cycle,
+        "program": oven_appliance.program,
+        "remaining": oven_appliance.finish_time,
+        "temperature": oven_appliance.others["oven_current_cavity_temperature"],
+        "target_temperature": oven_appliance.others["setpoint_temperature"],
+    }
+    # only where the cards are installed
+    assert main_card(hass, dishwasher, ["vacuum-card"]) is None
+
+
+async def test_integration_appliance_with_an_energy_meter(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
+    entry = await setup_watcher(hass, appliance)
+    source = hass.config_entries.async_get_entry("hc_BOSCH-1")
+    energy = (
+        er
+        .async_get(hass)
+        .async_get_or_create(
+            "sensor",
+            "home_connect",
+            "BOSCH-1-energy",
+            device_id=appliance.device_id,
+            config_entry=source,
+            original_device_class="energy",
+            capabilities={"state_class": "total_increasing"},
+        )
+        .entity_id
+    )
+    card = main_card(hass, entry, ALL_CARDS, price=0.25)
+    assert card is not None
+    assert card["config"]["energy"] == energy
+    assert card["config"]["energy_period"] == "day"
+    assert card["config"]["price_per_kwh"] == pytest.approx(0.25)
+
+
+async def test_appliance_the_cards_dont_draw_has_none(hass: HomeAssistant) -> None:
+    hood = await setup_watcher(hass, add_appliance(hass, name="Hood", ha_id="BOSCH-4"))
+    assert main_card(hass, hood, ALL_CARDS) is None
 
 
 def add_plug(hass: HomeAssistant) -> tuple[str, str, str]:
