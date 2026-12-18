@@ -54,6 +54,8 @@ Turn *Set up appliances automatically* off, on the first screen or later from th
 
 See the [Usage](docs/usage/index.md) for more information on different categories of appliances.
 
+[Capabilities and Quirks](docs/usage/capabilities_and_quirks.md) records what each integration really reports for robot vacuums and kitchen appliances, useful for your own automations and dashboard cards too.
+
 !!! tip "Works well with"
     Appliance AutoNotify's own dashboard gives each appliance a tab, and uses these dashboard cards from the Marketplace where they're installed, with nothing to set up:
 
