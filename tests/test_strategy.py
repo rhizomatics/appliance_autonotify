@@ -258,7 +258,7 @@ async def test_vacuum_has_the_animated_card_first(hass: HomeAssistant) -> None:
             "entity_time": time,
             "entity_area": area,
         },
-        # its map, which the card hasn't, shown under it by the dashboard
+        # its map not shown at all, which the dashboard leaves out as a tile too
         "shown": [vacuum, battery, status, time, area],
     }
     found = vacuum_card(hass, entry)
