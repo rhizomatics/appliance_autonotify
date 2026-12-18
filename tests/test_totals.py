@@ -12,15 +12,17 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.appliance_autonotify.const import VACUUM_SETTLE
 from custom_components.appliance_autonotify.totals import (
+    CycleTotals,
     energy_entity_id,
     format_cost,
     format_duration,
 )
+from custom_components.appliance_autonotify.watcher import _kept_totals, _totals_kept
 from tests.ha_testing import MockConfigEntry
 
 from .conftest import mock_supernotify
 from .test_restart import restart, setup_kept_power_watcher
-from .test_vacuum import add_vacuum, advance, setup_vacuum
+from .test_vacuum import add_sensor, add_vacuum, advance, setup_vacuum
 from .test_watcher import set_state, setup_power_watcher
 
 if TYPE_CHECKING:
@@ -402,3 +404,102 @@ async def test_kept_by_a_version_without_totals_timed_from_its_start(
     await set_state(hass, POWER, "0")
     await tick(hass, freezer, 120)
     assert calls[-1].data["message"] == "50 min"
+
+
+async def clean(hass: HomeAssistant, freezer: FrozenDateTimeFactory, vacuum: str, area: str | None = None) -> None:
+    """A cleaning of 20 minutes, its area sensor saying what it covered as it docks"""
+    await set_state(hass, vacuum, "cleaning")
+    await advance(hass, freezer, 1200)
+    await set_state(hass, vacuum, "returning")
+    if area is not None:
+        hass.states.async_set("sensor.bruno_cleaning_area", area, {"unit_of_measurement": "m²"})
+    await set_state(hass, vacuum, "docked")
+    await advance(hass, freezer, VACUUM_SETTLE)
+
+
+@pytest.mark.end_summary
+async def test_end_as_it_comes_tells_a_vacuums_time_and_area(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Jill's cleaning of 18/12, as Roborock's Cleaning area reported it, with no energy meter to tell of (#121)"""
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "sensor", "cleaning_area", None, "m²", translation_key="cleaning_area")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    await setup_vacuum(hass, device_id)
+    await clean(hass, freezer, vacuum, "50")
+    assert calls[-1].data["message"] == "Bruno is finished\n⏱ 20 min · 📐 50 m²"
+
+
+@pytest.mark.end_summary
+async def test_area_in_the_unit_system_of_home_assistant(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
+
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "sensor", "cleaning_area", None, "m²", translation_key="cleaning_area")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    await setup_vacuum(hass, device_id)
+    await clean(hass, freezer, vacuum, "50")
+    assert calls[-1].data["message"] == "Bruno is finished\n⏱ 20 min · 📐 538 ft²"
+
+
+@pytest.mark.end_summary
+@pytest.mark.parametrize("area", ["unavailable", "none"])
+async def test_area_unknown_is_left_out(hass: HomeAssistant, freezer: FrozenDateTimeFactory, area: str) -> None:
+    device_id, vacuum = add_vacuum(hass)
+    add_sensor(hass, device_id, "sensor", "cleaning_area", None, "m²", translation_key="cleaning_area")
+    calls = mock_supernotify(hass)
+    hass.states.async_set(vacuum, "docked")
+    await setup_vacuum(hass, device_id)
+    await clean(hass, freezer, vacuum, area)
+    assert calls[-1].data["message"] == "Bruno is finished\n⏱ 20 min"
+
+
+@pytest.mark.end_summary
+async def test_end_as_it_comes_tells_what_a_wash_used(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    hass.config.currency = "EUR"
+    add_plug(hass)
+    calls = mock_supernotify(hass)
+    hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
+    with priced(hass, {"type": "grid", "number_energy_price": 0.25, "entity_energy_price": None}):
+        await setup_power_watcher(hass, grace_period=120)
+        await wash(hass, freezer, 0.74)
+    assert calls[-1].data["message"] == "Washer is finished\n⏱ 50 min · ⚡ 0.74 kWh · 💰 €0.19"
+
+
+async def unmetered_wash(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """A wash of 50 minutes on a plug with no energy meter"""
+    await set_state(hass, POWER, "1800")
+    await tick(hass, freezer, 50 * 60)
+    await set_state(hass, POWER, "0")
+    await tick(hass, freezer, 120)
+
+
+@pytest.mark.end_summary
+async def test_end_as_it_comes_in_another_language(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    hass.config.language = "de"
+    calls = mock_supernotify(hass)
+    hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
+    await setup_power_watcher(hass, grace_period=120)
+    await unmetered_wash(hass, freezer)
+    assert calls[-1].data["message"] == "Washer ist fertig\n⏱ 50 Min."
+
+
+async def test_part_of_a_line_with_nothing_to_say_is_left_out(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Each part of a line the user wrote, between separators, goes with its emoji, the rest of the line kept"""
+    calls = mock_supernotify(hass)
+    hass.states.async_set(POWER, "0", {"unit_of_measurement": "W"})
+    await setup_power_watcher(hass, grace_period=120, end_message="Done · ⏱ {duration} · ⚡ {energy} · 💰 {cost}")
+    await unmetered_wash(hass, freezer)
+    assert calls[-1].data["message"] == "Done · ⏱ 50 min"
+
+
+def test_area_kept_through_a_restart() -> None:
+    totals = CycleTotals(duration=timedelta(minutes=47), area=50.0)
+    assert _kept_totals(_totals_kept(totals)) == totals
+    # kept by a version from before the area was
+    assert _kept_totals({"duration": 60.0}).area is None

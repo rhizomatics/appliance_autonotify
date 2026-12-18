@@ -94,7 +94,9 @@ async def test_cycle_through_live_actions(hass: HomeAssistant) -> None:
     assert not any("mobile_push_clear_notification" in c.data.get("extra_data", {}) for c in notified)
 
 
+@pytest.mark.end_summary
 async def test_finished_with_no_end_notification_shows_the_end(hass: HomeAssistant) -> None:
+    """The end as it comes, without the summary line of what the cycle came to, which is for the end notification"""
     appliance, notified, live = await _setup(hass, {"notify_end": False})
 
     await set_state(hass, appliance.cycle, "run")

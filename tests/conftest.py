@@ -14,7 +14,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
-from custom_components.appliance_autonotify.const import DOMAIN
+from custom_components.appliance_autonotify.const import DOMAIN, END_SUMMARY, NOTIFICATION_TEXTS, TEXT_END
 from tests.ha_testing import MockConfigEntry, MockModule, async_mock_service, mock_integration
 
 
@@ -32,6 +32,16 @@ def no_live_settle():
         patch("custom_components.appliance_autonotify.watcher.START_SETTLE", 0),
     ):
         yield
+
+
+@pytest.fixture(autouse=True)
+def no_end_summary(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The end message as it comes without the summary line of what the cycle came to, which would otherwise change
+    with how long each test's cycle ran, other than in the tests marked `end_summary`"""
+    if request.node.get_closest_marker("end_summary"):
+        return
+    for texts in NOTIFICATION_TEXTS.values():
+        monkeypatch.setitem(texts, TEXT_END, texts[TEXT_END].removesuffix(END_SUMMARY))
 
 
 @dataclass

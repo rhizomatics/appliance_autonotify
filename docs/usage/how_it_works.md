@@ -50,11 +50,12 @@ For the last two, every change of the entities made use of is kept through the a
 
 ## Cycle Totals
 
-What a cycle came to, for `{start_time}`, `{duration}`, `{energy}` and `{cost}` in its messages:
+What a cycle came to, for `{start_time}`, `{duration}`, `{area}`, `{energy}` and `{cost}` in its messages:
 
 - **Start** is when the appliance said it had started, or for a power monitored one, when it first drew power, rather than once it had drawn it for long enough to count as a cycle
 - **Duration** is from then until it stopped, not until that was believed: a power monitored appliance's grace period, or a robot vacuum's wait on its dock, isn't counted
 - **Energy** is how far the device's energy meter went up over the cycle: the appliance's own, or for a power monitored appliance, its smart plug's. Of the device's energy sensors, one that adds up all it has used, with a state class of `total_increasing`, is taken first, ahead of one of only what was used since the last reading
+- **Area** is what a robot vacuum's *Cleaning area* sensor says once it's over, in the unit system of Home Assistant
 - **Cost** is that energy at the price of electricity from the grid set on the *Energy* dashboard, either a fixed number or an entity's state, per kWh, or per Wh or MWh where the entity's unit says so
 
 What they're worked out from is kept through a restart of Home Assistant, so a cycle carried on with is still summed up, and the reminders of one already over still say what it came to. Some things can't be known, and are left out of the message:

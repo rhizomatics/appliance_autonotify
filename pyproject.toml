@@ -112,6 +112,7 @@ quiet-level = 2
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+markers = ["end_summary: the end message as it comes, with its summary line"]
 addopts = [
     # pytest-homeassistant installs respx, whose pytest plugin it asks to be switched off
     "-p", "no:respx",
