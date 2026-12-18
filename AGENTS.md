@@ -22,7 +22,18 @@ Notification texts and the config flow are translated in `custom_components/appl
 `en.json` the source. Custom integrations have no `strings.json`. Keep the other languages in step when changing
 user-facing text, or say in the PR which ones are left behind.
 
-## Testing
+## Integration Knowledge
+
+`docs/usage/capabilities_and_quirks.md` records what each integration really reports, under *By integration*: entity
+names and translation keys, states, and behaviour, each marked **Seen** on a real appliance or **Source** from the
+integration's code, with the issue it came from. It's written for people and agents outside this project too, so keep
+it in plain Home Assistant terms.
+
+- Read it before changing how an integration's appliances are found, judged or ended, such as a vacuum profile
+- Record what's learned about an integration there, from an issue, a user's history or diagnostics, or a running
+  instance, even when no code changes, as for the Narwal in #107
+- The comments on the constants in `const.py` say the same for the code. Keep the two in step
+
 
 Tests need no running Home Assistant: they use Home Assistant's own `pytest-homeassistant`, through
 `tests/ha_testing.py`, which falls back to `pytest-homeassistant-custom-component` for the releases before 2026.11 that
