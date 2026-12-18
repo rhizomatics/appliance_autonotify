@@ -46,6 +46,7 @@ from .const import (
     ACTION_TRACK_MAINTENANCE,
     ANDROID_BUTTONS,
     ANDROID_CHANNEL,
+    AREA_PLACEHOLDER,
     CAPABILITY_FAULTS,
     CAPABILITY_FINISH,
     CAPABILITY_PARTWAY_SIGNS,
@@ -158,6 +159,7 @@ from .const import (
     STATES_RUN,
     STATES_SETTLING,
     STUCK_MESSAGES,
+    SUMMARY_SEPARATOR,
     SUPERNOTIFY_DOMAIN,
     SUPPORT_BEST_EFFORT,
     SUPPORT_PARTIAL,
@@ -177,6 +179,7 @@ from .const import (
     TYPE_DISCOVERY,
     TYPE_ICONS,
     TYPE_VACUUM,
+    VACUUM_AREA_KEYS,
     VACUUM_BLIP,
     VACUUM_BLIP_KIND,
     VACUUM_BLIP_SETTLE,
@@ -214,10 +217,12 @@ from .repairs import async_forget_no_targets, async_report_no_targets
 from .supernotify_api import deliveries_by_transport, live_actions_available, source_available, supernotify_available
 from .totals import (
     CycleTotals,
+    area_reading,
     counts_program,
     energy_entity_id,
     energy_price,
     energy_reading,
+    format_area,
     format_cost,
     format_duration,
     format_energy,
@@ -264,6 +269,7 @@ def _totals_kept(totals: CycleTotals) -> dict[str, Any]:
         "duration": totals.duration.total_seconds() if totals.duration is not None else None,
         "energy": totals.energy,
         "cost": totals.cost,
+        "area": totals.area,
     }
 
 
@@ -276,7 +282,25 @@ def _kept_totals(kept: object) -> CycleTotals:
         timedelta(seconds=duration) if isinstance(duration, (int, float)) else None,
         kept.get("energy") if isinstance(kept.get("energy"), (int, float)) else None,
         kept.get("cost") if isinstance(kept.get("cost"), (int, float)) else None,
+        kept.get("area") if isinstance(kept.get("area"), (int, float)) else None,
     )
+
+
+def _filled(line: str, values: Mapping[str, str]) -> str:
+    """A line of a notification with its placeholders filled in, leaving out each part of it, between separators, that
+    had a placeholder and is left with nothing to say, so its emoji goes with it"""
+    parts = line.split(SUMMARY_SEPARATOR.strip())
+    kept = []
+    for part in parts:
+        written = part
+        for placeholder, value in values.items():
+            written = written.replace(placeholder, value)
+        if any(c.isalnum() for c in written) or not any(p in part for p in values):
+            kept.append(written)
+    if len(kept) == len(parts):
+        # nothing left out, so the line as it was written
+        return SUMMARY_SEPARATOR.strip().join(kept)
+    return SUMMARY_SEPARATOR.join(" ".join(part.split()) for part in kept if part.strip())
 
 
 def _seconds_to(due: datetime) -> float:
@@ -769,9 +793,13 @@ class ApplianceWatcher:
                 used = end - self._energy_start
             if used is not None and (price := await energy_price(self.hass)) is not None:
                 cost = used * price
-            totals = CycleTotals(started, duration, used, cost)
+            totals = CycleTotals(started, duration, used, cost, self._area_cleaned())
         self.totals = totals
         self._cycle_forgotten()
+
+    def _area_cleaned(self) -> float | None:
+        """The area the cycle covered, in m², for a subclass whose appliance reports one"""
+        return None
 
     @callback
     def _end_at(
@@ -1038,7 +1066,9 @@ class ApplianceWatcher:
                 if notify:
                     end["grace_period"] = 0
                 elif finished:
-                    end |= {"title": title, "message": message}
+                    # what the cycle came to being for the end notification, not the Live Activity
+                    summary = self._text(CONF_END_MESSAGE, self._texts[TEXT_END], summary=False)
+                    end |= {"title": title, "message": summary}
                 await self._live_action("live_end", end, context)
                 self._live_started = False
                 await self._clear_pushed_live(context)
@@ -1233,8 +1263,9 @@ class ApplianceWatcher:
         """The texts of notifications in the language of Home Assistant"""
         return translated(self.hass, NOTIFICATION_TEXTS)
 
-    def _text(self, key: str, default: str) -> str:
-        """The text chosen for a notification, filled in"""
+    def _text(self, key: str, default: str, summary: bool = True) -> str:
+        """The text chosen for a notification, filled in, and without what the cycle came to where there's to be no
+        summary, as at the end of a Live Activity"""
         text = str(self.entry.options.get(key) or default).replace(NAME_PLACEHOLDER, self.name)
         values: dict[str, str] = {}
         totals = self.totals
@@ -1244,15 +1275,16 @@ class ApplianceWatcher:
             values[START_TIME_PLACEHOLDER] = format_time(started) if started else ""
         if DURATION_PLACEHOLDER in text:
             values[DURATION_PLACEHOLDER] = (
-                "" if totals.duration is None else format_duration(self.hass, totals.duration)
+                "" if totals.duration is None or not summary else format_duration(self.hass, totals.duration)
             )
         for placeholder, amount, written in (
             (ENERGY_PLACEHOLDER, totals.energy, format_energy),
             (COST_PLACEHOLDER, totals.cost, format_cost),
+            (AREA_PLACEHOLDER, totals.area, format_area),
         ):
             if placeholder in text:
                 # nothing to say of less than a meter can count, rather than none used, or nothing to pay
-                counted = amount is not None and round(amount, 2) > 0
+                counted = summary and amount is not None and round(amount, 2) > 0
                 values[placeholder] = written(self.hass, amount or 0) if counted else ""
         if PROGRAM_PLACEHOLDER in text:
             if not self.program_kept:
@@ -1261,9 +1293,7 @@ class ApplianceWatcher:
         if not values:
             return text
         lines = text.split("\n")
-        filled = lines
-        for placeholder, value in values.items():
-            filled = [line.replace(placeholder, value) for line in filled]
+        filled = [_filled(line, values) for line in lines]
         # a line of nothing but a placeholder left empty and its emoji goes, rather than the emoji alone
         kept = [
             line
@@ -2651,6 +2681,19 @@ class VacuumWatcher(ApplianceWatcher):
         self._save()
         if entity_id == self.entity_ids.get(PROGRESS_KEY):
             await self._progress_changed(event)
+
+    def _area_cleaned(self) -> float | None:
+        """The area its integration says it cleaned, as Roborock's Cleaning area, which still says it once docked"""
+        entities = er.async_entries_for_device(er.async_get(self.hass), self._totals_device_id() or "")
+        found = next(
+            (
+                e.entity_id
+                for e in entities
+                if e.domain == "sensor" and not e.disabled and e.translation_key in VACUUM_AREA_KEYS
+            ),
+            None,
+        )
+        return area_reading(self.hass, found)
 
     def _progress(self) -> int | None:
         """Its progress, once it's no longer the 100 the cleaning before left"""

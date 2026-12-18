@@ -58,6 +58,36 @@ What to do:
 - Check that Live Activities and More Frequent Updates are on for Home Assistant, in the iPhone's Settings
 - Force quitting the Home Assistant app before the next cycle may help, by having it register afresh
 
+## Why is the summary in the end notification wrong for my appliance?
+
+The end notification has a line below its message of what the cycle came to, such as `⏱ 50 min · ⚡ 0.74 kWh · 💰 €0.19`. Each part is worked out from what Home Assistant knows of the appliance, so may not be what you'd expect:
+
+- **The time differs from the appliance's own app**. It runs from when the appliance started until it stopped. For a robot vacuum that includes going back to its dock and any trips back part way through, so it's longer than the vacuum's own cleaning time
+- **The energy is wrong**. It comes from an energy sensor on the appliance's device, or on its smart plug for a power monitored one. If that sensor measures more than the appliance, such as a plug shared with something else, the energy is wrong too
+- **The energy or cost is missing**. The appliance has no energy sensor that adds up, or there's no grid price on Home Assistant's *Energy* dashboard
+- **The area is missing**. Only a robot vacuum with a *Cleaning area* sensor, as Roborock has, reports one
+- **The line is missing altogether**. The end message has been changed from the usual one, which has the summary, in a release before the summary was added
+
+See [Cycle Totals](../usage/how_it_works.md#cycle-totals) for how each is worked out.
+
+To change what's said, or leave the summary out:
+
+1. Go to **Settings → Devices & services → Appliance AutoNotify**: [![Open your Home Assistant instance and show the integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=appliance_autonotify)
+2. Select the cog beside the appliance to open its settings
+3. Open the *End message* section. *Message* shows the message as it will be sent, summary line included
+4. Change it, using any of `{name}`, `{program}`, `{start_time}`, `{duration}`, `{area}`, `{energy}` and `{cost}`, then **Submit**
+
+For example:
+
+| To                         | End message                                             |
+| -------------------------- | ------------------------------------------------------- |
+| Leave the summary out      | `Washer is finished`                                    |
+| Keep only the time         | `Washer is finished`<br>`⏱ {duration}`                 |
+| Say it in a sentence       | `Washer finished in {duration}, using {energy}`         |
+| A line for each            | `Washer is finished`<br>`⏱ {duration}`<br>`⚡ {energy}` |
+
+A placeholder with nothing to say is left out, with the emoji before it, a line at a time, or a part at a time on a line split by ` · `. A placeholder in a sentence leaves the rest of the sentence, so a sentence works best with only what's always known, such as `{duration}`. Clear the box to go back to the usual message, which then follows any later change to it. See [What a Cycle Came To](../usage/notifications.md#what-a-cycle-came-to) for each placeholder.
+
 ## Will a long cycle use up my daily push notification limit?
 
 The push service of the Home Assistant app limits how many notifications each phone can be sent in a day, and a silent update of a Live Activity counts as one. Users with their own automations have run out with a single washer cycle of over 5 hours, by updating the phone every time the appliance reported anything.

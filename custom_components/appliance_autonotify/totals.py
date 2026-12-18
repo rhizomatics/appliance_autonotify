@@ -1,4 +1,4 @@
-"""What a cycle came to: how long it took, the energy it used, and what that cost"""
+"""What a cycle came to: how long it took, the energy it used, what that cost, and the area a vacuum cleaned"""
 
 from __future__ import annotations
 
@@ -13,12 +13,13 @@ from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    UnitOfArea,
     UnitOfEnergy,
 )
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import EnergyConverter
+from homeassistant.util.unit_conversion import AreaConverter, EnergyConverter
 
 from .const import DURATION_FORMATS, DURATION_HOURS, DURATION_HOURS_MINUTES, DURATION_MINUTES
 from .platforms import profile_for
@@ -63,6 +64,8 @@ class CycleTotals:
     duration: timedelta | None = None
     energy: float | None = None
     cost: float | None = None
+    # in m², as a robot vacuum reports it
+    area: float | None = None
 
 
 def _language(hass: HomeAssistant) -> str:
@@ -95,6 +98,27 @@ def format_duration(hass: HomeAssistant, duration: timedelta) -> str:
 
 def format_energy(hass: HomeAssistant, kwh: float) -> str:
     return f"{_number(hass, kwh)} kWh"
+
+
+def format_area(hass: HomeAssistant, square_metres: float) -> str:
+    """In Home Assistant's unit system, to the nearest whole unit, such as 50 m² or 538 ft²"""
+    unit = hass.config.units.area_unit
+    return f"{round(AreaConverter.convert(square_metres, UnitOfArea.SQUARE_METERS, unit))} {unit}"
+
+
+def area_reading(hass: HomeAssistant, entity_id: str | None) -> float | None:
+    """An area sensor's reading, in m², None if it isn't known"""
+    state = hass.states.get(entity_id) if entity_id else None
+    if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        return None
+    try:
+        return AreaConverter.convert(
+            float(state.state),
+            state.attributes.get(ATTR_UNIT_OF_MEASUREMENT, UnitOfArea.SQUARE_METERS),
+            UnitOfArea.SQUARE_METERS,
+        )
+    except ValueError, HomeAssistantError:
+        return None
 
 
 def format_cost(hass: HomeAssistant, cost: float) -> str:

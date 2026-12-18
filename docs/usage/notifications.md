@@ -9,7 +9,23 @@ Nothing is polled: notifications go out as the appliance's own entities change. 
 
 ## What a Cycle Came To
 
-The end message can say how long the cycle ran, the energy it used and what that cost, by putting these in it, in the *End message* section of the appliance's settings:
+The end notification says what the cycle came to, on a line of its own below its message, such as
+
+```text
+Washer is finished
+⏱ 50 min · ⚡ 0.74 kWh · 💰 €0.19
+```
+
+for a power monitored washer, or for a robot vacuum
+
+```text
+Jill is finished
+⏱ 47 min · 📐 50 m²
+```
+
+Each part is there only where the appliance can tell it, so a dishwasher with no energy meter has only its time. The Live Activity closes with the first line alone, the summary being for the notification.
+
+That's the usual end message, which is `{name} is finished` and then `⏱ {duration} · 📐 {area} · ⚡ {energy} · 💰 {cost}`, in the language of Home Assistant. It can be changed in the *End message* section of the appliance's settings, with these placeholders:
 
 | Placeholder    | Replaced by                                                   | Needs                                                                       |
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -17,6 +33,7 @@ The end message can say how long the cycle ran, the energy it used and what that
 | `{duration}`   | How long it ran, such as "1 h 40 min"                         | Nothing                                                                     |
 | `{energy}`     | The energy it used, such as "0.74 kWh"                        | An energy meter on the appliance, or on its smart plug for one that's power monitored |
 | `{cost}`       | What that energy cost, such as "€0.19"                        | The meter, and a grid price set on Home Assistant's *Energy* dashboard, as a number or an entity |
+| `{area}`       | The area a robot vacuum cleaned, such as "50 m²", or "538 ft²" with Home Assistant's US customary units | A *Cleaning area* sensor, as Roborock has |
 
 For example, an end message of
 
@@ -36,7 +53,7 @@ is sent as
 💰 €0.19
 ```
 
-Each is replaced by nothing where it isn't known, such as the energy of an appliance with no meter, and a line left with nothing but its emoji, as "⚡" would be, is left out altogether. So is an energy or cost that rounds to nothing, such as 0.004 kWh. A reminder of the end says the same again, and so does one sent after Home Assistant has restarted.
+Each is replaced by nothing where it isn't known, such as the energy of an appliance with no meter, and a line left with nothing but its emoji, as "⚡" would be, is left out altogether. On a line split into parts by ` · `, as the usual one is, each part left with nothing but its emoji is left out on its own, the rest of the line kept. So is an energy or cost that rounds to nothing, such as 0.004 kWh. A reminder of the end says the same again, and so does one sent after Home Assistant has restarted.
 
 The duration is written in the language of Home Assistant, such as "1 Std. 40 Min." in German, and the cost in its currency, written as the language writes it, such as "$0.45" or "0,45 €". See [Cycle Totals](how_it_works.md#cycle-totals) for how each is worked out.
 

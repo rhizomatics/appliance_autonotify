@@ -113,6 +113,19 @@ START_TIME_PLACEHOLDER: Final[str] = "{start_time}"
 DURATION_PLACEHOLDER: Final[str] = "{duration}"
 ENERGY_PLACEHOLDER: Final[str] = "{energy}"
 COST_PLACEHOLDER: Final[str] = "{cost}"
+# the area a robot vacuum cleaned, as its integration reports it
+AREA_PLACEHOLDER: Final[str] = "{area}"
+SUMMARY_PLACEHOLDERS: Final[tuple[str, ...]] = (
+    DURATION_PLACEHOLDER,
+    AREA_PLACEHOLDER,
+    ENERGY_PLACEHOLDER,
+    COST_PLACEHOLDER,
+)
+# what separates the parts of a line of the end message, any of which goes where there's nothing to say, with the
+# placeholder and the emoji before it
+SUMMARY_SEPARATOR: Final[str] = " · "
+# the summary line of the end message as it comes, the same in every language, each part left out where it isn't known
+END_SUMMARY: Final[str] = "\n⏱ {duration} · 📐 {area} · ⚡ {energy} · 💰 {cost}"
 DEFAULT_TITLE: Final[str] = "{name}"
 # the texts of notifications, by the language of Home Assistant as for the buttons, English for any other, worded
 # so as not to depend on whether the appliance's name is masculine or feminine
@@ -129,7 +142,7 @@ TEXT_ONLINE: Final[str] = "online"
 NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     "en": {
         TEXT_START: "{name} started",
-        TEXT_END: "{name} is finished",
+        TEXT_END: "{name} is finished" + END_SUMMARY,
         TEXT_PROGRESS: "{progress}% complete",
         TEXT_PREHEAT: "Pre-heating",
         TEXT_FAST_PREHEAT: "Fast pre-heat",
@@ -141,7 +154,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     # every language but English, which codespell knows nothing of: codespell:ignore-begin
     "it": {
         TEXT_START: "{name}: ciclo avviato",
-        TEXT_END: "{name}: ciclo terminato",
+        TEXT_END: "{name}: ciclo terminato" + END_SUMMARY,
         TEXT_PROGRESS: "{progress}% completato",
         TEXT_PREHEAT: "Preriscaldamento",
         TEXT_FAST_PREHEAT: "Preriscaldamento rapido",
@@ -152,7 +165,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     },
     "de": {
         TEXT_START: "{name} gestartet",
-        TEXT_END: "{name} ist fertig",
+        TEXT_END: "{name} ist fertig" + END_SUMMARY,
         TEXT_PROGRESS: "{progress} % erledigt",
         TEXT_PREHEAT: "Vorheizen",
         TEXT_FAST_PREHEAT: "Schnellaufheizen",
@@ -163,7 +176,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     },
     "nl": {
         TEXT_START: "{name} gestart",
-        TEXT_END: "{name} is klaar",
+        TEXT_END: "{name} is klaar" + END_SUMMARY,
         TEXT_PROGRESS: "{progress}% voltooid",
         TEXT_PREHEAT: "Voorverwarmen",
         TEXT_FAST_PREHEAT: "Snel voorverwarmen",
@@ -174,7 +187,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     },
     "es": {
         TEXT_START: "{name}: ciclo iniciado",
-        TEXT_END: "{name}: ciclo terminado",
+        TEXT_END: "{name}: ciclo terminado" + END_SUMMARY,
         TEXT_PROGRESS: "{progress} % completado",
         TEXT_PREHEAT: "Precalentando",
         TEXT_FAST_PREHEAT: "Precalentamiento rápido",
@@ -185,7 +198,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     },
     "fr": {
         TEXT_START: "{name} : cycle démarré",
-        TEXT_END: "{name} : cycle terminé",
+        TEXT_END: "{name} : cycle terminé" + END_SUMMARY,
         TEXT_PROGRESS: "{progress} % terminé",
         TEXT_PREHEAT: "Préchauffage",
         TEXT_FAST_PREHEAT: "Préchauffage rapide",
@@ -196,7 +209,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     },
     "pl": {
         TEXT_START: "{name}: cykl rozpoczęty",
-        TEXT_END: "{name}: cykl zakończony",
+        TEXT_END: "{name}: cykl zakończony" + END_SUMMARY,
         TEXT_PROGRESS: "Ukończono {progress}%",
         TEXT_PREHEAT: "Nagrzewanie",
         TEXT_FAST_PREHEAT: "Szybkie nagrzewanie",
@@ -207,7 +220,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     },
     "zh": {
         TEXT_START: "{name} 已启动",
-        TEXT_END: "{name} 已完成",
+        TEXT_END: "{name} 已完成" + END_SUMMARY,
         TEXT_PROGRESS: "已完成 {progress}%",
         TEXT_PREHEAT: "预热中",
         TEXT_FAST_PREHEAT: "快速预热",
@@ -218,7 +231,7 @@ NOTIFICATION_TEXTS: Final[dict[str, dict[str, str]]] = {
     },
     "hi": {
         TEXT_START: "{name} शुरू हो गया",
-        TEXT_END: "{name} पूरा हो गया",
+        TEXT_END: "{name} पूरा हो गया" + END_SUMMARY,
         TEXT_PROGRESS: "{progress}% पूरा",
         TEXT_PREHEAT: "प्रीहीटिंग",
         TEXT_FAST_PREHEAT: "तेज़ प्रीहीट",
