@@ -4,6 +4,12 @@
   - Supernotify keeps it in its archive, shows it in `live_status`, and gives it to conditions as `notification_source`, so a scenario can pick out appliance notifications without matching their text
   - Never sent with an older Supernotify, which would refuse it on a Live Activity, or pass it on to the transports
   - See [Saying Where a Notification Came From](https://supernotify.rhizomatics.org.uk/latest/usage/notifying/#saying-where-a-notification-came-from)
+- Closing notification now defaults to a useful summary of time taken, floor space cleaned, energy used etc where these are available. Can be modified using the notification template.
+- Appliance dashboards now automatically use the lovely [Animated Appliances](https://github.com/skyrotter/ha-appliance-electromenager-cards) card icons if installed
+  - Additional fallback now for Dreame vacuums to use the [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card), and [Vacuum Card](https://github.com/denysdovhan/vacuum-card) will continue to be used if  Animated Appliances not installed
+## 📚 Documentation
+- A [Capabilities and Quirks](https://appliance-autonotify.rhizomatics.org.uk/usage/capabilities_and_quirks/) page records what's discovered on appliance oddities, so far focusing on robot vacuums. Intended as a resource for anyone automating with this appliances, contributions welcome.
+- New FAQs on Live Activities and closing summary changes
 
 # 1.5.1
 ## ✨ Enhancements
