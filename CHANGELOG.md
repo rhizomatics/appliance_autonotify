@@ -1,3 +1,7 @@
+# 1.6.1
+## 🐛 Fixes
+- A voice assistant, such as Alexa, announces only the end, "Dishwasher is finished", without the summary of time taken, area, energy and cost, which is no use read out. Phones and other deliveries still get the summary. Sent as Supernotify's `spoken_message`, only where the end message has a summary
+
 # 1.6.0
 ## ✨ Enhancements
 - With Supernotify v2.22.0 or later, notifications and the start of each Live Activity say where they came from, as Supernotify's new `source`: Appliance AutoNotify, the appliance's name and the entity that says it's running, or the power sensor of a power monitored appliance

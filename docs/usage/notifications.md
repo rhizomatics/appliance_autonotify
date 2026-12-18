@@ -23,7 +23,7 @@ Jill is finished
 ⏱ 47 min · 📐 50 m²
 ```
 
-Each part is there only where the appliance can tell it, so a dishwasher with no energy meter has only its time. The Live Activity closes with the first line alone, the summary being for the notification.
+Each part is there only where the appliance can tell it, so a dishwasher with no energy meter has only its time. The Live Activity closes with the first line alone, the summary being for the notification. A voice assistant, such as Alexa, through Supernotify, says only the first line too, as "Dishwasher is finished": Supernotify's `spoken_message`.
 
 That's the usual end message, which is `{name} is finished` and then `⏱ {duration} · 📐 {area} · ⚡ {energy} · 💰 {cost}`, in the language of Home Assistant. It can be changed in the *End message* section of the appliance's settings, with these placeholders:
 

@@ -1173,12 +1173,14 @@ class ApplianceWatcher:
         return False
 
     async def _tell_end(self, context: Context, resend: bool = False) -> None:
-        """The end, with buttons to say the appliance has been seen to, to be reminded later, or to switch it off"""
+        """The end, with buttons to say the appliance has been seen to, to be reminded later, or to switch it off, and
+        spoken without what the cycle came to, which is no use read out by a voice assistant"""
         await self._supernotify(
             self._text(CONF_END_MESSAGE, self._texts[TEXT_END]),
             self._text(CONF_END_TITLE, DEFAULT_TITLE),
             context,
             resend=resend,
+            spoken=self._text(CONF_END_MESSAGE, self._texts[TEXT_END], summary=False),
             actions=self._end_actions() + await self._tap_actions(),
             extra_data={"notification_icon": self.icon, "mobile_push_notification_tag": self.end_tag},
         )
@@ -1570,8 +1572,12 @@ class ApplianceWatcher:
         resend: bool = False,
         extra_data: dict[str, Any] | None = None,
         actions: list[dict[str, str]] | None = None,
+        spoken: str | None = None,
     ) -> None:
         data: dict[str, Any] = {"message": message, "title": title} | self._source()
+        if spoken and spoken != message:
+            # what's read out by a voice assistant, Supernotify's own since v2.8.0
+            data["spoken_message"] = spoken
         if actions:
             data["actions"] = actions
         if resend:
