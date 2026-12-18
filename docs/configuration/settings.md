@@ -61,15 +61,15 @@ Some appliances have a main card at the top, where one made for them is installe
 | --- | --- | --- |
 | Washer, dryer, washer-dryer, dishwasher or oven known by its power | the animated card of its kind from [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) | its power, the energy it has used today and its cost at the price set on the *Energy* dashboard, what the last cycle came to, and the plug itself where one's chosen, for its power button |
 | Washer, dryer, washer-dryer, dishwasher or oven from its own integration, such as Home Connect | the same animated card | its cycle, its program, the time left and how far through it is, or for an oven its temperature and what it's set to, with the energy it has used today and its cost where the appliance reports its energy |
-| Robot vacuum | the same pack's animated robot vacuum, in its compact layout, the size and style of the others | the vacuum, for its *Start*, *Pause* and *Dock* buttons, its battery, status, cleaning time and the area cleaned, with its map beneath |
+| Robot vacuum | the same pack's animated robot vacuum, in its compact layout, the size and style of the others | the vacuum, for its *Start*, *Pause* and *Dock* buttons, its battery, status, cleaning time and the area cleaned |
 | Dreame robot vacuum, through [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum), without the animated cards | [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card) | the vacuum, the card finding its map |
-| Any other robot vacuum, without the animated cards | [Vacuum Card](https://github.com/denysdovhan/vacuum-card) | the vacuum, its battery, and its map where that's a camera |
+| Any other robot vacuum, without the animated cards | [Vacuum Card](https://github.com/denysdovhan/vacuum-card) | the vacuum and its battery |
 
-A robot vacuum with none of these cards has a tile with its controls. Its map is shown beneath the animated card, or beside Vacuum Card where it's only an image, as Roborock's is. A card is known to be installed by its file among the dashboard resources, as the Marketplace adds it, so one installed by hand is found too if its file keeps its name.
+A robot vacuum with none of these cards has a tile with its controls. A vacuum's map isn't shown, other than by the Dreame card, which is made for it: a map can't be relied on to be drawn. A card is known to be installed by its file among the dashboard resources, as the Marketplace adds it, so one installed by hand is found too if its file keeps its name.
 
-The rest of the appliance's entities follow, grouped as on its device page in Settings: *Controls*, such as switches and buttons, then *Sensors*, its maintenance list where *Maintenance* is on, and then *Configuration* and *Diagnostic*. Nothing in a badge or the main card is shown again.
+Every tab is laid out alike. At the top, the main card, with the maintenance list beside it where *Maintenance* is on, and *Activity*, as on the device page: what the appliance and its entities have done over the last day. On a narrow screen they're one above the other.
 
-Last comes *Activity*, as on the device page: what the appliance and its entities have done over the last day.
+The rest of the appliance's entities follow, grouped as on its device page in Settings: *Controls*, such as switches and buttons, then *Sensors*, *Configuration* and *Diagnostic*. Nothing in a badge or the main card is shown again.
 
 So each tab is much like the appliance's device page in Settings, which only admins can open, for everyone in the household.
 

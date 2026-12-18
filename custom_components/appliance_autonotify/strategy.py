@@ -152,8 +152,8 @@ def badges(hass: HomeAssistant, entry: ConfigEntry) -> list[str]:
 
 
 def vacuum_card(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str] | None:
-    """What a robot vacuum's main card shows: the vacuum, its battery, and its map, as a camera where Vacuum Card can
-    stream it, or else an image"""
+    """A robot vacuum for its main card: the vacuum and its battery, and its map, a camera or an image, which the
+    dashboard leaves out, as a map can't be relied on to be drawn"""
     watcher = getattr(entry, "runtime_data", None)
     source = source_device(hass, entry)
     if entry.data.get(CONF_TYPE) != TYPE_VACUUM or watcher is None or source is None or not watcher.cycle_entity_id:
@@ -184,8 +184,7 @@ def main_card(
     appliance_type = getattr(watcher, "appliance_type", None)
     entities = [e for e in er.async_entries_for_device(er.async_get(hass), source.id) if not e.disabled]
     if kind == TYPE_VACUUM and CARD_ELECTROMENAGER in cards and watcher.cycle_entity_id:
-        # in its compact layout, the size and style of the other appliances' cards; its map, which it hasn't, is shown
-        # under it by the dashboard
+        # in its compact layout, the size and style of the other appliances' cards, with no map, as every tab has none
         card = {
             "type": f"custom:{ELECTROMENAGER_VACUUM_CARD}",
             "name": appliance_name(entry),

@@ -16,7 +16,9 @@
 // a robot vacuum, Vacuum Card (denysdovhan/vacuum-card) as its main card where
 // it's installed, or else a tile with its controls. Where a card made for the
 // appliance's integration or type is installed, strategy.py's main_card, that
-// is its main card instead.
+// is its main card instead. Below them, the main card, with its maintenance list
+// and Activity beside it, then the appliance's entities, the same layout for
+// every appliance.
 //
 // The integration never writes to a dashboard. "Take control" turns this into an
 // ordinary dashboard with the same cards, which is then the user's, and which
@@ -50,39 +52,22 @@ const VACUUM_COMMANDS = ["start_pause", "stop", "return_home", "locate", "clean_
 /** A robot vacuum's main card, and the entities it shows, so they aren't shown again */
 function vacuumCards(hass, vacuum, cards) {
   if (!vacuum || !hass.states[vacuum.entity]) return { cards: [], shown: [] };
-  const shown = [vacuum.entity];
+  const shown = [vacuum.entity, ...maps(vacuum)];
   const found = [];
   if (cards.includes(VACUUM_CARD) || customElements.get(VACUUM_CARD)) {
     found.push({
       type: `custom:${VACUUM_CARD}`,
       entity: vacuum.entity,
       ...(vacuum.battery ? { battery_entity: vacuum.battery } : {}),
-      ...(vacuum.camera ? { map: vacuum.camera } : {}),
     });
-    if (vacuum.camera) shown.push(vacuum.camera);
   } else {
     found.push({ ...tile(vacuum.entity), features: [{ type: "vacuum-commands", commands: VACUUM_COMMANDS }] });
-  }
-  // a map that's only an image, which Vacuum Card can't show
-  if (vacuum.map && !vacuum.camera && hass.states[vacuum.map]) {
-    found.push({ type: "picture-entity", entity: vacuum.map, show_state: false, show_name: false });
-    shown.push(vacuum.map);
   }
   return { cards: found, shown };
 }
 
-// A card made for the appliance, from the integration, and for a robot vacuum its map below where the card doesn't
-// show it already, as the Animated Appliance card doesn't
-function mainCards(hass, appliance) {
-  const found = [appliance.card.config];
-  const shown = [...appliance.card.shown];
-  const map = appliance.vacuum && (appliance.vacuum.camera || appliance.vacuum.map);
-  if (map && hass.states[map] && !shown.includes(map)) {
-    found.push({ type: "picture-entity", entity: map, show_state: false, show_name: false });
-    shown.push(map);
-  }
-  return { cards: found, shown };
-}
+// A robot vacuum's map, which isn't shown, as a map card can't be relied on to draw it
+const maps = (vacuum) => (vacuum ? [vacuum.camera, vacuum.map].filter(Boolean) : []);
 
 // Shown on every tab, so it is still there, and still true, once the user takes control
 const NOTE = markdown(
@@ -154,7 +139,7 @@ function applianceView(hass, appliance, maintenanceEntity, cards) {
   const states = (appliance.badges || []).filter((id) => hass.states[id]);
   // a card of its own, chosen in strategy.py by its integration or type, or else a robot vacuum's
   const main = appliance.card
-    ? mainCards(hass, appliance)
+    ? { cards: [appliance.card.config], shown: [...appliance.card.shown, ...maps(appliance.vacuum)] }
     : vacuumCards(hass, appliance.vacuum, cards);
   // what's in a badge or the main card isn't repeated as a tile
   const shown = new Set([...states, ...main.shown]);
@@ -189,13 +174,15 @@ function applianceView(hass, appliance, maintenanceEntity, cards) {
     badges,
     sections: [
       ...gone,
+      // the same for every appliance: its main card, and beside it what it has done, then its entities
       ...(main.cards.length ? [{ type: "grid", column_span: 2, cards: main.cards }] : []),
-      ...SECTIONS.flatMap(([category, heading]) => [
-        ...section(heading, tiles(entities[category])),
-        // the maintenance list with what the appliance reports, ahead of its settings
-        ...(category === "sensor" ? section("Maintenance", maintenance) : []),
-      ]),
-      ...section("Activity", activity(hass, deviceIds)),
+      // its maintenance list where it has one, narrowing Activity to make room
+      ...section("Maintenance", maintenance),
+      ...section("Activity", activity(hass, deviceIds)).map((grid) => ({
+        ...grid,
+        column_span: maintenance.length ? 1 : 2,
+      })),
+      ...SECTIONS.flatMap(([category, heading]) => section(heading, tiles(entities[category]))),
       { type: "grid", column_span: 4, cards: [NOTE] },
     ],
   };
