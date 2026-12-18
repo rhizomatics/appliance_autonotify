@@ -42,8 +42,21 @@ The likely cause is iOS. Progress is sent with `silent: true`, so that the phone
 
 Turning on *Notify progress* sends each update as an ordinary notification, without `silent`, so is worth trying if the bar matters more than the interruptions.
 
-One that stays where it started, and is still there after the end, is likely to be a different
-[issue of the Companion App](https://github.com/home-assistant/iOS/issues/5972), where the phone is slow to tell Home Assistant how to reach a new Live Activity. To make that less likely, nothing more is sent quietly for 3 minutes after the start. Swipe it away, or end it in the app, under Settings → Live Activities.
+A bar that stops changing altogether, after beeping at each update, is a different problem: see [the next question](#why-does-the-live-activity-beep-at-every-update-then-stop-changing).
+
+## Why does the Live Activity beep at every update, then stop changing?
+
+If the iPhone beeps each time the progress changes, the bar is likely to freeze soon after. It then stays on the same percentage and phase till the end, though the cleaning or wash carries on. It may still close at the end, or be left on the Lock Screen.
+
+This is an [issue of the Companion App](https://github.com/home-assistant/iOS/issues/5972), not of the updates. Each new Live Activity has to tell Home Assistant how to reach it. Until it has, Home Assistant sends every update as a fresh start. A start always alerts, even when the update is sent as silent, so each one beeps. When the phone's answer comes late, it can belong to a different Live Activity from the one shown, and the one shown is never updated again.
+
+Appliance AutoNotify, and Supernotify's live actions, send nothing more for 3 minutes after the start, to give the phone time. It has been seen to take over 10 minutes, though, so this doesn't always help. Turning on *Notify progress* doesn't help either, since the notifications have the same problem.
+
+What to do:
+
+- Swipe away a Live Activity left on the Lock Screen, or end it in the Home Assistant app, under Settings → Live Activities
+- Check that Live Activities and More Frequent Updates are on for Home Assistant, in the iPhone's Settings
+- Force quitting the Home Assistant app before the next cycle may help, by having it register afresh
 
 ## Will a long cycle use up my daily push notification limit?
 
