@@ -55,7 +55,15 @@ Each appliance's tab has, at the top, badges of what it's doing, as near the sam
 
 For admins, links to the appliance's device page and to its Appliance AutoNotify settings follow them.
 
-A robot vacuum's main card is [Vacuum Card](https://github.com/denysdovhan/vacuum-card), where it's installed from the Marketplace, with its battery and, for a vacuum whose map is a camera, its map. Without it, it's a tile with the vacuum's controls. A map that's only an image, as Roborock's is, is shown beside it.
+Some appliances have a main card at the top, where one made for them is installed from the Marketplace. Nothing needs setting up: once a card is installed, the tabs it suits use it the next time the dashboard opens.
+
+| Appliance | Main card | Set up with |
+| --- | --- | --- |
+| Dreame robot vacuum, through [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) | [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card) | the vacuum, the card finding its map |
+| Any other robot vacuum | [Vacuum Card](https://github.com/denysdovhan/vacuum-card) | the vacuum, its battery, and its map where that's a camera |
+| Washer, dryer, washer-dryer, dishwasher or oven known by its power | the animated card of its kind from [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) | its power, its smart plug's energy meter, and the plug itself where one's chosen, for its power button |
+
+A robot vacuum without either card has a tile with its controls, and a map that's only an image, as Roborock's is, is shown beside its card. A card is known to be installed by its file among the dashboard resources, as the Marketplace adds it, so one installed by hand is found too if its file keeps its name.
 
 The rest of the appliance's entities follow, grouped as on its device page in Settings: *Controls*, such as switches and buttons, then *Sensors*, its maintenance list where *Maintenance* is on, and then *Configuration* and *Diagnostic*. Nothing in a badge or the main card is shown again.
 

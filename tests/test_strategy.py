@@ -23,6 +23,7 @@ from custom_components.appliance_autonotify.strategy import (
     STRATEGY_URL,
     badges,
     installed_cards,
+    main_card,
     vacuum_card,
     ws_appliances,
 )
@@ -107,6 +108,7 @@ async def test_appliances_are_listed_for_the_strategy(hass: HomeAssistant, hass_
                     dishwasher_appliance.finish_time,
                 ],
                 "vacuum": None,
+                "card": None,
             },
             {
                 "entry_id": washer.entry_id,
@@ -124,6 +126,7 @@ async def test_appliances_are_listed_for_the_strategy(hass: HomeAssistant, hass_
                     washer_appliance.finish_time,
                 ],
                 "vacuum": None,
+                "card": None,
             },
         ],
         "maintenance_entity": None,
@@ -198,6 +201,21 @@ async def test_vacuum_card_is_found_installed(hass: HomeAssistant) -> None:
     # as the Marketplace installs it
     items.append({"url": "/local/community/vacuum-card/vacuum-card.js?v=2612912952120"})
     assert await installed_cards(hass) == ["vacuum-card"]
+    # each by its file, not by its element name, which other cards may use too
+    items.extend(
+        {"url": f"/hacsfiles/{name}/{name}.js"}
+        for name in (
+            "dreame-vacuum-map-card",
+            "ha-appliance-electromenager-cards",
+            # Sr-0w/lovelace-dishwasher-card, also custom:dishwasher-card, which isn't one of them
+            "dishwasher-card",
+        )
+    )
+    assert await installed_cards(hass) == [
+        "vacuum-card",
+        "dreame-vacuum-map-card",
+        "electromenager-cards",
+    ]
 
     async def unreadable() -> dict[str, int]:
         raise HomeAssistantError
@@ -206,3 +224,100 @@ async def test_vacuum_card_is_found_installed(hass: HomeAssistant) -> None:
     assert await installed_cards(hass) == []
     del hass.data["lovelace"]
     assert await installed_cards(hass) == []
+
+
+ALL_CARDS = [
+    "vacuum-card",
+    "dreame-vacuum-map-card",
+    "electromenager-cards",
+]
+
+
+async def test_dreame_vacuum_has_its_own_card(hass: HomeAssistant) -> None:
+    device_id, vacuum = add_vacuum(hass, platform="dreame_vacuum")
+    camera = add_sensor(hass, device_id, "camera", "map", None)
+    entry = await setup_vacuum(hass, device_id)
+
+    assert main_card(hass, entry, ALL_CARDS) == {
+        "config": {"type": "custom:dreame-vacuum-map-card", "entity": vacuum},
+        "shown": [vacuum, camera],
+    }
+    # Vacuum Card, as before, where it isn't installed
+    assert main_card(hass, entry, ["vacuum-card"]) is None
+
+
+async def test_other_vacuums_keep_vacuum_card(hass: HomeAssistant) -> None:
+    device_id, _ = add_vacuum(hass)
+    entry = await setup_vacuum(hass, device_id)
+    assert main_card(hass, entry, ALL_CARDS) is None
+
+
+async def test_home_connect_appliances_have_no_card(hass: HomeAssistant) -> None:
+    dishwasher = await setup_watcher(hass, add_appliance(hass))
+    assert main_card(hass, dishwasher, ALL_CARDS) is None
+
+
+def add_plug(hass: HomeAssistant) -> tuple[str, str, str]:
+    """A smart plug with a power and energy sensor and a relay, as Shelly's, returning them"""
+    plug = MockConfigEntry(domain="shelly")
+    plug.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=plug.entry_id, identifiers={("shelly", "plug")})
+    entities = er.async_get(hass)
+    power = entities.async_get_or_create(
+        "sensor", "shelly", "power", device_id=device.id, config_entry=plug, original_device_class="power"
+    ).entity_id
+    energy = entities.async_get_or_create(
+        "sensor",
+        "shelly",
+        "energy",
+        device_id=device.id,
+        config_entry=plug,
+        original_device_class="energy",
+        capabilities={"state_class": "total_increasing"},
+    ).entity_id
+    switch = entities.async_get_or_create("switch", "shelly", "relay", device_id=device.id, config_entry=plug).entity_id
+    hass.states.async_set(power, "0", {"device_class": "power", "unit_of_measurement": "W"})
+    hass.states.async_set(switch, "on")
+    return power, energy, switch
+
+
+async def setup_power(hass: HomeAssistant, title: str, **options: str) -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, title=title, data={"type": "power"}, options=options)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_power_monitored_appliance_has_an_animated_card(hass: HomeAssistant) -> None:
+    power, energy, switch = add_plug(hass)
+    dryer = await setup_power(hass, "Tumble Dryer", power_entity=power, switch_entity=switch)
+
+    assert main_card(hass, dryer, ALL_CARDS) == {
+        "config": {
+            "type": "custom:appliance-dryer-card",
+            "name": "Tumble Dryer",
+            "power": power,
+            "energy": energy,
+            "switch": switch,
+        },
+        "shown": [power, energy, switch],
+    }
+    assert main_card(hass, dryer, ["vacuum-card"]) is None
+    # nor any for an appliance that isn't running
+    stopped = MockConfigEntry(domain=DOMAIN, title="Dryer", data={"type": "power"}, options={"power_entity": power})
+    stopped.add_to_hass(hass)
+    assert main_card(hass, stopped, ALL_CARDS) is None
+
+
+async def test_animated_card_only_for_appliances_it_draws(hass: HomeAssistant) -> None:
+    power, _energy, _switch = add_plug(hass)
+    # no switch chosen, so no power button
+    washer = await setup_power(hass, "Washing Machine", power_entity=power)
+    card = main_card(hass, washer, ALL_CARDS)
+    assert card is not None
+    assert card["config"]["type"] == "custom:appliance-washer-card"
+    assert "switch" not in card["config"]
+    # a kettle is one of its cards, but not one AutoNotify chooses one for
+    kettle = await setup_power(hass, "Kettle", power_entity=power)
+    assert main_card(hass, kettle, ALL_CARDS) is None

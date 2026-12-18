@@ -54,6 +54,15 @@ Turn *Set up appliances automatically* off, on the first screen or later from th
 
 See the [Usage](docs/usage/index.md) for more information on different categories of appliances.
 
+!!! tip "Works well with"
+    Appliance AutoNotify's own dashboard gives each appliance a tab, and uses these dashboard cards from the Marketplace where they're installed, with nothing to set up:
+
+    - [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards), for an animated washer, dryer, washer-dryer, dishwasher or oven known by its power
+    - [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card), for a Dreame robot vacuum and its map
+    - [Vacuum Card](https://github.com/denysdovhan/vacuum-card), for any other robot vacuum
+
+    See [The Appliance AutoNotify Dashboard](docs/configuration/settings.md#the-appliance-autonotify-dashboard).
+
 ## Help
 
 - [FAQs](docs/help/faqs.md): an appliance not found, stuck on *Retrying setup*, nothing sent, and iPhone Live Activity quirks

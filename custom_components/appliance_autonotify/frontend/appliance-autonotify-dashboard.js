@@ -14,7 +14,9 @@
 // At the top of each tab, badges of what the appliance is doing, as near the same
 // for every appliance as it has something to show (strategy.py's badges), and for
 // a robot vacuum, Vacuum Card (denysdovhan/vacuum-card) as its main card where
-// it's installed, or else a tile with its controls.
+// it's installed, or else a tile with its controls. Where a card made for the
+// appliance's integration or type is installed, strategy.py's main_card, that
+// is its main card instead.
 //
 // The integration never writes to a dashboard. "Take control" turns this into an
 // ordinary dashboard with the same cards, which is then the user's, and which
@@ -137,7 +139,10 @@ function applianceView(hass, appliance, maintenanceEntity, cards) {
   const entities = deviceEntities(hass, deviceIds);
   const admin = Boolean(hass.user && hass.user.is_admin);
   const states = (appliance.badges || []).filter((id) => hass.states[id]);
-  const main = vacuumCards(hass, appliance.vacuum, cards);
+  // a card of its own, chosen in strategy.py by its integration or type, or else a robot vacuum's
+  const main = appliance.card
+    ? { cards: [appliance.card.config], shown: appliance.card.shown }
+    : vacuumCards(hass, appliance.vacuum, cards);
   // what's in a badge or the main card isn't repeated as a tile
   const shown = new Set([...states, ...main.shown]);
   const tiles = (ids) => ids.filter((id) => !shown.has(id)).map(tile);
