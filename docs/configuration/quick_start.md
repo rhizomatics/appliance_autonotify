@@ -8,7 +8,7 @@ description: Quickly install and get operational
 
 ## What You Need
 
-- Home Assistant 2026.6 or later
+- Home Assistant 2026.7 or later
 - Any one of:
   -  appliance set up with the Home Connect, SmartThings or LocalThings integration
   -  robot vacuum of any make
