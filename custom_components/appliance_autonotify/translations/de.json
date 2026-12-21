@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "Gerät hinzufügen"
+        },
         "step": {
+            "add": {
+                "title": "Ein Gerät hinzufügen",
+                "description": "Ein gefundenes, noch nicht hinzugefügtes Gerät, auch ein ignoriertes, oder eines an einem Strommesser, von Hand eingerichtet.",
+                "data": {
+                    "appliance": "Gerät"
+                }
+            },
             "user": {
                 "title": "Gerätebenachrichtigungen",
                 "description": "{supernotify}\n\n{found}\n\nHome-Connect-Geräte (Bosch, Siemens, Neff) werden automatisch erkannt. Ein Leistungsmesser, der nach einer Waschmaschine, einem Trockner, einem Geschirrspüler oder einem Backofen benannt ist, etwa eine smarte Steckdose namens „Waschmaschine“, wird unter *Entdeckt* angeboten, damit der Schwellenwert vor dem Hinzufügen geprüft werden kann. Jedes andere Gerät an einem Leistungsmesser kann nach Abschluss der Installation manuell eingerichtet werden.",
@@ -213,6 +223,11 @@
                 "phase": "Phase",
                 "state": "Zustand"
             }
+        },
+        "add": {
+            "options": {
+                "power": "Gerät mit Strommessung"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "Läuft"
+                "name": "Zyklus"
             }
         },
         "sensor": {
             "support": {
-                "name": "Unterstützung",
+                "name": "Benachrichtigungsunterstützung",
                 "state": {
                     "supported": "Unterstützt",
                     "partial": "Bekannt, mit Lücken",

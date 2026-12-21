@@ -304,7 +304,7 @@ async def test_home_connect_appliances_have_an_animated_card(hass: HomeAssistant
             "type": "custom:appliance-dishwasher-card",
             "name": "Dishwasher",
             # Appliance AutoNotify's own, on the dishwasher's device, rather than its operation state
-            "entity": "binary_sensor.dishwasher_running",
+            "entity": "binary_sensor.dishwasher_cycle",
             "unload_entity": "switch.dishwasher_to_unload",
             "program": dishwasher_appliance.program,
             "remaining": dishwasher_appliance.finish_time,
@@ -313,7 +313,7 @@ async def test_home_connect_appliances_have_an_animated_card(hass: HomeAssistant
         # its operation state too, which the card shows through Running, so it's no badge above the card
         "shown": [
             dishwasher_appliance.cycle,
-            "binary_sensor.dishwasher_running",
+            "binary_sensor.dishwasher_cycle",
             "switch.dishwasher_to_unload",
             dishwasher_appliance.program,
             dishwasher_appliance.finish_time,
@@ -415,10 +415,10 @@ async def test_power_monitored_appliance_has_an_animated_card(hass: HomeAssistan
             "last_cycle": True,
             # whether it's running and whether it's to be unloaded, as Appliance AutoNotify has them, the card's tap
             # turning To unload off, the same as Finished on a phone
-            "entity": "binary_sensor.tumble_dryer_running",
+            "entity": "binary_sensor.tumble_dryer_cycle",
             "unload_entity": "switch.tumble_dryer_to_unload",
         },
-        "shown": [power, energy, switch, "binary_sensor.tumble_dryer_running", "switch.tumble_dryer_to_unload"],
+        "shown": [power, energy, switch, "binary_sensor.tumble_dryer_cycle", "switch.tumble_dryer_to_unload"],
     }
     assert main_card(hass, dryer, ["vacuum-card"]) is None
     # nor any for an appliance that isn't running

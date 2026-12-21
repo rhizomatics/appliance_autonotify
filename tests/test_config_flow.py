@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 from homeassistant.config_entries import (
+    SOURCE_IGNORE,
     SOURCE_INTEGRATION_DISCOVERY,
     SOURCE_USER,
     ConfigEntry,
@@ -197,11 +198,48 @@ async def test_new_cycle_state_of_no_device_is_ignored(hass: HomeAssistant) -> N
     assert not appliances(hass)
 
 
+async def test_any_appliance_found_added_by_hand(hass: HomeAssistant) -> None:
+    """Once discovery is set up, adding is for an appliance found and not yet added, an ignored one too, confirmed as
+    when discovered, or for one known by its power"""
+    dishwasher = add_appliance(hass)
+    oven = add_appliance(hass, "Oven", "NEFF-2")
+    await start_discovery(hass, auto_discover=False)
+    for flow in hass.config_entries.flow.async_progress_by_handler(DOMAIN):
+        if flow["context"]["unique_id"] == oven.device_id:
+            hass.config_entries.flow.async_abort(flow["flow_id"])
+    ignored = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_IGNORE}, data={"unique_id": oven.device_id, "title": "Oven"}
+    )
+    assert ignored["type"] is FlowResultType.CREATE_ENTRY
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["step_id"] == "add"
+    options = schema(result)["appliance"].config["options"]
+    assert options == [
+        {"value": dishwasher.device_id, "label": "Dishwasher - home_connect"},
+        {"value": oven.device_id, "label": "Oven - home_connect"},
+        # its label translated, by the selector's translation key
+        {"value": "power", "label": "Power monitored appliance"},
+    ]
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"appliance": oven.device_id})
+    assert result["step_id"] == "confirm"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {"device_id": oven.device_id}
+    await hass.async_block_till_done()
+    # the ignored entry replaced by the one added
+    assert [e.source for e in hass.config_entries.async_entries(DOMAIN) if e.unique_id == oven.device_id] == [
+        SOURCE_USER
+    ]
+
+
 async def test_power_flow(hass: HomeAssistant) -> None:
     await start_discovery(hass)
-    # with discovery chosen, adding to the integration goes straight to an appliance described by hand
+    # with discovery chosen, adding to the integration is for an appliance found, or one described by hand
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "add"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"appliance": "power"})
     assert result["step_id"] == "power"
     defaults = {str(k): k.default() for k in schema(result) if k.default is not vol.UNDEFINED}
     assert defaults == {"threshold": 1, "grace_period": 60, "min_duration": 0, "switch_off_button": True}
@@ -220,6 +258,7 @@ async def test_power_flow(hass: HomeAssistant) -> None:
 
     # one entry for each power sensor
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"appliance": "power"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"name": "Again", **power})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"

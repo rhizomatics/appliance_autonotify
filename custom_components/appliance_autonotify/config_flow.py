@@ -103,6 +103,10 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 STEP_POWER = "power"
+STEP_ADD = "add"
+# what's chosen to be added: an appliance found, by its device, or one known by its power, described by hand
+CONF_APPLIANCE = "appliance"
+ADD_POWER = "power"
 STEP_DISCOVERY = "discovery"
 STEP_SETTINGS = "settings"
 SECTION_START = "start"
@@ -360,9 +364,9 @@ class AppliancesConfigFlow(ConfigFlow, domain=DOMAIN):
         return AppliancesOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Automatic discovery the first time, and from then on an appliance to describe by hand"""
+        """Automatic discovery the first time, and from then on an appliance found, or one to describe by hand"""
         if any(entry.data.get(CONF_TYPE) == TYPE_DISCOVERY for entry in self._async_current_entries()):
-            return await self.async_step_power()
+            return await self.async_step_add()
         if user_input is not None:
             await self.async_set_unique_id(TYPE_DISCOVERY)
             self._abort_if_unique_id_configured()
@@ -386,6 +390,44 @@ class AppliancesConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=discovery_schema(),
             description_placeholders={"found": found_text, "supernotify": supernotify_status(self.hass)},
         )
+
+    async def async_step_add(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Any appliance found and not yet added, whether it was offered as discovered or ignored, each confirmed as
+        when discovered, or one known by its power, described by hand"""
+        if DATA_WORDS not in self.hass.data:
+            await async_load_words(self.hass)
+        configured = self._async_current_ids(include_ignore=False)
+        found = {a.device_id: a for a in find_appliances(self.hass) if a.device_id not in configured}
+        if user_input is not None:
+            if user_input[CONF_APPLIANCE] == ADD_POWER:
+                return await self.async_step_power()
+            if (appliance := found.get(user_input[CONF_APPLIANCE])) is not None:
+                self._device_id = appliance.device_id
+                self._name = appliance.name
+                self._type = {CONF_TYPE: appliance.type} if appliance.type else {}
+                # it may be waiting as discovered, which goes once this entry exists
+                await self.async_set_unique_id(self._device_id, raise_on_progress=False)
+                self._abort_if_unique_id_configured()
+                return await self.async_step_confirm()
+        options = sorted(
+            (
+                SelectOptionDict(
+                    value=a.device_id,
+                    label=f"{a.name} - {integration_name(self.hass, a.platform)}"
+                    + (BETA_FOUND if appliance_beta(self.hass, a.device_id, profile_for(a.platform)) else ""),
+                )
+                for a in found.values()
+            ),
+            key=lambda option: option["label"].casefold(),
+        )
+        # its label translated, as the others are names
+        options.append(SelectOptionDict(value=ADD_POWER, label="Power monitored appliance"))
+        schema = vol.Schema({
+            vol.Required(CONF_APPLIANCE): SelectSelector(
+                SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST, translation_key=STEP_ADD)
+            )
+        })
+        return self.async_show_form(step_id=STEP_ADD, data_schema=schema)
 
     async def async_step_power(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """An appliance not found by itself, with a power monitor to tell when it's running"""

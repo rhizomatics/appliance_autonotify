@@ -1,14 +1,17 @@
-"""Whether what an appliance has done is still to be seen to, such as laundry to hang out or dishes to put away"""
+"""Whether what an appliance has done is still to be seen to, such as laundry to hang out or dishes to put away, for
+the appliances with something to empty: washers, dryers, washer-dryers and dishwashers"""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.const import STATE_ON
+from homeassistant.const import STATE_ON, Platform
 from homeassistant.core import Context, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.restore_state import RestoreEntity
 
+from .const import DOMAIN, UNLOAD_CARD_TYPES
 from .entity import ApplianceEntity
 
 if TYPE_CHECKING:
@@ -25,7 +28,14 @@ PARALLEL_UPDATES = 0
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    async_add_entities([ToUnloadSwitch(hass, entry, entry.runtime_data)])
+    watcher: ApplianceWatcher = entry.runtime_data
+    if watcher.appliance_type not in UNLOAD_CARD_TYPES:
+        # nothing to empty, as from a robot vacuum or an oven, so none, nor one left behind by 1.6.2's betas
+        registry = er.async_get(hass)
+        if entity_id := registry.async_get_entity_id(Platform.SWITCH, DOMAIN, f"{entry.entry_id}_to_unload"):
+            registry.async_remove(entity_id)
+        return
+    async_add_entities([ToUnloadSwitch(hass, entry, watcher)])
 
 
 class ToUnloadSwitch(ApplianceEntity, SwitchEntity, RestoreEntity):

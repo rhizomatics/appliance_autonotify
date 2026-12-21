@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "添加电器"
+        },
         "step": {
+            "add": {
+                "title": "添加电器",
+                "description": "已找到但尚未添加的电器（包括已忽略的），或手动设置的带功率监测的电器。",
+                "data": {
+                    "appliance": "电器"
+                }
+            },
             "user": {
                 "title": "家电通知",
                 "description": "{supernotify}\n\n{found}\n\nHome Connect（博世、西门子、Neff）家电会被自动发现。以洗衣机、烘干机、洗碗机或烤箱命名的功率计，例如名为“洗衣机”的智能插座，会显示为*已发现*，以便在添加前检查阈值。安装完成后，任何其他接在功率计上的家电都可以手动设置。",
@@ -213,6 +223,11 @@
                 "phase": "阶段",
                 "state": "状态"
             }
+        },
+        "add": {
+            "options": {
+                "power": "带功率监测的电器"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "运行中"
+                "name": "运行周期"
             }
         },
         "sensor": {
             "support": {
-                "name": "支持情况",
+                "name": "通知支持",
                 "state": {
                     "supported": "已支持",
                     "partial": "已知，但有缺口",

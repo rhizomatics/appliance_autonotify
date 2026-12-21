@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "Añadir electrodoméstico"
+        },
         "step": {
+            "add": {
+                "title": "Añadir un electrodoméstico",
+                "description": "Un electrodoméstico encontrado y aún no añadido, incluido uno ignorado, o uno con medidor de consumo, configurado a mano.",
+                "data": {
+                    "appliance": "Electrodoméstico"
+                }
+            },
             "user": {
                 "title": "Notificaciones de electrodomésticos",
                 "description": "{supernotify}\n\n{found}\n\nLos electrodomésticos Home Connect (Bosch, Siemens, Neff) se descubren automáticamente. Un medidor de consumo con el nombre de una lavadora, secadora, lavavajillas u horno, como un enchufe inteligente llamado «Lavadora», se ofrece como *Descubierto*, para revisar el umbral antes de añadirlo. Cualquier otro electrodoméstico con un medidor de consumo se puede configurar manualmente una vez terminada la instalación.",
@@ -213,6 +223,11 @@
                 "phase": "Fase",
                 "state": "Estado"
             }
+        },
+        "add": {
+            "options": {
+                "power": "Electrodoméstico con medidor de consumo"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "En marcha"
+                "name": "Ciclo"
             }
         },
         "sensor": {
             "support": {
-                "name": "Compatibilidad",
+                "name": "Compatibilidad de notificaciones",
                 "state": {
                     "supported": "Compatible",
                     "partial": "Conocido, con carencias",

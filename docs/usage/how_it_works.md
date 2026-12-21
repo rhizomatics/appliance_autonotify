@@ -36,7 +36,7 @@ scenario or delivery condition can pick out appliance notifications by it, such 
 
 ## Support
 
-Each appliance's device has a *Support* sensor, under *Diagnostic*, saying how well it's supported:
+Each appliance's device has a *Notification support* sensor, under *Diagnostic*, saying how well Appliance AutoNotify supports it:
 
 | Support | What it means |
 | --- | --- |
@@ -125,11 +125,12 @@ its power sensor has none.
 
 ## Running and To Unload
 
-Each appliance has two entities, for dashboard cards and automations:
+Each appliance has a *Cycle* binary sensor, and a washer, dryer, washer-dryer or dishwasher, with something to empty,
+a *To unload* switch, for dashboard cards and automations. A robot vacuum or an oven has no *To unload*.
 
 | Entity | | On |
 | --- | --- | --- |
-| *Running* | binary sensor, device class *running*, key `running` | while a cycle is under way, as Appliance AutoNotify has worked it out, through pauses and the grace period |
+| *Cycle* | binary sensor, device class *running*, key `running`, shown as *Running* or *Not running* | while a cycle is under way, as Appliance AutoNotify has worked it out, through pauses and the grace period, which may differ from what the appliance's own state says |
 | *To unload* | switch, key `to_unload` | from the end of a finished cycle, whether or not its end is notified, until it's seen to |
 
 *To unload* is switched off by *Finished* on a phone, and *Finished* by switching it off, wherever that's done: a tap on

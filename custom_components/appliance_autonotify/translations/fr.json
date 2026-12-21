@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "Ajouter un appareil"
+        },
         "step": {
+            "add": {
+                "title": "Ajouter un appareil",
+                "description": "Un appareil trouvé et pas encore ajouté, y compris un ignoré, ou un appareil sur un compteur de puissance, configuré à la main.",
+                "data": {
+                    "appliance": "Appareil"
+                }
+            },
             "user": {
                 "title": "Notifications des appareils",
                 "description": "{supernotify}\n\n{found}\n\nLes appareils Home Connect (Bosch, Siemens, Neff) sont découverts automatiquement. Un compteur de puissance nommé d'après un lave-linge, un sèche-linge, un lave-vaisselle ou un four, comme une prise connectée appelée « Lave-linge », est proposé comme *Découvert*, pour vérifier le seuil avant de l'ajouter. Tout autre appareil sur un compteur de puissance peut être configuré manuellement une fois l'installation terminée.",
@@ -213,6 +223,11 @@
                 "phase": "Phase",
                 "state": "État"
             }
+        },
+        "add": {
+            "options": {
+                "power": "Appareil avec mesure de puissance"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "En marche"
+                "name": "Cycle"
             }
         },
         "sensor": {
             "support": {
-                "name": "Prise en charge",
+                "name": "Prise en charge des notifications",
                 "state": {
                     "supported": "Pris en charge",
                     "partial": "Connu, avec des lacunes",
