@@ -6,6 +6,7 @@
   - See [Running and To Unload](https://appliance-autonotify.rhizomatics.org.uk/usage/how_it_works/#running-and-to-unload)
 ## 🔧 Changes
 - An appliance watched through its own integration, such as a Home Connect dishwasher, no longer has a device of Appliance AutoNotify's beside its own: its entities, *Support* included, are on its own device, keeping their entity ids. A power monitored appliance keeps its device, connected via the plug, now on every supported Home Assistant release
+- An appliance watched through its own integration is listed in Settings as its name and the integration, such as *Jill - Roborock* or *Dishwasher - Home Connect Local*, now it has no device of its own listed beneath to say what it is. A title you've given an entry yourself is kept
 ## 🐛 Fixes
 - An appliance's dashboard tab no longer repeats as badges what its main card already shows, such as a dishwasher's state, program, progress and finish time, or a robot vacuum's status, battery, cleaning time and area, which on a phone pushed the card down the screen (#137)
 

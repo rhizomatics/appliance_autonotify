@@ -215,6 +215,7 @@ from .maintenance import DATA_MAINTENANCE, MaintenanceItem, MaintenanceTracker, 
 from .platforms import GENERIC, PlatformProfile, profile_for
 from .repairs import async_forget_no_targets, async_report_no_targets
 from .supernotify_api import deliveries_by_transport, live_actions_available, source_available, supernotify_available
+from .title import entry_name
 from .totals import (
     CycleTotals,
     area_reading,
@@ -314,7 +315,7 @@ class ApplianceWatcher:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
-        self.name: str = entry.title
+        self.name: str = entry_name(entry)
         self.tag: str = f"appliance_{entry.entry_id}"
         # the end has a tag of its own, so it can be cleared or told again without touching a Live Activity
         self.end_tag: str = f"{self.tag}_end"

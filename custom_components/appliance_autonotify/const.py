@@ -65,6 +65,8 @@ CONF_DASHBOARD_CHOSEN: Final[str] = "dashboard_chosen"
 # whether a dashboard named for the appliance has been looked for, which is done once, as it's first set up, so
 # whatever is chosen after is left alone
 CONF_DASHBOARD_FOUND: Final[str] = "dashboard_found"
+# the title last given to an appliance's entry, to tell it from one the user has given it since
+CONF_TITLE: Final[str] = "title"
 # between a dashboard's path and its tab's in the choice of where a tap goes, neither path having one of its own
 TAB_SEPARATOR: Final[str] = "/"
 LOVELACE_DOMAIN: Final[str] = "lovelace"
