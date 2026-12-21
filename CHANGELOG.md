@@ -7,6 +7,7 @@
 ## 🔧 Changes
 - An appliance watched through its own integration, such as a Home Connect dishwasher, no longer has a device of Appliance AutoNotify's beside its own: its entities, *Support* included, are on its own device, keeping their entity ids. A power monitored appliance keeps its device, connected via the plug, now on every supported Home Assistant release
 ## 🐛 Fixes
+- No warning in Home Assistant's log from 2026.12 that Appliance AutoNotify reads a device's deprecated `config_entries`, asking for a bug report
 - An appliance's dashboard tab no longer repeats as badges what its main card already shows, such as a dishwasher's state, program, progress and finish time, or a robot vacuum's status, battery, cleaning time and area, which on a phone pushed the card down the screen (#137)
 
 # 1.6.1

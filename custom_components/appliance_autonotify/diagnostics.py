@@ -11,7 +11,7 @@ from homeassistant.const import CONF_DEVICE_ID, CONF_TYPE
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from .compat import all_devices
+from .compat import all_devices, device_entries
 from .const import CONF_CUSTOM_TARGET, CONF_POWER_ENTITY, CONF_TARGET, CONF_TARGETS, DOMAIN, TYPE_DISCOVERY
 from .discovery import appliance_profile, companions, cycle_entities, integration_name, role_key
 from .trace import CycleTrace
@@ -125,7 +125,7 @@ def _unmatched(hass: HomeAssistant) -> list[dict[str, Any]]:
         if (
             device.id in matched
             or device.id in configured
-            or own & set(device.config_entries)
+            or own & device_entries(device)
             or any(domain == DOMAIN for domain, _ in device.identifiers)
         ):
             continue

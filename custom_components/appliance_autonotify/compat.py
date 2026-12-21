@@ -50,4 +50,12 @@ def device_by_identifier(
     return registry.async_get_device(identifiers={identifier})
 
 
-__all__ = ["DASHBOARD_STRATEGIES", "LINKED_DEVICES", "all_devices", "device_by_identifier", "vol"]
+def device_entries(device: dr.DeviceEntry) -> set[str]:
+    """The config entries a device belongs to: from Home Assistant 2026.8 its single one, as `config_entries` is
+    deprecated from 2026.12"""
+    if LINKED_DEVICES:
+        return {device.config_entry_id}
+    return set(device.config_entries)
+
+
+__all__ = ["DASHBOARD_STRATEGIES", "LINKED_DEVICES", "all_devices", "device_by_identifier", "device_entries", "vol"]

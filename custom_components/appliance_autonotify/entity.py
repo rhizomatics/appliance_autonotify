@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 
+from .compat import device_entries
 from .device import entity_device
 
 if TYPE_CHECKING:
@@ -24,7 +25,7 @@ class ApplianceEntity(Entity):
         device = entity_device(hass, entry)
         if device is None:
             return
-        if entry.entry_id in device.config_entries:
+        if entry.entry_id in device_entries(device):
             # the entry's own device, for an appliance known by its power
             self._attr_device_info = DeviceInfo(identifiers=device.identifiers, connections=device.connections)
         else:
