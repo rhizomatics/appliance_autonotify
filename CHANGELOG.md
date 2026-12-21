@@ -1,4 +1,4 @@
-# 1.6.2
+# 1.7.0
 ## ✨ Enhancements
 - Each appliance has a *Cycle* binary sensor, shown as *Running* or *Not running*, and a washer, dryer, washer-dryer or dishwasher a *To unload* switch, for dashboard cards and automations (skyrotter/ha-appliance-electromenager-cards#1006)
   - *To unload* is on from the end of a finished cycle until it's seen to. Switching it off, as by a tap on a card, is the same as *Finished* on a phone: the end notification is cleared everywhere and its reminders stop. *Finished* switches it off too

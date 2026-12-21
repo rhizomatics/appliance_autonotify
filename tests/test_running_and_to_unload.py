@@ -166,7 +166,7 @@ async def test_own_entities_not_taken_for_the_vacuums(hass: HomeAssistant) -> No
 
 async def test_to_unload_only_where_there_is_something_to_empty(hass: HomeAssistant) -> None:
     """A washer's, dryer's, washer-dryer's or dishwasher's, never a robot vacuum's or an oven's, and one made for them
-    by 1.6.2's betas is removed"""
+    by 1.7.0's betas is removed"""
     device_id, _vacuum = add_vacuum(hass)
     registry = er.async_get(hass)
     oven = add_appliance(hass, "Oven", "NEFF-2", oven=True)

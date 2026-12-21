@@ -30,7 +30,7 @@ async def async_setup_entry(
 ) -> None:
     watcher: ApplianceWatcher = entry.runtime_data
     if watcher.appliance_type not in UNLOAD_CARD_TYPES:
-        # nothing to empty, as from a robot vacuum or an oven, so none, nor one left behind by 1.6.2's betas
+        # nothing to empty, as from a robot vacuum or an oven, so none, nor one left behind by 1.7.0's betas
         registry = er.async_get(hass)
         if entity_id := registry.async_get_entity_id(Platform.SWITCH, DOMAIN, f"{entry.entry_id}_to_unload"):
             registry.async_remove(entity_id)
