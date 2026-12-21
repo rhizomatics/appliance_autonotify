@@ -1,19 +1,14 @@
-# 1.6.3
-## 🔧 Changes
-- *Add appliance* on Appliance AutoNotify's page, which said *Add service*, lists every appliance found and not yet added, an ignored one too, as *Jill - Roborock*, as well as *Power monitored appliance* to set one up by hand, which was all it offered before
-- Appliance AutoNotify's entities, now on the appliance's own device, say what they are among its own: *Running* is now *Cycle*, shown as *Running* or *Not running*, beside an appliance's own *Operation state*, and *Support* is *Notification support*. Their entity ids are kept, and dashboard cards find them by their keys, which are unchanged
-## 🐛 Fixes
-- *To unload* is only on a washer, dryer, washer-dryer or dishwasher, with something to empty, not a robot vacuum or an oven, and is removed from those that had one
-
 # 1.6.2
 ## ✨ Enhancements
-- Each appliance has a *Running* binary sensor and a *To unload* switch, for dashboard cards and automations (skyrotter/ha-appliance-electromenager-cards#1006)
+- Each appliance has a *Cycle* binary sensor, shown as *Running* or *Not running*, and a washer, dryer, washer-dryer or dishwasher a *To unload* switch, for dashboard cards and automations (skyrotter/ha-appliance-electromenager-cards#1006)
   - *To unload* is on from the end of a finished cycle until it's seen to. Switching it off, as by a tap on a card, is the same as *Finished* on a phone: the end notification is cleared everywhere and its reminders stop. *Finished* switches it off too
   - [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) find both on the appliance's device with nothing to set up, from its release with #1017, and the Appliance AutoNotify dashboard gives them to its washer, dryer, washer-dryer and dishwasher cards
   - See [Running and To Unload](https://appliance-autonotify.rhizomatics.org.uk/usage/how_it_works/#running-and-to-unload)
 ## 🔧 Changes
 - An appliance watched through its own integration, such as a Home Connect dishwasher, no longer has a device of Appliance AutoNotify's beside its own: its entities, *Support* included, are on its own device, keeping their entity ids. A power monitored appliance keeps its device, connected via the plug, now on every supported Home Assistant release
 - An appliance watched through its own integration is listed in Settings as its name and the integration, such as *Jill - Roborock* or *Dishwasher - Home Connect Local*, now it has no device of its own listed beneath to say what it is. A title you've given an entry yourself is kept
+- *Add appliance* on Appliance AutoNotify's page, which said *Add service*, lists every appliance found and not yet added, an ignored one too, as *Jill - Roborock*, as well as *Power monitored appliance* to set one up by hand, which was all it offered before
+- The *Support* sensor is now *Notification support*, so it says what it is among the appliance's own entities. Its entity id is kept
 ## 🐛 Fixes
 - No warning in Home Assistant's log from 2026.12 that Appliance AutoNotify reads a device's deprecated `config_entries`, asking for a bug report
 - An appliance's dashboard tab no longer repeats as badges what its main card already shows, such as a dishwasher's state, program, progress and finish time, or a robot vacuum's status, battery, cleaning time and area, which on a phone pushed the card down the screen (#137)
