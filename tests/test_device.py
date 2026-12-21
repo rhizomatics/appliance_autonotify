@@ -8,9 +8,10 @@ from homeassistant.setup import async_setup_component
 
 from custom_components.appliance_autonotify.compat import LINKED_DEVICES
 from custom_components.appliance_autonotify.const import DOMAIN
+from custom_components.appliance_autonotify.diagnostics import async_get_config_entry_diagnostics
 from tests.ha_testing import MockConfigEntry
 
-from .conftest import add_appliance
+from .conftest import add_appliance, setup_watcher
 
 pytestmark = pytest.mark.skipif(not LINKED_DEVICES, reason="Home Assistant before devices were linked")
 
@@ -88,6 +89,19 @@ async def setup_power(hass: HomeAssistant, plug: bool) -> tuple[MockConfigEntry,
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry, plug_id
+
+
+async def test_device_config_entries_not_read_where_deprecated(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A device belongs to a single config entry from 2026.8, its `config_entries` deprecated from 2026.12 with a
+    warning asking for a bug report: neither the entities on the device nor the diagnostics read it"""
+    appliance = add_appliance(hass)
+    await setup_watcher(hass, appliance)
+    entry, _ = await setup_power(hass, plug=True)
+    await async_get_config_entry_diagnostics(hass, entry)
+
+    assert "DeviceEntry.config_entries" not in caplog.text
 
 
 async def test_power_monitored_device_is_connected_through_the_plug(hass: HomeAssistant) -> None:
