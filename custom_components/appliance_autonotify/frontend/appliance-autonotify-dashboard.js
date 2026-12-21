@@ -136,11 +136,12 @@ function applianceView(hass, appliance, maintenanceEntity, cards) {
   const deviceIds = [appliance.device_id, ...appliance.own_device_ids].filter(Boolean);
   const entities = deviceEntities(hass, deviceIds);
   const admin = Boolean(hass.user && hass.user.is_admin);
-  const states = (appliance.badges || []).filter((id) => hass.states[id]);
   // a card of its own, chosen in strategy.py by its integration or type, or else a robot vacuum's
   const main = appliance.card
     ? { cards: [appliance.card.config], shown: [...appliance.card.shown, ...maps(appliance.vacuum)] }
     : vacuumCards(hass, appliance.vacuum, cards);
+  // what the main card shows isn't repeated as a badge, which on a phone would push the card below the fold
+  const states = (appliance.badges || []).filter((id) => hass.states[id] && !main.shown.includes(id));
   // what's in a badge or the main card isn't repeated as a tile
   const shown = new Set([...states, ...main.shown]);
   const tiles = (ids) => ids.filter((id) => !shown.has(id)).map(tile);
