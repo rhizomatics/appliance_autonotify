@@ -24,6 +24,7 @@ from .const import (
     TAB_SEPARATOR,
     TYPE_DISCOVERY,
 )
+from .title import entry_name
 from .words import name_type
 
 if TYPE_CHECKING:
@@ -84,7 +85,7 @@ def appliance_tab(entry_id: str) -> str:
 def appliance_name(entry: ConfigEntry) -> str:
     """The name notifications are sent with, which follows the device rather than the entry's title once it's running"""
     watcher = getattr(entry, "runtime_data", None)
-    return str(getattr(watcher, "name", None) or entry.title)
+    return str(getattr(watcher, "name", None) or entry_name(entry))
 
 
 def appliance_entries(hass: HomeAssistant) -> list[ConfigEntry]:

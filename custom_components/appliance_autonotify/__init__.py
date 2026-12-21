@@ -45,6 +45,7 @@ from .repairs import (
     async_watch_removals,
 )
 from .strategy import async_register_strategy
+from .title import async_describe, entry_name
 from .trace import TRACE_STORE, TRACE_STORE_VERSION, async_forget_feedback
 from .watcher import ApplianceWatcher, HomeConnectWatcher, PowerWatcher, VacuumWatcher
 from .words import async_load_words
@@ -186,7 +187,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AppliancesConfigEntry) -
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
             translation_key="appliance_removed",
-            translation_placeholders={"name": entry.title},
+            translation_placeholders={"name": entry_name(entry)},
         )
     watchers: dict[str | None, type[ApplianceWatcher]] = {TYPE_POWER: PowerWatcher, TYPE_VACUUM: VacuumWatcher}
     watcher = watchers.get(entry.data.get(CONF_TYPE), HomeConnectWatcher)(hass, entry)
@@ -202,6 +203,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AppliancesConfigEntry) -
     watcher.async_start_maintenance()
     entry.runtime_data = watcher
     async_register_device(hass, entry, watcher.name)
+    # its integration in its entry's title, as it's listed in Settings with no device of its own beneath
+    async_describe(hass, entry, watcher)
     await hass.config_entries.async_forward_entry_setups(entry, APPLIANCE_PLATFORMS)
 
     @callback

@@ -96,6 +96,7 @@ from .discovery import appliance_beta, appliance_profile, find_appliances, integ
 from .maintenance import translated
 from .platforms import profile_for
 from .supernotify_api import deliveries_by_transport, live_actions_available, supernotify_available
+from .title import entry_name
 from .words import DATA_WORDS, async_load_words
 
 if TYPE_CHECKING:
@@ -450,7 +451,7 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
     def _name(self) -> str:
         # the name notifications are sent with, which follows the device rather than the entry's title
         watcher = getattr(self.config_entry, "runtime_data", None)
-        return watcher.name if watcher is not None else self.config_entry.title
+        return watcher.name if watcher is not None else entry_name(self.config_entry)
 
     def _phase_default(self) -> bool | None:
         return getattr(getattr(self.config_entry, "runtime_data", None), "phase_default", None)
@@ -624,5 +625,5 @@ class AppliancesOptionsFlow(OptionsFlowWithReload):
         return self.async_show_form(
             step_id=STEP_POWER,
             data_schema=self.add_suggested_values_to_schema(power_schema(with_name=False), self.config_entry.options),
-            description_placeholders={"name": self.config_entry.title},
+            description_placeholders={"name": entry_name(self.config_entry)},
         )

@@ -109,6 +109,11 @@ Appliance AutoNotify entities on the device it already has, beside the integrati
 helpers put theirs on the device of what they're made from. Appliances are still found by what their entities do, and
 Appliance AutoNotify's own entities are never taken for the appliance's.
 
+With no device of its own listed under it on Appliance AutoNotify's page in Settings, its entry's title says which
+integration it's watched through, as *Jill - Roborock*, or *Dishwasher - Home Connect Local*, so it's clear what it is
+where there's both Home Connect and Home Connect Local. The title keeps up with the appliance's name, unless you rename
+the entry yourself, which is then kept as you have it. Notifications still go by the appliance's name alone.
+
 A power monitored appliance gets a device of its own, listed under it on the integration's page, *connected via* the
 smart plug, since the plug is other hardware that may later power something else, with no plug to connect through if
 its power sensor has none.

@@ -13,6 +13,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
 from .const import CONF_POWER_ENTITY, DOMAIN, TYPE_DISCOVERY, TYPE_POWER
+from .title import entry_name
 
 if TYPE_CHECKING:
     from homeassistant.components.repairs import RepairsFlowResult
@@ -60,7 +61,7 @@ def async_report_removed(hass: HomeAssistant, entry: ConfigEntry) -> None:
         is_persistent=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=REMOVED_ISSUE,
-        translation_placeholders={"name": entry.title},
+        translation_placeholders={"name": entry_name(entry)},
         data={"entry_id": entry.entry_id},
     )
 
@@ -149,7 +150,7 @@ class RemoveApplianceFlow(RepairsFlow):
                 await self.hass.config_entries.async_remove(self.entry_id)
             return self.async_create_entry(data={})
         return self.async_show_form(
-            step_id="confirm", description_placeholders={"name": entry.title if entry is not None else ""}
+            step_id="confirm", description_placeholders={"name": entry_name(entry) if entry is not None else ""}
         )
 
 

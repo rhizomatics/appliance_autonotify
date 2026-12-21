@@ -250,7 +250,7 @@ async def test_vacuum_has_the_animated_card_first(hass: HomeAssistant) -> None:
     assert main_card(hass, entry, ALL_CARDS) == {
         "config": {
             "type": "custom:appliance-robot-vacuum-solo-card",
-            "name": entry.title,
+            "name": "Bruno",
             "entity": vacuum,
             "layout": "compact",
             "entity_battery": battery,
