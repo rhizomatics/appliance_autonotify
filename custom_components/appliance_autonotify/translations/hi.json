@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "उपकरण रखरखाव"
+        "binary_sensor": {
+            "running": {
+                "name": "चल रहा है"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "ज्ञात, कुछ कमियों के साथ",
                     "best_effort": "यथासंभव"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "खाली करना है"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "उपकरण रखरखाव"
             }
         }
     },

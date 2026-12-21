@@ -26,6 +26,7 @@ from .const import (
     TYPE_DISCOVERY,
     TYPE_VACUUM,
 )
+from .device import appliance_entities
 from .platforms import PlatformProfile, profile_for
 from .words import name_type
 
@@ -88,7 +89,7 @@ def _has_needs(registry: er.EntityRegistry, cycle: er.RegistryEntry) -> bool:
     needs = profile_for(cycle.platform).cycle_needs
     if not needs:
         return True
-    roles = {role_key(e) for e in er.async_entries_for_device(registry, cycle.device_id or "") if not e.disabled}
+    roles = {role_key(e) for e in appliance_entities(registry, cycle.device_id or "") if not e.disabled}
     return all(need in roles for need in needs)
 
 
@@ -119,7 +120,7 @@ def preference(hass: HomeAssistant, cycle: er.RegistryEntry) -> tuple[bool, int,
         iot_class = async_get_loaded_integration(hass, cycle.platform).iot_class or ""
     except IntegrationNotLoaded:
         iot_class = ""
-    entities = er.async_entries_for_device(er.async_get(hass), cycle.device_id or "")
+    entities = appliance_entities(er.async_get(hass), cycle.device_id or "")
     roles = {key for entity in entities if not entity.disabled and (key := role_key(entity)) in ENTITY_DOMAINS}
     # and of two alike, always the same one
     return iot_class.startswith("local"), len(roles), cycle.device_id or ""
@@ -176,7 +177,7 @@ def appliance_profile(hass: HomeAssistant, device_id: str) -> PlatformProfile:
     vacuum = next(
         (
             entity
-            for entity in er.async_entries_for_device(er.async_get(hass), device_id)
+            for entity in appliance_entities(er.async_get(hass), device_id)
             if entity.domain == TYPE_VACUUM and not entity.disabled
         ),
         None,
@@ -190,7 +191,7 @@ def device_type(hass: HomeAssistant, device_id: str, profile: PlatformProfile) -
     with several types, its entities, or failing that its model, None where none of them say"""
     programs: list[str] = []
     translation_keys: list[str] = []
-    for entity in er.async_entries_for_device(er.async_get(hass), device_id):
+    for entity in appliance_entities(er.async_get(hass), device_id):
         key = role_key(entity)
         if key is None or entity.disabled:
             continue
@@ -275,7 +276,7 @@ def plug_switch(hass: HomeAssistant, power_entity_id: str) -> str | None:
         return None
     switches = [
         switch.entity_id
-        for switch in er.async_entries_for_device(entity_registry, entity.device_id)
+        for switch in appliance_entities(entity_registry, entity.device_id)
         if switch.domain == SWITCH_DOMAIN and switch.entity_category is None
     ]
     return switches[0] if len(switches) == 1 else None

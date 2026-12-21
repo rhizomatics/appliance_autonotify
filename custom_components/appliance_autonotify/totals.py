@@ -22,6 +22,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import AreaConverter, EnergyConverter
 
 from .const import DURATION_FORMATS, DURATION_HOURS, DURATION_HOURS_MINUTES, DURATION_MINUTES
+from .device import appliance_entities
 from .platforms import profile_for
 
 if TYPE_CHECKING:
@@ -136,7 +137,7 @@ def energy_entity_id(hass: HomeAssistant, device_id: str | None) -> str | None:
     if device_id is None:
         return None
     found: list[tuple[int, str]] = []
-    for entry in er.async_entries_for_device(er.async_get(hass), device_id):
+    for entry in appliance_entities(er.async_get(hass), device_id):
         if entry.domain != "sensor" or entry.disabled:
             continue
         state = hass.states.get(entry.entity_id)

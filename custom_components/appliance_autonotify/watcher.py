@@ -209,7 +209,7 @@ from .const import (
     VACUUM_STATUSES_NONE,
 )
 from .dashboards import tap_url
-from .device import source_device
+from .device import appliance_entities, source_device
 from .discovery import companions, cycle_entities, device_type, integration_name, is_cycle_entity, role_key
 from .maintenance import DATA_MAINTENANCE, MaintenanceItem, MaintenanceTracker, maintenance_items, translated
 from .platforms import GENERIC, PlatformProfile, profile_for
@@ -351,7 +351,11 @@ class ApplianceWatcher:
         # whether phases are notified unless chosen otherwise, None for an appliance that reports none
         self.phase_default: bool | None = None
         self.notify_phase: bool = False
-        self.running: bool = False
+        # the entities that show what it's doing, told of each change
+        self._listeners: list[Callable[[], None]] = []
+        self._running: bool = False
+        # from the end of a finished cycle until it's seen to, by Finished on a phone or its To unload switched off
+        self.to_unload: bool = False
         # the progress last sent, rounded down to the step it was sent for
         self.last_progress_mark: int = 0
         # the finish last sent to the Live Activity, which the appliance may put back as it goes, as a dryer does
@@ -432,6 +436,32 @@ class ApplianceWatcher:
         # and that of each cycle state entity, from either integration for the same appliance
         self._cycle_profiles: dict[str, PlatformProfile] = {}
         self.trace: CycleTrace | None = None
+
+    @property
+    def running(self) -> bool:
+        """Whether a cycle is under way, as worked out from the appliance, pauses and the grace period included"""
+        return self._running
+
+    @running.setter
+    def running(self, running: bool) -> None:
+        if running == self._running:
+            return
+        self._running = running
+        if running:
+            # the next cycle under way, so whatever was left from the last has been seen to
+            self.to_unload = False
+        self._changed()
+
+    @callback
+    def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
+        """Told of each change to whether it's running or to unload, returning what stops it being told"""
+        self._listeners.append(listener)
+        return lambda: self._listeners.remove(listener)
+
+    @callback
+    def _changed(self) -> None:
+        for listener in list(self._listeners):
+            listener()
 
     async def async_load(self) -> None:
         """What was kept of the cycle before Home Assistant restarted, unless too old to carry on from, as when it
@@ -1034,6 +1064,10 @@ class ApplianceWatcher:
         message = self._text(CONF_END_MESSAGE, self._texts[TEXT_END])
         notify = finished and self.notify_end
         _LOGGER.debug("APPLIANCES %s cycle over, finished: %s, notified: %s", self.name, finished, notify)
+        if finished:
+            # to unload, whether or not its end is notified, as a dashboard card shows it
+            self.to_unload = True
+            self._changed()
         self._save()
         if self.trace is not None and self.trace.async_cycle_ended(finished):
             async_ask_feedback(
@@ -1232,20 +1266,30 @@ class ApplianceWatcher:
             self._remind_in(self.reminder, context)
         self._save()
 
+    async def async_seen_to(self, context: Context) -> None:
+        """The cycle just over seen to, by Finished on a phone or its To unload switched off, wherever that was done:
+        no more reminders, and its end notification cleared from every phone"""
+        self._stop_reminding()
+        if self.to_unload:
+            self.to_unload = False
+            self._changed()
+        self._save()
+        if not supernotify_available(self.hass):
+            return
+        await self._supernotify(
+            self._text(CONF_END_MESSAGE, self._texts[TEXT_END]),
+            self._text(CONF_END_TITLE, DEFAULT_TITLE),
+            context,
+            mobile_only=True,
+            extra_data={"mobile_push_notification_tag": self.end_tag, "mobile_push_clear_notification": True},
+        )
+
     async def _action_pressed(self, event: Event) -> None:
         action = str(event.data.get("action") or "")
         if await self._maintenance_pressed(action, event.context):
             return
         if action == f"{ACTION_FINISHED}{self.entry.entry_id}":
-            self._stop_reminding()
-            self._save()
-            await self._supernotify(
-                self._text(CONF_END_MESSAGE, self._texts[TEXT_END]),
-                self._text(CONF_END_TITLE, DEFAULT_TITLE),
-                event.context,
-                mobile_only=True,
-                extra_data={"mobile_push_notification_tag": self.end_tag, "mobile_push_clear_notification": True},
-            )
+            await self.async_seen_to(event.context)
         elif action == f"{ACTION_REMIND}{self.entry.entry_id}":
             self._remind_in(self._snooze_minutes(), event.context)
         elif action == f"{ACTION_SWITCH_OFF}{self.entry.entry_id}" and self._switchable():
@@ -1656,7 +1700,7 @@ class HomeConnectWatcher(ApplianceWatcher):
         if device is not None:
             self.name = device.name_by_user or device.name or self.name
         entity_registry = er.async_get(self.hass)
-        for entity in er.async_entries_for_device(entity_registry, device_id):
+        for entity in appliance_entities(entity_registry, device_id):
             key = role_key(entity)
             if key is None or entity.disabled:
                 continue
@@ -1674,7 +1718,7 @@ class HomeConnectWatcher(ApplianceWatcher):
         cycles = cycle_entities(self.hass)
         for companion in companions(self.hass, device_id, cycles):
             self.fallback_cycle_entity_id = self.fallback_cycle_entity_id or cycles[companion].entity_id
-            for entity in er.async_entries_for_device(entity_registry, companion):
+            for entity in appliance_entities(entity_registry, companion):
                 key = role_key(entity)
                 if key is not None and not entity.disabled and entity.domain in ENTITY_DOMAINS.get(key, ()):
                     self.fallback_ids.setdefault(key, entity.entity_id)
@@ -2259,11 +2303,7 @@ class VacuumWatcher(ApplianceWatcher):
         if device is not None:
             self.name = device.name_by_user or device.name or self.name
         self.cycle_entity_id = next(
-            (
-                e.entity_id
-                for e in er.async_entries_for_device(er.async_get(self.hass), device_id)
-                if e.domain == TYPE_VACUUM
-            ),
+            (e.entity_id for e in appliance_entities(er.async_get(self.hass), device_id) if e.domain == TYPE_VACUUM),
             None,
         )
         if self.cycle_entity_id is None:
@@ -2291,7 +2331,7 @@ class VacuumWatcher(ApplianceWatcher):
         self.entry.async_on_unload(
             async_track_state_change_event(self.hass, self.cycle_entity_id, self._activity_changed)
         )
-        entities = er.async_entries_for_device(er.async_get(self.hass), device_id)
+        entities = appliance_entities(er.async_get(self.hass), device_id)
         percentages = [
             e.entity_id
             for e in entities
@@ -2390,7 +2430,7 @@ class VacuumWatcher(ApplianceWatcher):
         return len(device_ids) > 1 or any(
             sign in (entity.translation_key or "")
             for found in device_ids
-            for entity in er.async_entries_for_device(entities, found)
+            for entity in appliance_entities(entities, found)
             for sign in VACUUM_PARTWAY_SIGNS
         )
 
@@ -2429,7 +2469,7 @@ class VacuumWatcher(ApplianceWatcher):
         self.fault_ids = {
             (entity.translation_key or ""): entity.entity_id
             for found in device_ids
-            for entity in er.async_entries_for_device(entities, found)
+            for entity in appliance_entities(entities, found)
             if not entity.disabled and entity.platform == vacuum.platform and _fault_sensor(entity)
         }
         if not self.fault_ids or not self.notify_fault:
@@ -2690,7 +2730,7 @@ class VacuumWatcher(ApplianceWatcher):
 
     def _area_cleaned(self) -> float | None:
         """The area its integration says it cleaned, as Roborock's Cleaning area, which still says it once docked"""
-        entities = er.async_entries_for_device(er.async_get(self.hass), self._totals_device_id() or "")
+        entities = appliance_entities(er.async_get(self.hass), self._totals_device_id() or "")
         found = next(
             (
                 e.entity_id

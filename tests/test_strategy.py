@@ -18,7 +18,6 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from custom_components.appliance_autonotify import strategy
-from custom_components.appliance_autonotify.compat import LINKED_DEVICES
 from custom_components.appliance_autonotify.const import DOMAIN
 from custom_components.appliance_autonotify.strategy import (
     STRATEGY_JS,
@@ -135,8 +134,9 @@ async def test_appliances_are_listed_for_the_strategy(hass: HomeAssistant, hass_
         "maintenance_entity": None,
         "cards": [],
     }
-    # the device of its own, linked to the appliance's, where devices are linked
-    assert bool(own[dishwasher.entry_id]) is LINKED_DEVICES
+    # no device of their own, their entities being on the appliance's device, as for any appliance watched through its
+    # own integration
+    assert own == {dishwasher.entry_id: [], washer.entry_id: []}
 
 
 async def test_vacuum_has_badges_and_a_main_card(hass: HomeAssistant) -> None:
@@ -303,13 +303,16 @@ async def test_home_connect_appliances_have_an_animated_card(hass: HomeAssistant
         "config": {
             "type": "custom:appliance-dishwasher-card",
             "name": "Dishwasher",
-            "entity": dishwasher_appliance.cycle,
+            # Appliance AutoNotify's own, on the dishwasher's device, rather than its operation state
+            "entity": "binary_sensor.dishwasher_running",
+            "unload_entity": "switch.dishwasher_to_unload",
             "program": dishwasher_appliance.program,
             "remaining": dishwasher_appliance.finish_time,
             "progress": dishwasher_appliance.progress,
         },
         "shown": [
-            dishwasher_appliance.cycle,
+            "binary_sensor.dishwasher_running",
+            "switch.dishwasher_to_unload",
             dishwasher_appliance.program,
             dishwasher_appliance.finish_time,
             dishwasher_appliance.progress,
@@ -408,8 +411,12 @@ async def test_power_monitored_appliance_has_an_animated_card(hass: HomeAssistan
             # today's energy, not all the plug has ever used, and between cycles the last one
             "energy_period": "day",
             "last_cycle": True,
+            # whether it's running and whether it's to be unloaded, as Appliance AutoNotify has them, the card's tap
+            # turning To unload off, the same as Finished on a phone
+            "entity": "binary_sensor.tumble_dryer_running",
+            "unload_entity": "switch.tumble_dryer_to_unload",
         },
-        "shown": [power, energy, switch],
+        "shown": [power, energy, switch, "binary_sensor.tumble_dryer_running", "switch.tumble_dryer_to_unload"],
     }
     assert main_card(hass, dryer, ["vacuum-card"]) is None
     # nor any for an appliance that isn't running

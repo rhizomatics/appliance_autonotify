@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "Gerätewartung"
+        "binary_sensor": {
+            "running": {
+                "name": "Läuft"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "Bekannt, mit Lücken",
                     "best_effort": "Nach bestem Bemühen"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "Ausräumen"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "Gerätewartung"
             }
         }
     },

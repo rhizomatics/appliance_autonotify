@@ -145,12 +145,13 @@ async def test_with_a_timer_the_program_in_the_title_and_the_message_as_started(
 
 
 @pytest.mark.skipif(not LINKED_DEVICES, reason="no device of its own before a device belonged to one config entry")
-async def test_tracker_is_its_own_device_not_the_integrations(hass: HomeAssistant) -> None:
+async def test_tracker_is_the_appliances_own_device(hass: HomeAssistant) -> None:
+    """An appliance watched through its own integration has no device of its own, its entities being on its device"""
     appliance, _notified, live = await _setup(hass)
 
     await set_state(hass, appliance.cycle, "run")
 
-    assert live[0].data["tracker_device_id"] != appliance.device_id
+    assert live[0].data["tracker_device_id"] == appliance.device_id
     assert "tracker_id" not in live[0].data
 
 

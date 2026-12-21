@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "Apparaatonderhoud"
+        "binary_sensor": {
+            "running": {
+                "name": "Draait"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "Bekend, met hiaten",
                     "best_effort": "Naar beste vermogen"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "Uitruimen"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "Apparaatonderhoud"
             }
         }
     },

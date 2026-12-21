@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "Appliance maintenance"
+        "binary_sensor": {
+            "running": {
+                "name": "Running"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "Known with gaps",
                     "best_effort": "Best effort"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "To unload"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "Appliance maintenance"
             }
         }
     },

@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "Konserwacja urządzeń"
+        "binary_sensor": {
+            "running": {
+                "name": "Pracuje"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "Znane, z lukami",
                     "best_effort": "Na miarę możliwości"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "Do opróżnienia"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "Konserwacja urządzeń"
             }
         }
     },

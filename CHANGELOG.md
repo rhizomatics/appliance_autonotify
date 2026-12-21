@@ -1,4 +1,11 @@
 # 1.6.1
+## ✨ Enhancements
+- Each appliance has a *Running* binary sensor and a *To unload* switch, for dashboard cards and automations (skyrotter/ha-appliance-electromenager-cards#1006)
+  - *To unload* is on from the end of a finished cycle until it's seen to. Switching it off, as by a tap on a card, is the same as *Finished* on a phone: the end notification is cleared everywhere and its reminders stop. *Finished* switches it off too
+  - [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) find both on the appliance's device with nothing to set up, from its release with #1017, and the Appliance AutoNotify dashboard gives them to its washer, dryer, washer-dryer and dishwasher cards
+  - See [Running and To Unload](https://appliance-autonotify.rhizomatics.org.uk/usage/how_it_works/#running-and-to-unload)
+## 🔧 Changes
+- An appliance watched through its own integration, such as a Home Connect dishwasher, no longer has a device of Appliance AutoNotify's beside its own: its entities, *Support* included, are on its own device, keeping their entity ids. A power monitored appliance keeps its device, connected via the plug, now on every supported Home Assistant release
 ## 🐛 Fixes
 - A voice assistant, such as Alexa, announces only the end, "Dishwasher is finished", without the summary of time taken, area, energy and cost, which is no use read out. Phones and other deliveries still get the summary. Sent as Supernotify's `spoken_message`, only where the end message has a summary
 

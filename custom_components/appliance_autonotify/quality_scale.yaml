@@ -169,9 +169,9 @@ rules:
   devices:
     status: done
     comment: |
-      device.py: one device per appliance, linked to the appliance's own device by shared
-      identifiers, or via the smart plug for a power monitored one. Only from HA 2026.8, where
-      devices are linked (compat.LINKED_DEVICES); earlier releases go without.
+      device.py: a device of its own for a power monitored appliance, via the smart plug. An
+      appliance watched through its own integration has its entities on the device it already
+      has, as Home Assistant's helpers do (entity.py, Entity.device_entry), so needs none.
 
   diagnostics:
     status: done
