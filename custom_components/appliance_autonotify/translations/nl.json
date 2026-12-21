@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "Apparaat toevoegen"
+        },
         "step": {
+            "add": {
+                "title": "Een apparaat toevoegen",
+                "description": "Een gevonden apparaat dat nog niet is toegevoegd, ook een genegeerd apparaat, of een apparaat met een vermogensmeter, met de hand ingesteld.",
+                "data": {
+                    "appliance": "Apparaat"
+                }
+            },
             "user": {
                 "title": "Meldingen van apparaten",
                 "description": "{supernotify}\n\n{found}\n\nHome Connect-apparaten (Bosch, Siemens, Neff) worden automatisch ontdekt. Een vermogensmeter die naar een wasmachine, droger, vaatwasser of oven is genoemd, zoals een slimme stekker met de naam 'Wasmachine', wordt aangeboden als *Ontdekt*, zodat de drempel gecontroleerd kan worden voordat hij wordt toegevoegd. Elk ander apparaat op een vermogensmeter kan handmatig worden ingesteld zodra de installatie klaar is.",
@@ -213,6 +223,11 @@
                 "phase": "Fase",
                 "state": "Status"
             }
+        },
+        "add": {
+            "options": {
+                "power": "Apparaat met vermogensmeting"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "Draait"
+                "name": "Cyclus"
             }
         },
         "sensor": {
             "support": {
-                "name": "Ondersteuning",
+                "name": "Meldingsondersteuning",
                 "state": {
                     "supported": "Ondersteund",
                     "partial": "Bekend, met hiaten",

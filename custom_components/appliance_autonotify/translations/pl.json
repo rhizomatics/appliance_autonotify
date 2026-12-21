@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "Dodaj urządzenie"
+        },
         "step": {
+            "add": {
+                "title": "Dodaj urządzenie",
+                "description": "Znalezione urządzenie, którego jeszcze nie dodano, także zignorowane, albo urządzenie z miernikiem mocy, skonfigurowane ręcznie.",
+                "data": {
+                    "appliance": "Urządzenie"
+                }
+            },
             "user": {
                 "title": "Powiadomienia z urządzeń AGD",
                 "description": "{supernotify}\n\n{found}\n\nUrządzenia Home Connect (Bosch, Siemens, Neff) są wykrywane automatycznie. Miernik mocy nazwany jak pralka, suszarka, zmywarka lub piekarnik, na przykład inteligentne gniazdko o nazwie „Pralka”, jest proponowany jako *Wykryte*, aby przed dodaniem sprawdzić próg. Każde inne urządzenie podłączone do miernika mocy można skonfigurować ręcznie po zakończeniu instalacji.",
@@ -213,6 +223,11 @@
                 "phase": "Faza",
                 "state": "Stan"
             }
+        },
+        "add": {
+            "options": {
+                "power": "Urządzenie z pomiarem mocy"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "Pracuje"
+                "name": "Cykl"
             }
         },
         "sensor": {
             "support": {
-                "name": "Obsługa",
+                "name": "Obsługa powiadomień",
                 "state": {
                     "supported": "Obsługiwane",
                     "partial": "Znane, z lukami",

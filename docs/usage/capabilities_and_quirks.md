@@ -31,7 +31,7 @@ models. A vacuum's capabilities and quirks are in its diagnostics, under `watche
 
 ## Support
 
-The *Support* sensor, see [Support](how_it_works.md#support), is worked out from these, not from a list of models:
+The *Notification support* sensor, see [Support](how_it_works.md#support), is worked out from these, not from a list of models:
 
 | Support | When |
 | --- | --- |

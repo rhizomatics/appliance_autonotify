@@ -1,3 +1,10 @@
+# 1.6.3
+## 🔧 Changes
+- *Add appliance* on Appliance AutoNotify's page, which said *Add service*, lists every appliance found and not yet added, an ignored one too, as *Jill - Roborock*, as well as *Power monitored appliance* to set one up by hand, which was all it offered before
+- Appliance AutoNotify's entities, now on the appliance's own device, say what they are among its own: *Running* is now *Cycle*, shown as *Running* or *Not running*, beside an appliance's own *Operation state*, and *Support* is *Notification support*. Their entity ids are kept, and dashboard cards find them by their keys, which are unchanged
+## 🐛 Fixes
+- *To unload* is only on a washer, dryer, washer-dryer or dishwasher, with something to empty, not a robot vacuum or an oven, and is removed from those that had one
+
 # 1.6.2
 ## ✨ Enhancements
 - Each appliance has a *Running* binary sensor and a *To unload* switch, for dashboard cards and automations (skyrotter/ha-appliance-electromenager-cards#1006)

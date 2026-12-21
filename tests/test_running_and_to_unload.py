@@ -162,3 +162,23 @@ async def test_own_entities_not_taken_for_the_vacuums(hass: HomeAssistant) -> No
     await hass.async_block_till_done()
     assert own(hass, entry, "binary_sensor", "running")
     assert "running_sensor" not in entry.runtime_data.capabilities
+
+
+async def test_to_unload_only_where_there_is_something_to_empty(hass: HomeAssistant) -> None:
+    """A washer's, dryer's, washer-dryer's or dishwasher's, never a robot vacuum's or an oven's, and one made for them
+    by 1.6.2's betas is removed"""
+    device_id, _vacuum = add_vacuum(hass)
+    registry = er.async_get(hass)
+    oven = add_appliance(hass, "Oven", "NEFF-2", oven=True)
+    vacuum_entry = await setup_vacuum(hass, device_id)
+    left = registry.async_get_or_create(
+        "switch", DOMAIN, f"{vacuum_entry.entry_id}_to_unload", config_entry=vacuum_entry, suggested_object_id="left"
+    )
+    assert await hass.config_entries.async_reload(vacuum_entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(left.entity_id) is None
+    assert own(hass, vacuum_entry, "binary_sensor", "running")
+
+    oven_entry = await setup_watcher(hass, oven)
+    assert registry.async_get_entity_id("switch", DOMAIN, f"{oven_entry.entry_id}_to_unload") is None
+    assert own(hass, oven_entry, "binary_sensor", "running")

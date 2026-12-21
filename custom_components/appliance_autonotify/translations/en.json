@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "Add appliance"
+        },
         "step": {
+            "add": {
+                "title": "Add an appliance",
+                "description": "An appliance found and not yet added, including one ignored, or one on a power monitor, set up by hand.",
+                "data": {
+                    "appliance": "Appliance"
+                }
+            },
             "user": {
                 "title": "Appliance notifications",
                 "description": "{supernotify}\n\n{found}\n\nHome Connect (Bosch, Siemens, Neff) appliances are discovered automatically. A power monitor named for a washing machine, dryer, dishwasher or oven, such as a \"Washing machine\" smart plug, is offered as *Discovered*, to check the threshold before it's added. Any other appliance on a power monitor can be set up manually once the installation is complete.",
@@ -213,6 +223,11 @@
                 "phase": "Phase",
                 "state": "State"
             }
+        },
+        "add": {
+            "options": {
+                "power": "Power monitored appliance"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "Running"
+                "name": "Cycle"
             }
         },
         "sensor": {
             "support": {
-                "name": "Support",
+                "name": "Notification support",
                 "state": {
                     "supported": "Supported",
                     "partial": "Known with gaps",

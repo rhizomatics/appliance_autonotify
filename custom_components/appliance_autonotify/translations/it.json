@@ -1,7 +1,17 @@
 {
     "config": {
         "flow_title": "{name}",
+        "initiate_flow": {
+            "user": "Aggiungi elettrodomestico"
+        },
         "step": {
+            "add": {
+                "title": "Aggiungi un elettrodomestico",
+                "description": "Un elettrodomestico trovato e non ancora aggiunto, anche uno ignorato, o uno su un misuratore di potenza, configurato a mano.",
+                "data": {
+                    "appliance": "Elettrodomestico"
+                }
+            },
             "user": {
                 "title": "Notifiche degli elettrodomestici",
                 "description": "{supernotify}\n\n{found}\n\nGli elettrodomestici Home Connect (Bosch, Siemens, Neff) vengono rilevati automaticamente. Un misuratore di potenza che ha nel nome lavatrice, asciugatrice, lavastoviglie o forno, ad esempio una presa smart chiamata \"Lavatrice\", viene proposto tra i *Rilevati*, per controllare la soglia prima di aggiungerlo. Gli altri elettrodomestici collegati a un misuratore di potenza si possono aggiungere a mano una volta completata l'installazione.",
@@ -213,6 +223,11 @@
                 "phase": "Fase",
                 "state": "Stato"
             }
+        },
+        "add": {
+            "options": {
+                "power": "Elettrodomestico con misura di potenza"
+            }
         }
     },
     "device": {
@@ -223,12 +238,12 @@
     "entity": {
         "binary_sensor": {
             "running": {
-                "name": "In funzione"
+                "name": "Ciclo"
             }
         },
         "sensor": {
             "support": {
-                "name": "Supporto",
+                "name": "Supporto notifiche",
                 "state": {
                     "supported": "Supportato",
                     "partial": "Noto, con lacune",
