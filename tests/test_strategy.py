@@ -310,7 +310,9 @@ async def test_home_connect_appliances_have_an_animated_card(hass: HomeAssistant
             "remaining": dishwasher_appliance.finish_time,
             "progress": dishwasher_appliance.progress,
         },
+        # its operation state too, which the card shows through Running, so it's no badge above the card
         "shown": [
+            dishwasher_appliance.cycle,
             "binary_sensor.dishwasher_running",
             "switch.dishwasher_to_unload",
             dishwasher_appliance.program,

@@ -276,7 +276,9 @@ def _animated_card(
     else:
         card["progress"] = ids.get(PROGRESS_KEY)
     config = {key: value for key, value in card.items() if value}
+    # its state too, which the card shows as running, finished or idle where it's given Running in its place
     shown = (
+        "state",
         "entity",
         "unload_entity",
         "program",
@@ -286,7 +288,8 @@ def _animated_card(
         "temperature",
         "target_temperature",
     )
-    return {"config": config, "shown": [config[key] for key in shown if key in config]}
+    found = {**config, "state": watcher.cycle_entity_id}
+    return {"config": config, "shown": list(dict.fromkeys(found[key] for key in shown if found.get(key)))}
 
 
 async def appliances(hass: HomeAssistant) -> dict[str, Any]:
