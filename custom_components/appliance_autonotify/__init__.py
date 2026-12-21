@@ -61,7 +61,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 # the maintenance list is held by the entry for automatic discovery, there being one for every appliance
 DISCOVERY_PLATFORMS: list[Platform] = [Platform.TODO]
 # how well each appliance is supported, on its device
-APPLIANCE_PLATFORMS: list[Platform] = [Platform.SENSOR]
+APPLIANCE_PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_ITEM = "item"

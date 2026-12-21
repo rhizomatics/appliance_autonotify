@@ -104,11 +104,35 @@ An appliance through a new integration is never set up automatically, it's offer
 
 ## The Appliance's Device
 
-From Home Assistant 2026.8, each appliance gets a device of its own, listed under it on the integration's page with its model and area. It
-shares the identifiers of the device the appliance already has, from Home Connect, SmartThings, LocalThings or the
-vacuum's integration, so each shows the other under *Linked devices*, with the integration's icon, as Home Assistant
-does for the same hardware through two integrations, such as a camera through UniFi and ONVIF. Appliances are still
-found by what their entities do, not by their integration, and the device is only where the appliance is shown.
+An appliance watched through its own integration, such as a Home Connect dishwasher or a robot vacuum, has its
+Appliance AutoNotify entities on the device it already has, beside the integration's own, as Home Assistant's own
+helpers put theirs on the device of what they're made from. Appliances are still found by what their entities do, and
+Appliance AutoNotify's own entities are never taken for the appliance's.
 
-A power monitored appliance's device is *connected via* the smart plug, since the plug is other hardware, and has no
-device to link to if its power sensor has none.
+A power monitored appliance gets a device of its own, listed under it on the integration's page, *connected via* the
+smart plug, since the plug is other hardware that may later power something else, with no plug to connect through if
+its power sensor has none.
+
+!!! note "Upgrading from 1.6"
+    Up to 1.6, from Home Assistant 2026.8, an appliance watched through its own integration also had a device of
+    Appliance AutoNotify's, linked to the appliance's own. It's removed as the appliance is set up, and its entities
+    moved to the appliance's own device, keeping their entity ids.
+
+## Running and To Unload
+
+Each appliance has two entities, for dashboard cards and automations:
+
+| Entity | | On |
+| --- | --- | --- |
+| *Running* | binary sensor, device class *running*, key `running` | while a cycle is under way, as Appliance AutoNotify has worked it out, through pauses and the grace period |
+| *To unload* | switch, key `to_unload` | from the end of a finished cycle, whether or not its end is notified, until it's seen to |
+
+*To unload* is switched off by *Finished* on a phone, and *Finished* by switching it off, wherever that's done: a tap on
+a dashboard card, the switch itself, or an automation. Either way, the end notification is cleared from every phone and
+its reminders stop. It's off again once the next cycle starts, and kept through a restart however long it's left.
+Switched on by hand, it's only marked to be seen to, with nothing notified.
+
+[Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) find both by their
+keys on the device of the power, plug or energy entity a washer, dryer, washer-dryer or dishwasher card is set up with,
+so the card animates while it runs and shows a red outline when there's something to unload, with nothing to set up.
+The Appliance AutoNotify dashboard gives them to those cards too.

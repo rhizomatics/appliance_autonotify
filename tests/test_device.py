@@ -2,15 +2,15 @@
 
 import pytest
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 
 from custom_components.appliance_autonotify.compat import LINKED_DEVICES
 from custom_components.appliance_autonotify.const import DOMAIN
 from tests.ha_testing import MockConfigEntry
 
-from .conftest import add_appliance, setup_watcher
+from .conftest import add_appliance
 
 pytestmark = pytest.mark.skipif(not LINKED_DEVICES, reason="Home Assistant before devices were linked")
 
@@ -21,43 +21,50 @@ def entry_device(hass: HomeAssistant, entry: MockConfigEntry) -> dr.DeviceEntry:
     return devices[0]
 
 
-async def test_device_is_linked_to_the_appliance(hass: HomeAssistant) -> None:
+async def test_device_kept_from_before_is_removed(hass: HomeAssistant) -> None:
+    """An appliance watched through its own integration has no device of its own now, its entities going on the
+    appliance's own device. One kept from an earlier version, linked to the appliance's by their identifiers, is
+    removed, and the entities on it moved first, so they keep their entity ids"""
     appliance = add_appliance(hass)
-    registry = dr.async_get(hass)
-    kitchen = ar.async_get(hass).async_create("Kitchen")
-    registry.async_update_device(appliance.device_id, area_id=kitchen.id, manufacturer="Bosch", model="SMV6ZCX42E")
-    entry = await setup_watcher(hass, appliance)
-
-    device = entry_device(hass, entry)
-    assert device.id != appliance.device_id
-    assert (device.name, device.manufacturer, device.model, device.area_id) == (
-        "Dishwasher",
-        "Bosch",
-        "SMV6ZCX42E",
-        kitchen.id,
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Dishwasher",
+        unique_id=appliance.device_id,
+        data={"device_id": appliance.device_id},
+        minor_version=3,
     )
-    # the same hardware, by the identifier they have in common, so each is a linked device of the other
-    assert device.identifiers == {("home_connect", "BOSCH-1")}
-    assert {d.id for d in registry.async_get_devices(identifiers=device.identifiers)} == {
-        device.id,
-        appliance.device_id,
-    }
+    entry.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    old = devices.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("home_connect", "BOSCH-1")}, name="Dishwasher"
+    )
+    support = er.async_get(hass).async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{entry.entry_id}_support",
+        suggested_object_id="dishwasher_support",
+        config_entry=entry,
+        device_id=old.id,
+    )
 
-    # and the same one again once reloaded
-    assert await hass.config_entries.async_reload(entry.entry_id)
-    assert entry_device(hass, entry).id == device.id
+    assert await async_setup_component(hass, "notify", {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert dr.async_entries_for_config_entry(devices, entry.entry_id) == []
+    assert devices.async_get(old.id) is None
+    moved = er.async_get(hass).async_get(support.entity_id)
+    assert moved is not None
+    assert moved.device_id == appliance.device_id
 
 
 async def test_device_goes_with_its_entry(hass: HomeAssistant) -> None:
-    appliance = add_appliance(hass)
-    entry = await setup_watcher(hass, appliance)
+    entry, _ = await setup_power(hass, plug=True)
     device_id = entry_device(hass, entry).id
 
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert dr.async_get(hass).async_get(device_id) is None
-    # leaving the appliance's own
-    assert dr.async_get(hass).async_get(appliance.device_id) is not None
 
 
 async def setup_power(hass: HomeAssistant, plug: bool) -> tuple[MockConfigEntry, str | None]:

@@ -27,6 +27,7 @@ from .const import (
     MAINTENANCE_NAMES,
     MAINTENANCE_SNOOZE_DAYS,
 )
+from .device import appliance_entities
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -70,7 +71,7 @@ def maintenance_items(
             items.append(MaintenanceItem(key, names.get(key, key), every=cycles))
     if device_id is None:
         return items
-    entities = er.async_entries_for_device(er.async_get(hass), device_id)
+    entities = appliance_entities(er.async_get(hass), device_id)
     resets = {
         entity.translation_key: entity.entity_id
         for entity in entities

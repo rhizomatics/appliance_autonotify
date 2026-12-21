@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "Entretien des appareils"
+        "binary_sensor": {
+            "running": {
+                "name": "En marche"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "Connu, avec des lacunes",
                     "best_effort": "Au mieux"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "À vider"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "Entretien des appareils"
             }
         }
     },

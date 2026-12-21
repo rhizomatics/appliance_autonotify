@@ -1,10 +1,5 @@
 {
   "entity": {
-    "todo": {
-      "maintenance": {
-        "default": "mdi:wrench-clock"
-      }
-    },
     "sensor": {
       "support": {
         "default": "mdi:check-decagram",
@@ -13,6 +8,19 @@
           "partial": "mdi:progress-check",
           "best_effort": "mdi:help-circle-outline"
         }
+      }
+    },
+    "switch": {
+      "to_unload": {
+        "default": "mdi:basket-unfill",
+        "state": {
+          "off": "mdi:basket-check"
+        }
+      }
+    },
+    "todo": {
+      "maintenance": {
+        "default": "mdi:wrench-clock"
       }
     }
   },

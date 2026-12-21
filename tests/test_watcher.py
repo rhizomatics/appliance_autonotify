@@ -1430,10 +1430,11 @@ async def test_remind_me_later(hass: HomeAssistant, freezer) -> None:
 
 async def test_switch_off_once_finished(hass: HomeAssistant, freezer, caplog) -> None:
     calls = mock_supernotify(hass)
-    switched = async_mock_service(hass, "switch", "turn_off")
     hass.states.async_set("sensor.washer_power", "0", {"unit_of_measurement": "W"})
     hass.states.async_set("switch.washer_plug", "on")
     entry = await setup_power_watcher(hass, switch_entity="switch.washer_plug")
+    # once set up, as its own To unload switch sets up the switch actions
+    switched = async_mock_service(hass, "switch", "turn_off")
     await finish_power_cycle(hass, freezer)
     assert calls[2].data == ended(
         "Washer", entry.entry_id, "mdi:washing-machine", switch=True, track=True, force_resend=True
@@ -1455,10 +1456,10 @@ async def test_switch_off_failure_is_logged(hass: HomeAssistant, freezer, caplog
     async def fail(call: ServiceCall) -> None:
         raise HomeAssistantError("plug offline")
 
-    hass.services.async_register("switch", "turn_off", fail)
     hass.states.async_set("sensor.washer_power", "0", {"unit_of_measurement": "W"})
     hass.states.async_set("switch.washer_plug", "on")
     entry = await setup_power_watcher(hass, switch_entity="switch.washer_plug")
+    hass.services.async_register("switch", "turn_off", fail)
     await finish_power_cycle(hass, freezer)
     await press(hass, f"APPLIANCE_SWITCH_OFF_{entry.entry_id}")
     assert "Switching off Washer failed" in caplog.text
@@ -1619,10 +1620,11 @@ async def test_context_of_its_own_when_a_timer_ends_the_cycle(hass: HomeAssistan
 
 async def test_context_passed_on_from_a_button(hass: HomeAssistant, freezer) -> None:
     calls = mock_supernotify(hass)
-    switched = async_mock_service(hass, "switch", "turn_off")
     hass.states.async_set("sensor.washer_power", "0", {"unit_of_measurement": "W"})
     hass.states.async_set("switch.washer_plug", "on")
     entry = await setup_power_watcher(hass, switch_entity="switch.washer_plug")
+    # once set up, as its own To unload switch sets up the switch actions
+    switched = async_mock_service(hass, "switch", "turn_off")
     await finish_power_cycle(hass, freezer)
 
     pressed = Context(user_id="someone")

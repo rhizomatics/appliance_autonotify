@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "家电维护"
+        "binary_sensor": {
+            "running": {
+                "name": "运行中"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "已知，但有缺口",
                     "best_effort": "尽力而为"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "待取出"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "家电维护"
             }
         }
     },

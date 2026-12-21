@@ -41,6 +41,7 @@ from .const import (
     TYPE_OVEN,
     TYPE_POWER,
     TYPE_VACUUM,
+    UNLOAD_CARD_TYPES,
     VACUUM_AREA_KEYS,
     VACUUM_CLEANING_TIME_KEYS,
     VACUUM_MAP_KEYS,
@@ -48,7 +49,7 @@ from .const import (
     VACUUM_STATUS_KEYS,
 )
 from .dashboards import appliance_entries, appliance_name, appliance_tab
-from .device import source_device
+from .device import appliance_entities, source_device
 from .totals import energy_entity_id, energy_price
 
 if TYPE_CHECKING:
@@ -115,7 +116,7 @@ def badges(hass: HomeAssistant, entry: ConfigEntry) -> list[str]:
     source = source_device(hass, entry)
     if watcher is None or source is None:
         return []
-    entities = [e for e in er.async_entries_for_device(er.async_get(hass), source.id) if not e.disabled]
+    entities = [e for e in appliance_entities(er.async_get(hass), source.id) if not e.disabled]
     ids: dict[str, str] = getattr(watcher, "entity_ids", {})
     program = next((ids[key] for key in PROGRAM_KEYS if key in ids), None)
     kind = entry.data.get(CONF_TYPE)
@@ -158,7 +159,7 @@ def vacuum_card(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str] | Non
     source = source_device(hass, entry)
     if entry.data.get(CONF_TYPE) != TYPE_VACUUM or watcher is None or source is None or not watcher.cycle_entity_id:
         return None
-    entities = [e for e in er.async_entries_for_device(er.async_get(hass), source.id) if not e.disabled]
+    entities = [e for e in appliance_entities(er.async_get(hass), source.id) if not e.disabled]
     card = {
         "entity": watcher.cycle_entity_id,
         "battery": _battery(entities),
@@ -182,7 +183,7 @@ def main_card(
     platform = getattr(watcher, "platform", None)
     kind = entry.data.get(CONF_TYPE)
     appliance_type = getattr(watcher, "appliance_type", None)
-    entities = [e for e in er.async_entries_for_device(er.async_get(hass), source.id) if not e.disabled]
+    entities = [e for e in appliance_entities(er.async_get(hass), source.id) if not e.disabled]
     if kind == TYPE_VACUUM and CARD_ELECTROMENAGER in cards and watcher.cycle_entity_id:
         # in its compact layout, the size and style of the other appliances' cards, with no map, as every tab has none
         card = {
@@ -217,12 +218,13 @@ def main_card(
             "switch": getattr(watcher, "switch_entity_id", None),
             # the grid price set on the Energy dashboard, as the end notification's cost
             "price_per_kwh": price,
-        }
+        } | _cycle_entities(hass, entry, appliance_type)
         config = {key: value for key, value in card.items() if value}
         # today's energy, from the statistics of the plug's meter, which adds up all it has ever used, or else of its
         # power, and between cycles, what the last one came to
         config |= {"energy_period": "day", "last_cycle": True}
-        return {"config": config, "shown": [config[key] for key in ("power", "energy", "switch") if key in config]}
+        shown = ("power", "energy", "switch", "entity", "unload_entity")
+        return {"config": config, "shown": [config[key] for key in shown if key in config]}
     if (
         kind != TYPE_VACUUM
         and (element := ELECTROMENAGER_CARDS.get(appliance_type or ""))
@@ -230,6 +232,18 @@ def main_card(
     ):
         return _animated_card(hass, entry, element, appliance_type == TYPE_OVEN, source.id, price)
     return None
+
+
+def _cycle_entities(hass: HomeAssistant, entry: ConfigEntry, appliance_type: str | None) -> dict[str, str | None]:
+    """For the cards with something to unload, a washer's, dryer's, washer-dryer's or dishwasher's, the appliance's
+    Running as whether it's running, and To unload, which the card's tap switches off, the same as Finished on a
+    phone. The card would find both itself on the same device, but they're given, as the card's own lookup is newer"""
+    if appliance_type not in UNLOAD_CARD_TYPES:
+        return {}
+    entities = er.async_get(hass)
+    running = entities.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_running")
+    to_unload = entities.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_to_unload")
+    return {"entity": running, "unload_entity": to_unload} if running else {"unload_entity": to_unload}
 
 
 def _animated_card(
@@ -241,23 +255,37 @@ def _animated_card(
     watcher = entry.runtime_data
     ids: dict[str, str] = watcher.entity_ids
     energy = energy_entity_id(hass, device_id)
-    card = {
-        "type": f"custom:{element}",
-        "name": appliance_name(entry),
-        "entity": watcher.cycle_entity_id,
-        # shown by the card as Home Assistant shows it, the program's name rather than its key
-        "program": next((ids[key] for key in PROGRAM_KEYS if key in ids), None),
-        "remaining": ids.get(FINISH_TIME_KEY) or ids.get(REMAINING_TIME_KEY),
-        "energy": energy,
-        "price_per_kwh": price if energy else None,
-        "energy_period": "day" if energy else None,
-    }
+    card = (
+        {
+            "type": f"custom:{element}",
+            "name": appliance_name(entry),
+            "entity": watcher.cycle_entity_id,
+        }
+        | _cycle_entities(hass, entry, None if oven else watcher.appliance_type)
+        | {
+            # shown by the card as Home Assistant shows it, the program's name rather than its key
+            "program": next((ids[key] for key in PROGRAM_KEYS if key in ids), None),
+            "remaining": ids.get(FINISH_TIME_KEY) or ids.get(REMAINING_TIME_KEY),
+            "energy": energy,
+            "price_per_kwh": price if energy else None,
+            "energy_period": "day" if energy else None,
+        }
+    )
     if oven:
         card |= {"temperature": ids.get(CAVITY_TEMPERATURE_KEY), "target_temperature": ids.get(TARGET_TEMPERATURE_KEY)}
     else:
         card["progress"] = ids.get(PROGRESS_KEY)
     config = {key: value for key, value in card.items() if value}
-    shown = ("entity", "program", "remaining", "energy", "progress", "temperature", "target_temperature")
+    shown = (
+        "entity",
+        "unload_entity",
+        "program",
+        "remaining",
+        "energy",
+        "progress",
+        "temperature",
+        "target_temperature",
+    )
     return {"config": config, "shown": [config[key] for key in shown if key in config]}
 
 

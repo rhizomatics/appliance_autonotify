@@ -815,6 +815,9 @@ ELECTROMENAGER_CARDS: Final[dict[str, str]] = {
     "dishwasher": "appliance-dishwasher-card",
     "oven": "appliance-oven-card",
 }
+# the types whose cards take an appliance's Running as `entity` and its To unload as `unload_entity`, and find both on
+# its device by their translation keys, an oven's having nothing to unload (skyrotter/ha-appliance-electromenager-cards#1006)
+UNLOAD_CARD_TYPES: Final[tuple[str, ...]] = ("washer", "dryer", "washer_dryer", "dishwasher")
 # sensors of what's wrong with the vacuum or its dock, by translation key, as Roborock has them
 VACUUM_FAULT_KEYS: Final[tuple[str, ...]] = ("vacuum_error", "dock_error")
 # or a problem binary sensor whose translation key says it's an error, on while there is one, as the Narwal's Error,

@@ -221,9 +221,9 @@
         }
     },
     "entity": {
-        "todo": {
-            "maintenance": {
-                "name": "Mantenimiento de electrodomésticos"
+        "binary_sensor": {
+            "running": {
+                "name": "En marcha"
             }
         },
         "sensor": {
@@ -234,6 +234,16 @@
                     "partial": "Conocido, con carencias",
                     "best_effort": "Lo mejor posible"
                 }
+            }
+        },
+        "switch": {
+            "to_unload": {
+                "name": "Por vaciar"
+            }
+        },
+        "todo": {
+            "maintenance": {
+                "name": "Mantenimiento de electrodomésticos"
             }
         }
     },
