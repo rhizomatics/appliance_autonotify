@@ -60,7 +60,7 @@ async def test_beta_appliance_offered_rather_than_set_up(hass: HomeAssistant) ->
 
     result = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert list(appliances(hass).values()) == ["Dishwasher"]
+    assert list(appliances(hass).values()) == ["Dishwasher - home_connect"]
 
 
 async def test_supported_appliance_has_no_beta_notice(hass: HomeAssistant) -> None:

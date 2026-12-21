@@ -82,7 +82,10 @@ async def test_first_screen_sets_up_every_appliance(hass: HomeAssistant) -> None
     await hass.async_block_till_done()
 
     # each appliance has its own entry, with nothing asked and nothing left waiting as discovered
-    assert appliances(hass) == {dishwasher.device_id: "Dishwasher", oven.device_id: "Oven"}
+    assert appliances(hass) == {
+        dishwasher.device_id: "Dishwasher - home_connect",
+        oven.device_id: "Oven - home_connect",
+    }
     assert all(not e.options for e in hass.config_entries.async_entries(DOMAIN) if e.unique_id != "discovery")
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
@@ -102,7 +105,7 @@ async def test_first_screen_with_nothing_found(hass: HomeAssistant) -> None:
     # an appliance added later is set up as soon as it's there
     washer = add_appliance(hass, "Washer", "BOSCH-3")
     await hass.async_block_till_done()
-    assert appliances(hass) == {washer.device_id: "Washer"}
+    assert appliances(hass) == {washer.device_id: "Washer - home_connect"}
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
 
@@ -148,7 +151,10 @@ async def test_without_automatic_discovery_appliances_are_offered(hass: HomeAssi
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"auto_discover": True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert appliances(hass) == {dishwasher.device_id: "Dishwasher", oven.device_id: "Oven"}
+    assert appliances(hass) == {
+        dishwasher.device_id: "Dishwasher - home_connect",
+        oven.device_id: "Oven - home_connect",
+    }
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
 
@@ -177,7 +183,10 @@ async def test_existing_install_without_discovery_entry(hass: HomeAssistant) -> 
     assert placeholders(result)["found"] == "Appliances found:\n\n- Oven"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"auto_discover": True})
     await hass.async_block_till_done()
-    assert appliances(hass) == {dishwasher.device_id: "Dishwasher", oven.device_id: "Oven"}
+    assert appliances(hass) == {
+        dishwasher.device_id: "Dishwasher - home_connect",
+        oven.device_id: "Oven - home_connect",
+    }
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
 
 
@@ -396,7 +405,7 @@ async def test_power_monitor_of_an_appliance_set_up_already(hass: HomeAssistant)
         unit_of_measurement="W",
     )
     await start_discovery(hass)
-    assert appliances(hass) == {appliance.device_id: "Dishwasher"}
+    assert appliances(hass) == {appliance.device_id: "Dishwasher - home_connect"}
     assert offered(hass) == {}
 
 
