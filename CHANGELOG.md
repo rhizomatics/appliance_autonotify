@@ -1,5 +1,8 @@
 # 1.7.0
 ## ✨ Enhancements
+### Simplified Config
+- The configuration page is now much more compact and less confusing, and now parallel devices are only created where appliances don't have one, as is the case for power monitors.
+### Animated Appliance Cards integration
 - Each appliance has a *Cycle* binary sensor, shown as *Running* or *Not running*, and a washer, dryer, washer-dryer or dishwasher a *To unload* switch, for dashboard cards and automations (skyrotter/ha-appliance-electromenager-cards#1006)
   - *To unload* is on from the end of a finished cycle until it's seen to. Switching it off, as by a tap on a card, is the same as *Finished* on a phone: the end notification is cleared everywhere and its reminders stop. *Finished* switches it off too
   - [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) find both on the appliance's device with nothing to set up, from its release with #1017, and the Appliance AutoNotify dashboard gives them to its washer, dryer, washer-dryer and dishwasher cards
