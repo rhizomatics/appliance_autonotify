@@ -8,15 +8,15 @@ description: Guiding principles for the design and implementation of Appliance A
 
 Follow the [policy from HQ on Home Assistant usage](https://hq.rhizomatics.org.uk/policies/hass-alignment/).
 
-## Auto Notify vs Supernotify
+## AutoNotify vs Supernotify
 
-Logic and config belongs in Auto Notify where it's unique to the domain.
+Logic and config belongs in AutoNotify where it's unique to the domain.
 
 Any logic that is specific to appliance types, or integration platforms like Home Connect, should not be in Supernotify.
 
 ### Pass the Facts On
 
-Auto Notify passes what it knows as facts to Supernotify as `data` on each `supernotify.notify` call, such as the appliance details, phase, state, ETA, priority and manually selected scenarios.
+AutoNotify passes what it knows as facts to Supernotify as `data` on each `supernotify.notify` call, such as the appliance details, phase, state, ETA, priority and manually selected scenarios.
 Supernotify's scenario conditions can then
 match those facts, as `notification_data`, when deciding how a notification is delivered
 rather than matching the wording of the message, which changes with phrasing

@@ -100,7 +100,7 @@ Home Connect Local reports a dishwasher's program phase, such as *Main wash*, wh
 
 Miele gives every appliance the same status, a fridge's as much as a washer's, so only one with a program phase too is taken to have a cycle. Its progress is worked out from the time the program has taken and the time it has left.
 
-An appliance through a new integration is never set up automatically, it's offered as *Discovered*, saying that support is new. Once added, what it reports through its first three cycles is kept, and once the first has finished a repair asks how it went. Download the diagnostics of the appliance, from its entry under *Appliance Auto Notify* on the *Devices & services* page, and add them to the issue, whether it went well or not, since it takes a cycle on a real appliance to know.
+An appliance through a new integration is never set up automatically, it's offered as *Discovered*, saying that support is new. Once added, what it reports through its first three cycles is kept, and once the first has finished a repair asks how it went. Download the diagnostics of the appliance, from its entry under *Appliance AutoNotify* on the *Devices & services* page, and add them to the issue, whether it went well or not, since it takes a cycle on a real appliance to know.
 
 ## The Appliance's Device
 

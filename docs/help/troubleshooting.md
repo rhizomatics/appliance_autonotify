@@ -20,7 +20,7 @@ Appliance AutoNotify uses the Home Assistant repair system to report configurati
 
 ## Logging
 
-Appliance Auto Notify logs a warning, starting `APPLIANCES`, whenever something stops a notification being sent. Look in *Settings*, *System*, *Logs*, and search for `APPLIANCES`.
+Appliance AutoNotify logs a warning, starting `APPLIANCES`, whenever something stops a notification being sent. Look in *Settings*, *System*, *Logs*, and search for `APPLIANCES`.
 
 Enable debug logging for Appliance AutoNotify to see more detailed operation logs:
 

@@ -24,9 +24,9 @@ description: Quickly install and get operational
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rhizomatics&repository=appliance_autonotify&category=integration)
 
-1. Use the button above, or in Home Assistant Marketplace (previously *HACS*) search for *Appliance Auto Notify* and restart Home Assistant
-   - Appliance Auto Notify is in the default marketplace catalogue, so no need to add any custom repository
-2. In *Settings*, *Devices & services*, choose *Add integration* and pick *Appliance Auto Notify*
+1. Use the button above, or in Home Assistant Marketplace (previously *HACS*) search for *Appliance AutoNotify* and restart Home Assistant
+   - Appliance AutoNotify is in the default marketplace catalogue, so no need to add any custom repository
+2. In *Settings*, *Devices & services*, choose *Add integration* and pick *Appliance AutoNotify*
 3. Leave *Set up appliances automatically* on, and submit
 
 That's all. Every appliance with a cycle Home Assistant reports is set up straight away, and so is any you add later. Each is listed on the integration's page, alongside *Automatic discovery*, and notifies with no further settings.
