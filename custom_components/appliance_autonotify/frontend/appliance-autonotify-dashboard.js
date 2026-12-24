@@ -172,6 +172,8 @@ function applianceView(hass, appliance, maintenanceEntity, cards) {
     title: appliance.name,
     path: appliance.path,
     icon: appliance.icon || ICON,
+    // or else the frontend's tab is only the icon, with its name on hover
+    show_icon_and_title: true,
     badges,
     sections: [
       ...gone,

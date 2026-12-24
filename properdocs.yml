@@ -79,6 +79,7 @@ plugins:
           - usage/kitchen_appliances.md: Integrations for dishwashers, washers, dryers and ovens, and oven pre-heating and why it may not show
           - usage/robot_vacuums.md: When a cleaning starts and ends, docking, mop washing, errors, and what its Live Activity shows
           - usage/power_monitors.md: Adding any appliance with a power sensor or smart plug, its threshold, grace period and minimum running time
+          - usage/dashboards.md: Opening a dashboard when a notification is tapped, adding the automatic dashboard with a tab for each appliance, the cards it uses, and taking control of it
           - usage/maintenance.md: Maintenance reminders counted by cycles or a part's life left, the to-do list, and resetting or snoozing them
         Reference:
           - usage/capabilities_and_quirks.md: What each integration really reports, by integration, for robot vacuums (Roborock and its Q7 and Q10, Ecovacs, Roomba+, Narwal) and for Home Connect, Home Connect Local, LG ThinQ, Miele and SmartThings appliances. Entity names and translation keys, their states, end signals that work and ones that don't, each fact marked as seen on a real appliance or read from source. Useful for automations and dashboard cards without this integration. Also the capabilities and quirks that decide a robot vacuum's support level here, and switching a quirk off

@@ -36,11 +36,11 @@ The settings are:
 
 ## Dashboard to Open
 
-A tap on a notification or the Live Activity opens the dashboard chosen in *Dashboard to open*, or one of its tabs. With none, the app opens wherever it was last. Supernotify is needed for this.
+A tap on a notification or the Live Activity opens the dashboard chosen in *Dashboard to open*, or one of its tabs. With none, the app opens wherever it was last. Supernotify is needed for this. For an introduction, see [Dashboards](../usage/dashboards.md).
 
 ### The Appliance AutoNotify Dashboard
 
-Appliance AutoNotify offers a dashboard with a tab for each appliance, from Home Assistant 2026.12 on. Nothing needs to be built for it:
+Appliance AutoNotify offers a dashboard with a tab for each appliance, showing its icon and name, from Home Assistant 2026.12 on. Nothing needs to be built for it:
 
 1. Go to **Settings → Dashboards**, or follow the link in an appliance's settings: [![Open your Home Assistant instance and show your dashboards.](https://my.home-assistant.io/badges/lovelace_dashboards.svg)](https://my.home-assistant.io/redirect/lovelace_dashboards/)
 2. Choose **Add dashboard**, and under **Community dashboards**, *Appliance AutoNotify*. It comes titled *Appliances*, which can be changed.

@@ -18,7 +18,7 @@ When a dishwasher, washing machine, oven or other appliance starts a cycle, you'
 !!! tip "Quick Start"
     Use the [Quick Start](docs/configuration/quick_start.md) to get it up and running in your home.
 
-Appliance Autonotify can automatically build appliance dashboards for Home Assistant, that have all the controls and diagnostics available, plus [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) the if installed. These are opened when tapping on the live activity.
+Appliance AutoNotify can automatically build appliance dashboards for Home Assistant, that have all the controls and diagnostics available, and recommends [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) which are automatically used if installed. Dashboards are opened when someone taps on the live activity, which needs [Supernotify](https://supernotify.rhizomatics.org.uk). See [Dashboards](docs/usage/dashboards.md).
 
 ## Supported Appliances
 

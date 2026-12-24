@@ -1,3 +1,7 @@
+# 1.7.1
+## 🔧 Changes
+- Tabs on the Appliance AutoNotify dashboard show each appliance's name beside its icon, rather than only the icon
+
 # 1.7.0
 ## ✨ Enhancements
 ### Simplified Config
