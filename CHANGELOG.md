@@ -145,6 +145,8 @@
   - Worked out as each notification is sent, a tab that's gone falling back to its dashboard
 - If there's no *Dashboard to open* set, it will automatically look for a dashboard with the appliance name, or as a tab
 - Settings page has a quick link to **Settings → Dashboards**
+## 📝 Other changes
+- 'Platinum' level reached on the Home Assistant integration quality scale
 
 # 1.2.0
 ## ✨ Enhancements
