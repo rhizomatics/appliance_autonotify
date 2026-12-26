@@ -160,7 +160,7 @@ rules:
 
   test-coverage:
     status: done
-    comment: --cov-fail-under=90 in pyproject.toml, enforced in CI on the oldest and latest supported HA.
+    comment: --cov-fail-under=95 in pyproject.toml, enforced in CI on the oldest and latest supported HA.
 
   # ==================
   # GOLD TIER

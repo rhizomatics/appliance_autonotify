@@ -14,6 +14,8 @@ from custom_components.appliance_autonotify.const import VACUUM_SETTLE
 from custom_components.appliance_autonotify.totals import (
     CycleTotals,
     energy_entity_id,
+    energy_price,
+    energy_reading,
     format_cost,
     format_duration,
 )
@@ -127,6 +129,27 @@ async def test_price_from_an_entity(hass: HomeAssistant, freezer: FrozenDateTime
         await setup_power_watcher(hass, grace_period=120, end_message="{energy}, {cost}")
         await wash(hass, freezer, 2000)
     assert calls[-1].data["message"] == "2.00 kWh, £0.60"
+
+
+def test_unreadable_meter_reading_is_not_known(hass: HomeAssistant) -> None:
+    hass.states.async_set(ENERGY, "lots", {"unit_of_measurement": "kWh"})
+    assert energy_reading(hass, ENERGY) is None
+    # nor a reading in a unit that isn't energy
+    hass.states.async_set(ENERGY, "100", {"unit_of_measurement": "W"})
+    assert energy_reading(hass, ENERGY) is None
+
+
+async def test_no_price_without_one_that_reads(hass: HomeAssistant) -> None:
+    hass.states.async_set("sensor.tariff", "unknown", {"unit_of_measurement": "GBP/kWh"})
+    unreadable = {"type": "grid", "entity_energy_price": "sensor.tariff"}
+    with priced(hass, unreadable, {"type": "grid", "entity_energy_price": "sensor.missing"}, {"type": "grid"}):
+        assert await energy_price(hass) is None
+
+
+async def test_no_price_without_energy_settings(hass: HomeAssistant) -> None:
+    hass.config.components.add("energy")
+    with patch("homeassistant.components.energy.data.async_get_manager", side_effect=RuntimeError("none")):
+        assert await energy_price(hass) is None
 
 
 async def test_nothing_told_that_isnt_known(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
