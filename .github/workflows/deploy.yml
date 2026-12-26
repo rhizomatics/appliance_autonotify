@@ -113,13 +113,13 @@ jobs:
         git config --global user.name "github-actions[bot]"
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
         TEMP_DIR=$(mktemp -d)
-        cd $TEMP_DIR
+        cd "$TEMP_DIR"
         # the first time there's no badges branch to add to, so one is started with nothing else on it
-        if ! git clone --single-branch --branch badges https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git . 2>/dev/null; then
+        if ! git clone --single-branch --branch badges "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" . 2>/dev/null; then
           git init --initial-branch badges .
-          git remote add origin https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
         fi
-        cp -r ${GITHUB_WORKSPACE}/badges .
+        cp -R "$GITHUB_WORKSPACE/badges" .
         git add badges
         if git commit -m "Update badges [skip ci]"; then
           git push origin badges --force
