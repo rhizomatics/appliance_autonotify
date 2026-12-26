@@ -103,7 +103,7 @@ include = ["tests/ha_testing.py"]
 import-not-found = "ignore"
 
 [tool.codespell]
-ignore-words-list = "hass,ist"
+ignore-words-list = "hass,ist,arbitre"
 # the other languages of the texts in code, between these comments, since codespell knows only English
 ignore-multiline-regex = 'codespell:ignore-begin *\n.*?# codespell:ignore-end *\n'
 skip = "*.json,./.*,./htmlcov,./junit,cov.xml,coverage.xml,uv.lock"
