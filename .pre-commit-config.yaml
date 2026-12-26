@@ -76,3 +76,11 @@ repos:
     hooks:
       # Non-breaking and other irregular spaces break Markdown headings and YAML (hq policies/project_standards.md).
       - id: fix-spaces
+  # Lints the workflows as CI's admin-actionlint.yml does, with the tools in mise.toml (hq policies/project_standards.md)
+  - repo: local
+    hooks:
+      - id: arbitre
+        name: arbitre
+        entry: arbitre --profile correctness
+        language: system
+        files: ^\.github/workflows/
