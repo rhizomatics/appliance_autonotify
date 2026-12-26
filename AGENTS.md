@@ -1,59 +1,40 @@
-# AGENTS.md
+<!-- hq:begin -->
+<!-- Generated in rhizomatics/hq (lines/homeassistant/agents.md) and copied in by sync-admin: change it there, never here. -->
 
-Guidance for coding agents working in this repository. `CLAUDE.md` imports this file.
+This repo is a Rhizomatics product on the [Home Assistant line](https://hq.rhizomatics.org.uk/lines/homeassistant/), run
+from [Rhizomatics HQ](https://hq.rhizomatics.org.uk/). HQ's policies are the rules here, and this file adds only what is
+particular to the repo. Read the policies a task touches before starting it:
 
-## Project Context
+- [Development](https://hq.rhizomatics.org.uk/policies/development/): How a change to a product is made and checked:
+  recorded decisions first, tests, a running instance, the standard commands.
+- [Design](https://hq.rhizomatics.org.uk/policies/design/): RFCs, design principles and roadmaps in each product repo's
+  `docs/`, where decisions are written down, and pull requests checked against them.
+- [Agent instructions](https://hq.rhizomatics.org.uk/policies/agent_instructions/): One AGENTS.md at each repo's root:
+  HQ's block, then only what is particular to the repo. No CLAUDE.md, symlinks or copied agents.
+- [Home Assistant Alignment](https://hq.rhizomatics.org.uk/policies/hass-alignment/): Home Assistant components as
+  exemplary citizens: Quality Scale, UI configuration, new features within the month.
+- See also the [Home Assistant strategy](https://hq.rhizomatics.org.uk/strategies/homeassistant/) for where the line is
+  heading, and [every policy](https://hq.rhizomatics.org.uk/policies/).
 
-Appliance AutoNotify is a Home Assistant custom integration, from the Home Assistant Marketplace, that notifies when
-household appliances start and finish their cycles, with Live Activities on iPhones, and needs no automations or YAML.
+<!-- hq:end -->
 
-It aims at the highest level of the
-[Home Assistant Integration Quality Scale](https://contributors.home-assistant.io/core/quality-scale/), assessed in
-`custom_components/appliance_autonotify/quality_scale.yaml`. Dependencies stay consistent with Home Assistant's
-production dependencies. Test coverage stays above 90%, with a regression test for each bug fix and tests for each new
-feature.
+## Appliance AutoNotify
 
-Ruff formats and lints, uv and mise manage dependencies and tools, mypy (strict for the integration) and ty check
-types, pytest tests and codespell checks spelling. Documentation uses properdocs with the MaterialX theme, published to
-GitHub Pages at appliance-autonotify.rhizomatics.org.uk. Design principles are in
-`docs/developer/design_principles.md`, proposals in `docs/developer/rfcs/`.
+A Home Assistant integration that notifies when household appliances start and finish their cycles, with Live
+Activities on iPhones, and needs no automations or YAML.
 
-Notification texts and the config flow are translated in `custom_components/appliance_autonotify/translations/`, with
-`en.json` the source. Custom integrations have no `strings.json`. Keep the other languages in step when changing
-user-facing text, or say in the PR which ones are left behind.
-
-## Integration Knowledge
+### What integrations really report
 
 `docs/usage/capabilities_and_quirks.md` records what each integration really reports, under *By integration*: entity
 names and translation keys, states, and behaviour, each marked **Seen** on a real appliance or **Source** from the
 integration's code, with the issue it came from. It's written for people and agents outside this project too, so keep
 it in plain Home Assistant terms.
 
-- Read it before changing how an integration's appliances are found, judged or ended, such as a vacuum profile
+- Read it before changing how an integration's appliances are found, judged or ended, such as a vacuum profile.
 - Record what's learned about an integration there, from an issue, a user's history or diagnostics, or a running
-  instance, even when no code changes, as for the Narwal in #107
-- The comments on the constants in `const.py` say the same for the code. Keep the two in step
+  instance, even when no code changes, as for the Narwal in #107.
+- The comments on the constants in `const.py` say the same for the code. Keep the two in step.
 
+### Running instance
 
-Tests need no running Home Assistant: they use Home Assistant's own `pytest-homeassistant`, through
-`tests/ha_testing.py`, which falls back to `pytest-homeassistant-custom-component` for the releases before 2026.11 that
-CI still tests.
-
-## Checking against a running Home Assistant
-
-Check how Appliance AutoNotify really behaves on a running instance rather than guessing from source, with `ha-repl`
-(the `ha-repl` skill, from the `homeassistant-repl` plugin in the rhizomatics/agent-plugins marketplace; set-up in
-`docs/developer/ha_repl.md`). Use a development instance with `ha_repl_server` installed. Use any other instance only
-when the user asks, and read-only unless told otherwise.
-
-## Project Commands
-
-- `uv sync` - install
-- `uv run pytest` - run tests
-- `uv run ruff check --fix` - lint and auto-fix
-- `uv run ruff format` - format code
-- `uv run mypy custom_components/appliance_autonotify` - type check
-- `ty check` - type check with ty
-- `uv run codespell` - spell check
-- `prek run` - check all staged files
-- `uv run --group docs properdocs build` - build the documentation without starting a server
+Set-up for `ha-repl` against a development Home Assistant: `docs/developer/ha_repl.md`.
