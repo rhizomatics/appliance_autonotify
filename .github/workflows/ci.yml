@@ -54,6 +54,9 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          # a pull request's cache can't be used by any other, and they filled the repo's 10 GB
+          save-cache: ${{ github.event_name != 'pull_request' }}
 
       - name: Install dependencies
         run: uv sync
@@ -92,6 +95,9 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          # a pull request's cache can't be used by any other, and they filled the repo's 10 GB
+          save-cache: ${{ github.event_name != 'pull_request' }}
 
       - name: Install dependencies
         run: uv sync
