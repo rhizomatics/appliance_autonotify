@@ -1,6 +1,7 @@
 # 1.7.1
 ## 🔧 Changes
 - Tabs on the Appliance AutoNotify dashboard show each appliance's name beside its icon, rather than only the icon
+- No warning in Home Assistant's log, from 2027.1, about a deprecated constant of the sensor integration
 
 # 1.7.0
 ## ✨ Enhancements
