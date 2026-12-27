@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.components.sensor.const import SensorEntityCapabilityAttribute
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -145,9 +146,9 @@ def energy_entity_id(hass: HomeAssistant, device_id: str | None) -> str | None:
         device_class = device_class or entry.original_device_class
         if device_class != SensorDeviceClass.ENERGY:
             continue
-        state_class = (state.attributes.get(ATTR_STATE_CLASS) if state else None) or (entry.capabilities or {}).get(
-            ATTR_STATE_CLASS
-        )
+        state_class = (state.attributes.get(SensorEntityCapabilityAttribute.STATE_CLASS) if state else None) or (
+            entry.capabilities or {}
+        ).get(SensorEntityCapabilityAttribute.STATE_CLASS)
         # only one that adds up, since what another says at the end less what it said at the start means nothing
         if state_class in METER_STATE_CLASSES:
             found.append((METER_STATE_CLASSES.index(state_class), entry.entity_id))
