@@ -47,6 +47,12 @@ extra_css:
 plugins:
   - search
   - autorefs
+  # moved pages keep their old addresses, linked from earlier releases' READMEs and changelogs
+  - redirects:
+      redirect_maps:
+        how_it_works.md: usage/how_it_works.md
+        mobile_platforms.md: usage/mobile_platforms.md
+        developer/design/roadmap.md: help/roadmap.md
   - pagetree
   - meta-descriptions
   - tags
