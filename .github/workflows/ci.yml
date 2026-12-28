@@ -21,8 +21,6 @@ concurrency:
 
 jobs:
   marketplace:
-    # HACS can't load a pull request's merge ref ("Not Found"), so it validates main, tags and the schedule only (rhizomatics/hq#30)
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,6 +29,9 @@ jobs:
       # nothing ignored, the brand check being met by the brand directory of the integration
       - name: Marketplace validation
         uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        env:
+          # a pull request's commit, as its branch may have been deleted by the time this runs
+          REPOSITORY_REF: ${{ github.event.pull_request.head.sha || github.ref_name }}
         with:
           category: integration
 
