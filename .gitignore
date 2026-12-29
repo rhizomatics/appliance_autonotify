@@ -22,5 +22,6 @@ support/
 
 **/.DS_Store
 
-# Logs of the end-to-end check
+# Logs of the end-to-end check, and its browser driver
 e2e/out/
+e2e/node_modules/
