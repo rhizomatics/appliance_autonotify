@@ -21,3 +21,6 @@ support/
 .vscode/settings.json
 
 **/.DS_Store
+
+# Logs of the end-to-end check
+e2e/out/
