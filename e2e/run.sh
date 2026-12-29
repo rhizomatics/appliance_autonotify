@@ -50,7 +50,5 @@ input_select:
   robot: {name: Pretend robot, options: [docked, cleaning, returning]}
 YAML
 docker run -d --name ha --network host -e TZ=Europe/London -v "$CONFIG:/config" "$IMAGE" > /dev/null
-# beside a copy of the check, as this repo has no Node packages of its own
-cp check.mjs "$work/"
-(cd "$work" && npm init -y > /dev/null && npm install --silent --no-audit --no-fund --ignore-scripts playwright-core@1.66.0)
-node "$work/check.mjs"
+npm ci --silent --no-audit --no-fund --ignore-scripts
+node check.mjs

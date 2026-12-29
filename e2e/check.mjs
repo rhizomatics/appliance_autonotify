@@ -49,7 +49,10 @@ async function connect() {
       const message = JSON.parse(data);
       if (message.type === "auth_required") socket.send(JSON.stringify({ type: "auth", access_token: token }));
       else if (message.type === "auth_ok") done();
-      else waiting.get(message.id)?.(message);
+      else {
+        const reply = waiting.get(message.id);
+        if (typeof reply === "function") reply(message);
+      }
     };
   });
   ws = (type, data = {}) => new Promise((done, fail) => {
