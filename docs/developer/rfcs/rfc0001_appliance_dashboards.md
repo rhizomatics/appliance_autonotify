@@ -102,6 +102,23 @@ The open questions, as settled for 1.3.0:
   for the appliances and their devices, so the tab paths are worked out in one place, in Python, for both the
   strategy and the URL of a tap.
 
+Main cards, as settled since:
+
+- **Which cards** (2026-12-18, #133). The Animated Appliance & Energy (électroménager) cards are the first choice for
+  every appliance, robot vacuums included (its robot vacuum, in the compact layout), so the tabs look and behave
+  alike. Dreame Vacuum Map Card and Vacuum Card are only fallbacks without them. Another card is worth adding only if
+  it covers something that pack doesn't.
+- **What a card must be** (2026-12-18). The dashboard is made for the whole household, so a main card must look right
+  among Home Assistant's own cards and need no hand configuration: it has a visual editor, works in a sections view,
+  not only in its README's YAML, and is likely to be installed, judged by GitHub stars, never downloads
+  ([Home Assistant Alignment](https://hq.rhizomatics.org.uk/policies/hass-alignment/)). Turned down: the Home Connect
+  Dishwasher and Oven cards (old-style YAML only), another Home Connect card pack (its own UI, which wouldn't fit most
+  dashboards), Dishwasher Card (no stars) and a SmartThings laundry card (two stars, one Samsung model).
+- **Running and To Unload for the cards** (2026-12-21, #140). The électroménager cards look up the *Running* and
+  *To unload* entities themselves, by their keys `running` and `to_unload` and the platform `appliance_autonotify`
+  (skyrotter/ha-appliance-electromenager-cards#1006 and #1017), on the appliance's own device. The keys are promised
+  stable, so they don't change without telling that project.
+
 ## Open Questions
 
 - **Tap by recipient**. Can Supernotify send a different `url` or `clickAction` to each recipient, as the device page

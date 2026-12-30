@@ -48,6 +48,16 @@ it in plain Home Assistant terms.
 - Record what's learned about an integration there, from an issue, a user's history or diagnostics, or a running
   instance, even when no code changes, as for the Narwal in #107.
 - The comments on the constants in `const.py` say the same for the code. Keep the two in step.
+- A profile's `expects` never asks for more than the appliance it was seen to work on reports. In 1.5.0 the
+  Roborock profile expected a *Cleaning* sensor and fault sensors that the reference vacuum doesn't have, so the
+  vacuum it was tested on was *Known with gaps* and got a repair (#122). Check the reference appliance before
+  changing how its kind is judged.
+
+### Dashboard cards
+
+Before proposing a main card for the dashboard, read the main card decisions in
+`docs/developer/rfcs/rfc0001_appliance_dashboards.md`, under *Decisions*: what a card must be, and the cards already
+turned down. If unsure whether a card fits, say so and ask: the maintainer tries cards themselves.
 
 ### Running instance
 
