@@ -3,7 +3,8 @@ revision = 5
 requires-python = ">=3.14.2"
 resolution-markers = [
     "python_full_version >= '3.15'",
-    "python_full_version < '3.15'",
+    "python_full_version >= '3.14.4' and python_full_version < '3.15'",
+    "python_full_version < '3.14.4'",
 ]
 supported-markers = [
 ]
@@ -307,7 +308,8 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "genbadge", extra = ["all"] },
-    { name = "homeassistant-repl" },
+    { name = "homeassistant-repl", version = "1.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14.4'" },
+    { name = "homeassistant-repl", version = "1.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14.4'" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1618,6 +1620,9 @@ wheels = [
 name = "homeassistant-repl"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.14.4'",
+]
 dependencies = [
     { name = "homeassistant-api" },
     { name = "jedi" },
@@ -1631,6 +1636,29 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/7e/8d/6cdf95bf918c0b0573bebd8bf86923382c09cbd6d9a54e8bbe753b153ee1/homeassistant_repl-1.4.0.tar.gz", hash = "sha256:882a1216603599402dcb961fa60ebd01739ec2e14468279111456116ebf575fa", size = 88082, upload-time = "2026-12-14T15:11:18.439Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/85/af/dfc296e7a0be59e844e494fa04cd10bc373233e4929bfd2a1baf8b727788/homeassistant_repl-1.4.0-py3-none-any.whl", hash = "sha256:82dba582da735bb9db2756a707d25cef2ebf6d24dd8d7a70e6217d5d3c41d783", size = 95603, upload-time = "2026-12-14T15:11:17.302Z" },
+]
+
+[[package]]
+name = "homeassistant-repl"
+version = "1.7.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.15'",
+    "python_full_version >= '3.14.4' and python_full_version < '3.15'",
+]
+dependencies = [
+    { name = "homeassistant-api" },
+    { name = "jedi" },
+    { name = "nanoarrow" },
+    { name = "niquests", extra = ["ws"] },
+    { name = "prompt-toolkit" },
+    { name = "pygments" },
+    { name = "pyyaml" },
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/35/5e/4325b406fdc1f7c562bd3ffa1ac625ba6c61a0e690f81c1fc3f2d60df96b/homeassistant_repl-1.7.0.tar.gz", hash = "sha256:33c19bda3255ff1b2d9e39babdc975a3401a4d12f36b02a5a8a7eab06a34b2d0", size = 132785, upload-time = "2026-12-31T18:50:06.016Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/83/f8/9e40a2591ccb8a4cb95a82f474c115ca7943174c2630bfa5fce81f45dc74/homeassistant_repl-1.7.0-py3-none-any.whl", hash = "sha256:0d68990cff2685a917dd2bfea3e8c6c40d05e01cb25bce3d0e6246f5ada7f31d", size = 144542, upload-time = "2026-12-31T18:50:04.487Z" },
 ]
 
 [[package]]
