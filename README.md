@@ -9,8 +9,6 @@
 ![Tests](https://raw.githubusercontent.com/rhizomatics/appliance_autonotify/refs/heads/badges/badges/tests.svg)
 <!-- ha-marketplace:exclude-end -->
 
-## Your appliances tell you when they're done
-
 See how long the dishwasher has left from your phone's lock screen, and get a notification when it finishes. Ovens, washing machines, dryers and robot vacuums too.
 
 ![Live Activity on a phone's lock screen: Dishwasher, 30% done, 2:06:03 left](https://appliance-autonotify.rhizomatics.org.uk/assets/images/dishwasher_progress.png)
