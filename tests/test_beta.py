@@ -15,7 +15,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
 from custom_components.appliance_autonotify import platforms
-from custom_components.appliance_autonotify.const import BETA_LABEL, DOMAIN
+from custom_components.appliance_autonotify.const import BETA_LABEL, BETA_MEANING, DOMAIN
 from custom_components.appliance_autonotify.diagnostics import async_get_config_entry_diagnostics
 from custom_components.appliance_autonotify.platforms import PlatformProfile
 from custom_components.appliance_autonotify.title import entry_name
@@ -47,7 +47,7 @@ def beta() -> Iterator[None]:
 async def test_beta_appliance_set_up_and_labelled(hass: HomeAssistant) -> None:
     appliance = add_appliance(hass)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert placeholders(result)["found"] == f"Appliances found:\n\n- Dishwasher{BETA_LABEL}"
+    assert placeholders(result)["found"] == f"Appliances found:\n\n- Dishwasher{BETA_LABEL}{BETA_MEANING}"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"auto_discover": True})
     await hass.async_block_till_done()
 

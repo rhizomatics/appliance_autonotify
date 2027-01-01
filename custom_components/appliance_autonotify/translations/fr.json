@@ -303,7 +303,7 @@
     "issues": {
         "beta_feedback": {
             "title": "Comment s'est passé {name} ?",
-            "description": "{name} passe par {integration}, dont la prise en charge dans Appliance Auto Notify est nouvelle et a été écrite sans véritable appareil pour l'essayer. Son premier cycle est terminé : les notifications de démarrage et de fin, la progression et le temps restant sont-ils arrivés quand il le fallait ?\n\nQue tout se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a signalé pendant ses premiers cycles, et c'est ainsi que la prise en charge devient juste. Ignorez ceci une fois fait."
+            "description": "{name} passe par {integration}, dont la prise en charge dans Appliance Auto Notify est en bêta et a été écrite sans véritable appareil pour l'essayer. Son premier cycle est terminé : les notifications de démarrage et de fin, la progression et le temps restant sont-ils arrivés quand il le fallait ?\n\nQue tout se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a signalé pendant ses premiers cycles, et c'est ainsi que la prise en charge devient juste. Ignorez ceci une fois fait."
         },
         "best_effort_feedback": {
             "title": "Comment s'est passé {name} ?",

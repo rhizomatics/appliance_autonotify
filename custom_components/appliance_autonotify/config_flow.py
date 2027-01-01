@@ -27,6 +27,7 @@ from homeassistant.helpers.selector import (
 from .compat import vol
 from .const import (
     BETA_LABEL,
+    BETA_MEANING,
     BETA_NOTICE,
     CONF_AUTO_DISCOVER,
     CONF_CUSTOM_TARGET,
@@ -383,6 +384,8 @@ class AppliancesConfigFlow(ConfigFlow, domain=DOMAIN):
         ]
         if found:
             found_text = "Appliances found:\n\n" + "\n".join(f"- {name}" for name in found)
+            if any(name.endswith(BETA_LABEL) for name in found):
+                found_text += BETA_MEANING
         else:
             found_text = "No appliances could be automatically installed."
         return self.async_show_form(

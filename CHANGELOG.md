@@ -2,6 +2,7 @@
 ## ✨ Enhancements
 - Every appliance found is now set up automatically, including those whose support is in beta, which were only offered as *Discovered* before: LG ThinQ dishwashers, every Miele appliance, and Home Connect Local appliances other than dishwashers
   - They're clearly labelled, as *Washer - Miele (beta)*, on Appliance AutoNotify's page, on its first screen, under *Add appliance* and as *Discovered*. The label goes once that type of appliance has been seen to work, and a title you've given an entry yourself is kept
+  - Beta means support hasn't yet been tried with a real appliance of that type, so its notifications may come at the wrong time or not at all. A repair asks how its first cycle went. Disable its entry if you'd rather not have them
   - Roomba vacuums through Roomba+, already set up automatically, are now labelled *(beta)* too, until they've been seen to work
   - On upgrading, any still waiting as *Discovered* are set up. Those you've ignored stay ignored, and with *Set up appliances automatically* off, all are still only offered
   - Power monitors are still only offered, or added by hand, since what's plugged into them isn't known for sure

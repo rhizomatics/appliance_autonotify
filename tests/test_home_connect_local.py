@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import IntegrationNotLoaded
 
 from custom_components.appliance_autonotify import discovery
-from custom_components.appliance_autonotify.const import BETA_LABEL, DOMAIN
+from custom_components.appliance_autonotify.const import BETA_LABEL, BETA_MEANING, DOMAIN
 from custom_components.appliance_autonotify.discovery import find_appliances
 from custom_components.appliance_autonotify.platforms import profile_for
 
@@ -65,7 +65,7 @@ def test_home_connect_local_is_in_beta() -> None:
 async def test_washer_set_up_as_beta(hass: HomeAssistant) -> None:
     washer = local_washer(hass)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert placeholders(result)["found"] == f"Appliances found:\n\n- Washer{BETA_LABEL}"
+    assert placeholders(result)["found"] == f"Appliances found:\n\n- Washer{BETA_LABEL}{BETA_MEANING}"
     await hass.config_entries.flow.async_configure(result["flow_id"], {"auto_discover": True})
     await hass.async_block_till_done()
     assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []

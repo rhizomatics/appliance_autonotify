@@ -42,7 +42,7 @@ Each appliance's device has a *Notification support* sensor, under *Diagnostic*,
 | --- | --- |
 | Supported | Its integration, and its type of appliance through it, have been seen to work with a real one. Power monitored appliances are always supported, going only by their power |
 | Known with gaps | Its integration is known here, but its type of appliance hasn't yet been seen to work through it, as support written from the integration's source alone, or, for a robot vacuum, it lacks something its integration's vacuums are expected to have, see [Capabilities and Quirks](capabilities_and_quirks.md) |
-| Best effort | Its integration isn't known here, so it's handled as well as can be from what its entities report, as a robot vacuum of a make other than Ecovacs or Roborock |
+| Best effort | Its integration isn't known here, so it's handled as well as can be from what its entities report, as a robot vacuum through an integration other than Ecovacs, Roborock or Roomba+ |
 
 The *Capabilities* section of the appliance's settings says the same, with its make and model and what it goes by, see [Settings](../configuration/settings.md).
 

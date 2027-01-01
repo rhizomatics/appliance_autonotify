@@ -744,6 +744,11 @@ BETA_NOTICE: Final[str] = (
 )
 # after the name of one wherever it's found or listed, in its entry's title too
 BETA_LABEL: Final[str] = " (beta)"
+# what the label means, under the appliances found on the first screen, as those are set up with no more asked
+BETA_MEANING: Final[str] = (
+    "\n\nSupport for an appliance labelled *(beta)* hasn't yet been tried with a real one, so its notifications may come "
+    "at the wrong time or not at all. Once its first cycle is over you'll be asked how it went."
+)
 
 # activities of a robot vacuum, as Home Assistant has them for every make
 VACUUM_CLEANING: Final[str] = "cleaning"
