@@ -31,6 +31,10 @@ With *Set up appliances automatically* on, every appliance found is set up witho
 - **Beta appliances too, clearly labelled**. Support that's yet to be tried with a real appliance is no reason to hold
   one back, but it's labelled *(beta)* wherever it's found or listed, its entry's title included (maintainer,
   2027-01-01). Up to 1.7 they were only offered.
+- **Local before cloud, in beta or not**. An appliance found through two integrations is set up through the one on the
+  local network, even where its support is in beta and the cloud's isn't, as for a washer through Home Connect Local
+  and Home Connect. The cloud one is still listened to while the local one can't be heard from (maintainer, 2027-01-01,
+  [#170](https://github.com/rhizomatics/appliance_autonotify/pull/170)).
 - **Never a power monitor**. What's behind one isn't known, and its name is only a guess, so it's offered where it's
   named for an appliance, and otherwise added by hand.
 
