@@ -93,6 +93,7 @@ Where an integration names its entities or states its own way, or has more to te
 | [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass) | Bosch, Siemens, Neff washers, dryers and others (dishwashers supported) | [#28](https://github.com/rhizomatics/appliance_autonotify/issues/28) |
 | [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/) | LG dishwashers (washers and dryers supported) | [#27](https://github.com/rhizomatics/appliance_autonotify/issues/27) |
 | [Miele](https://www.home-assistant.io/integrations/miele/) | Miele washers, dryers, dishwashers, ovens | [Issues](https://github.com/rhizomatics/appliance_autonotify/issues) |
+| [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) | iRobot Roomba vacuums | [#114](https://github.com/rhizomatics/appliance_autonotify/issues/114) |
 
 LG ThinQ has one state for both whether the appliance is running and what it's doing, such as *Rinsing*, which is shown as its phase, and reports no progress, so it's worked out from the time the cycle takes and the time left, and moved on each minute.
 

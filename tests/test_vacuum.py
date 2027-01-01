@@ -14,6 +14,7 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
 from custom_components.appliance_autonotify.const import (
+    BETA_LABEL,
     DOMAIN,
     LIVE_SETTLE,
     VACUUM_BLIP_SETTLE,
@@ -1373,13 +1374,13 @@ async def test_vacuum_of_an_unknown_integration_in_diagnostics(hass: HomeAssista
     }
 
 
-async def test_roomba_plus_yet_to_be_tried_is_known_with_gaps(hass: HomeAssistant) -> None:
-    """Written from its source, so traced through its first cycles and asked about, while still set up by itself as
-    one in beta isn't, and expected to have its progress and estimated end, which a Roomba 980 hasn't"""
+async def test_roomba_plus_is_in_beta(hass: HomeAssistant) -> None:
+    """Written from its source, so labelled as beta, traced through its first cycles and asked about, and expected to have its progress and estimated end, which a Roomba 980 hasn't"""
     device_id, *_ = add_roomba_plus(hass)
     mock_supernotify(hass)
     entry = await setup_vacuum(hass, device_id)
-    assert not appliance_beta(hass, device_id)
+    assert appliance_beta(hass, device_id)
+    assert entry.title.endswith(f" - roomba_plus{BETA_LABEL}")
     assert entry.runtime_data.support == "partial"
     assert entry.runtime_data.trace is not None
     assert entry.runtime_data.profile.expects <= entry.runtime_data.capabilities

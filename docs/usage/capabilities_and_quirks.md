@@ -43,7 +43,7 @@ The *Notification support* sensor, see [Support](how_it_works.md#support), is wo
 | --- | --- | --- |
 | Roborock | `progress` | Progress held at 100 |
 | Ecovacs | — | Docked for a moment as it sets off |
-| Roomba+ (yet to be seen to work, so *Known with gaps* for now) | `progress`, `finish_time` | Progress held at 100 |
+| Roomba+ (in beta, so *Known with gaps* for now) | `progress`, `finish_time` | Progress held at 100 |
 | Any other | — | All of them, to be safe |
 
 So a Roborock with its own *Cleaning progress* is *Supported*, whether or not it has *Cleaning* and sensors of faults
