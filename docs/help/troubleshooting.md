@@ -79,4 +79,4 @@ See also the [FAQs](./faqs.md).
 
 The component automatically runs the entire test suite against the latest Home Assistant, and the version from 6 months before, so that broad range of compatibility is maintained for the majority of Home Assistant users.
 
-2026.2 was the last Home Assistant release to support Python 3.13, which pre-dates the first release of Appliance Autonotify, so it has never supported anything less than Python 3.14.
+2026.2 was the last Home Assistant release to support Python 3.13, which pre-dates the first release of Appliance AutoNotify, so it has never supported anything less than Python 3.14.

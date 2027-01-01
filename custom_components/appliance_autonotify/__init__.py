@@ -1,4 +1,4 @@
-"""Appliance Auto Notify - automatic notifications for household appliance cycles"""
+"""Appliance AutoNotify - automatic notifications for household appliance cycles"""
 
 from __future__ import annotations
 

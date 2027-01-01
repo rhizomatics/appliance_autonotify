@@ -6,6 +6,8 @@
   - Roomba vacuums through Roomba+, already set up automatically, are now labelled *(beta)* too, until they've been seen to work
   - On upgrading, any still waiting as *Discovered* are set up. Those you've ignored stay ignored, and with *Set up appliances automatically* off, all are still only offered
   - Power monitors are still only offered, or added by hand, since what's plugged into them isn't known for sure
+## 📝 Other changes
+- Now named *Appliance AutoNotify* in Home Assistant and the Marketplace too, as it already was on the docs site, rather than *Appliance Auto Notify*. Nothing to change: entities, settings and actions keep their names
 
 # 1.7.1
 ## 🔧 Changes

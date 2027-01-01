@@ -5,13 +5,13 @@ tags:
   - ha-repl
   - repl
 icon: lucide/terminal
-description: Using the ha-repl developer shell to inspect a running Appliance Autonotify
+description: Using the ha-repl developer shell to inspect a running Appliance AutoNotify
 ---
 # Developer Shell
 
 [Home Assistant REPL](https://homeassistant-repl.rhizomatics.org.uk) (`ha-repl`) runs Python against a running Home Assistant, either at an interactive prompt or one snippet at a time.
 
-It is for checking how Appliance Autonotify really behaves on a running instance, where the alternative is reading the source and guessing, or adding log lines and restarting.
+It is for checking how Appliance AutoNotify really behaves on a running instance, where the alternative is reading the source and guessing, or adding log lines and restarting.
 
 !!! warning
     In live and exec modes, whatever is typed runs inside Home Assistant, with everything that the `hass` object can reach. Use a development instance or devcontainer unless you are sure of what a statement does.
@@ -23,14 +23,14 @@ It is for checking how Appliance Autonotify really behaves on a running instance
 2. Set `HASS_SERVER` and `HASS_TOKEN`, in the environment or a `.env` file in the repository root, or name a server in `~/.config/ha-repl/config.toml`. `ha-repl servers` lists what is configured.
 3. For live and exec modes, install the `ha_repl_server` custom component on the Home Assistant instance, at the same version as the `ha-repl` client. API mode works without it.
 
-If you have no development Home Assistant, `ha-repl` can start a throwaway one on your own machine, with demo devices and this checkout's Appliance Autonotify in it:
+If you have no development Home Assistant, `ha-repl` can start a throwaway one on your own machine, with demo devices and this checkout's Appliance AutoNotify in it:
 
 ```bash
 ha-repl scratch start --component custom_components/appliance_autonotify
 ha-repl --server scratch live
 ```
 
-Appliance Autonotify still has to be added to it, from the address and login that `ha-repl scratch status` gives. `ha-repl scratch restart` picks up changed code, and it deletes itself after 4 hours. See [Scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/).
+Appliance AutoNotify still has to be added to it, from the address and login that `ha-repl scratch status` gives. `ha-repl scratch restart` picks up changed code, and it deletes itself after 4 hours. See [Scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/).
 
 
 ## Using It

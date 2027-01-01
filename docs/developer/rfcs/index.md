@@ -6,6 +6,6 @@ description: "Proposals for larger changes - the research behind them, the comme
 
 # Requests for Comments
 
-Proposed designs for Appliance Autonotify, open for discussion before they're built.
+Proposed designs for Appliance AutoNotify, open for discussion before they're built.
 
 {{ pagetree(siblings) }}

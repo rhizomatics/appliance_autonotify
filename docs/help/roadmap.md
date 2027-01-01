@@ -1,6 +1,6 @@
 ---
 icon: material/road-variant
-description: Future plans and ideas for Appliance Autonotify
+description: Future plans and ideas for Appliance AutoNotify
 ---
 
 # Roadmap
