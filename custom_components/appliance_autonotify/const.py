@@ -1,4 +1,4 @@
-"""Constants for Appliance Auto Notify"""
+"""Constants for Appliance AutoNotify"""
 
 from typing import Any, Final
 

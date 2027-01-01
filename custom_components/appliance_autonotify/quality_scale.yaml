@@ -1,5 +1,5 @@
 ---
-# Quality Scale tracking for Appliance Auto Notify
+# Quality Scale tracking for Appliance AutoNotify
 # Created: 2026-11-03 (2026-Q4 architecture review, rhizomatics/hq-private)
 # Rule set verified against https://contributors.home-assistant.io/core/quality-scale/rules/#checklist
 # (HA 2026.10; 54 rules: Bronze 20, Silver 10, Gold 21, Platinum 3). No rules added, removed,

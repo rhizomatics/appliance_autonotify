@@ -1,6 +1,6 @@
 ---
 icon: material/robot-vacuum
-description: Explains how Applianace AutoNotify tracks robot vacuums and generates notifications.
+description: Explains how Appliance AutoNotify tracks robot vacuums and generates notifications.
 ---
 
 # Robot Vacuums

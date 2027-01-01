@@ -3,7 +3,7 @@ tags:
   - support
   - help
 title: Help and Support
-description: Getting help for Appliance Autonotify setup, configuration or bugs
+description: Getting help for Appliance AutoNotify setup, configuration or bugs
 ---
 # Help and Support
 
