@@ -24,6 +24,16 @@ and with translation.
 
 Supernotify needs no knowledge of what the facts mean, so this keeps domain logic out of it while still letting delivery depend on the domain.
 
+## Automatic Discovery
+
+With *Set up appliances automatically* on, every appliance found is set up without asking.
+
+- **Beta appliances too, clearly labelled**. Support that's yet to be tried with a real appliance is no reason to hold
+  one back, but it's labelled *(beta)* wherever it's found or listed, its entry's title included (maintainer,
+  2027-01-01). Up to 1.7 they were only offered.
+- **Never a power monitor**. What's behind one isn't known, and its name is only a guess, so it's offered where it's
+  named for an appliance, and otherwise added by hand.
+
 ## Appliance Dashboard
 
 Each tab of the appliance dashboard is the appliance's device page in Settings, which only admins can open, made for

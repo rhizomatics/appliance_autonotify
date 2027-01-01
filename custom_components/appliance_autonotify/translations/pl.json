@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Automatyczne wykrywanie",
-                "description": "Dzięki automatycznemu wykrywaniu każde obsługiwane urządzenie jest konfigurowane za Ciebie, teraz i za każdym razem, gdy dodasz kolejne. Urządzenia już skonfigurowane pozostają bez zmian.",
+                "description": "Dzięki automatycznemu wykrywaniu każde obsługiwane urządzenie jest konfigurowane za Ciebie, teraz i za każdym razem, gdy dodasz kolejne. Urządzenia już skonfigurowane pozostają bez zmian. Urządzenia, których obsługa jest w wersji beta, są oznaczone *(beta)*.",
                 "data": {
                     "auto_discover": "Konfiguruj urządzenia automatycznie"
                 },
@@ -303,7 +303,7 @@
     "issues": {
         "beta_feedback": {
             "title": "Jak poradziło sobie {name}?",
-            "description": "{name} działa przez {integration}, której obsługa w Appliance Auto Notify jest nowa i została napisana bez prawdziwego urządzenia do wypróbowania. Pierwszy cykl się zakończył: czy powiadomienia o starcie i zakończeniu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, czy nie, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia oraz usługi*. Zawiera ona to, co urządzenie zgłaszało w pierwszych cyklach, i dzięki niej obsługa staje się poprawna. Zignoruj to po wykonaniu."
+            "description": "{name} działa przez {integration}, której obsługa w Appliance Auto Notify jest w wersji beta i została napisana bez prawdziwego urządzenia do wypróbowania. Pierwszy cykl się zakończył: czy powiadomienia o starcie i zakończeniu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, czy nie, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia oraz usługi*. Zawiera ona to, co urządzenie zgłaszało w pierwszych cyklach, i dzięki niej obsługa staje się poprawna. Zignoruj to po wykonaniu."
         },
         "best_effort_feedback": {
             "title": "Jak poradziło sobie {name}?",

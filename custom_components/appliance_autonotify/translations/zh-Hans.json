@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "自动发现",
-                "description": "开启自动发现后，每个受支持的家电都会为你设置好，现在以及以后每次添加新家电时都是如此。已设置的家电保持不变。",
+                "description": "开启自动发现后，每个受支持的家电都会为你设置好，现在以及以后每次添加新家电时都是如此。已设置的家电保持不变。支持仍处于测试阶段的家电会标注 *(beta)*。",
                 "data": {
                     "auto_discover": "自动设置家电"
                 },
@@ -303,7 +303,7 @@
     "issues": {
         "beta_feedback": {
             "title": "{name} 表现如何？",
-            "description": "{name} 通过 {integration} 接入，Appliance Auto Notify 对它的支持是新的，编写时没有真实家电可以试用。它的第一个周期已经结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance Auto Notify* 下它的条目里下载。其中记录了家电在最初几个周期中报告的内容，这正是完善支持的方式。完成后可忽略此提示。"
+            "description": "{name} 通过 {integration} 接入，Appliance Auto Notify 对它的支持仍处于测试阶段（beta），编写时没有真实家电可以试用。它的第一个周期已经结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance Auto Notify* 下它的条目里下载。其中记录了家电在最初几个周期中报告的内容，这正是完善支持的方式。完成后可忽略此提示。"
         },
         "best_effort_feedback": {
             "title": "{name} 表现如何？",

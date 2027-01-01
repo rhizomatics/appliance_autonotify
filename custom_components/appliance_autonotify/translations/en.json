@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Automatic discovery",
-                "description": "With automatic discovery, every supported appliance is set up for you, now and whenever you add another. Appliances already set up are left as they are.",
+                "description": "With automatic discovery, every supported appliance is set up for you, now and whenever you add another. Appliances already set up are left as they are. Any whose support is in beta is labelled *(beta)*.",
                 "data": {
                     "auto_discover": "Set up appliances automatically"
                 },
@@ -303,7 +303,7 @@
     "issues": {
         "beta_feedback": {
             "title": "How did {name} do?",
-            "description": "{name} comes through {integration}, whose support in Appliance Auto Notify is new and was written without a real appliance to try it on. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance Auto Notify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support gets right. Ignore this once done."
+            "description": "{name} comes through {integration}, whose support in Appliance Auto Notify is in beta and was written without a real appliance to try it on. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance Auto Notify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support gets right. Ignore this once done."
         },
         "best_effort_feedback": {
             "title": "How did {name} do?",

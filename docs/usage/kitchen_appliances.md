@@ -9,16 +9,16 @@ description: How Appliance AutoNotify works with kitchen appliances, and guidanc
 
 - **Bosch**, **Neff** and **Siemens**
   - Connected with the Home Assistant [Home Connect](https://www.home-assistant.io/integrations/home_connect/) integration
-  - Dishwashers through [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass), with its other appliances new and in beta
+  - Dishwashers through [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass), with its other appliances in beta
 - **Samsung**
    - Washers, dryers and dishwashers through [SmartThings](https://www.home-assistant.io/integrations/smartthings/) or [LocalThings](https://github.com/mbillow/localthings)
 - **LG**
   - Washers and dryers through [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/).
-  - Dishwasher support is new and in beta
+  - Dishwasher support is in beta
 - **Miele**
-   - Appliances using [Miele Integration](https://www.home-assistant.io/integrations/miele/) is new and in beta
+   - Appliances using the [Miele Integration](https://www.home-assistant.io/integrations/miele/), all in beta
 
-Appliances at beta state aren't set up by themselves: they're offered as *Discovered* on the *Devices & services* page, or under *Add appliance* on Appliance AutoNotify's page, for you to add. They will likely function, however if you find an issue, raise a support query with a *Diagnostic Bundle* and it will be addressed - see [Help](../help/index.md) for more info.
+Appliances in beta are set up automatically like any other, and labelled *(beta)*, as *Washer - Miele (beta)*, on Appliance AutoNotify's page and wherever they're offered to be added. Disable one there if you'd rather not have its notifications. They will likely function, however if you find an issue, raise a support query with a *Diagnostic Bundle* and it will be addressed - see [Help](../help/index.md) for more info.
 
 Appliances without 'smart' integration can still be notified if they have a power monitor connected, see [Power Monitors](./power_monitors.md)
 

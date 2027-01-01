@@ -7,12 +7,12 @@ from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
-from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import IntegrationNotLoaded
 
 from custom_components.appliance_autonotify import discovery
-from custom_components.appliance_autonotify.const import BETA_FOUND, DOMAIN
+from custom_components.appliance_autonotify.const import BETA_LABEL, BETA_MEANING, DOMAIN
 from custom_components.appliance_autonotify.discovery import find_appliances
 from custom_components.appliance_autonotify.platforms import profile_for
 
@@ -62,16 +62,16 @@ def test_home_connect_local_is_in_beta() -> None:
     assert profile.beta_for("washer")
 
 
-async def test_washer_offered_as_new(hass: HomeAssistant) -> None:
+async def test_washer_set_up_as_beta(hass: HomeAssistant) -> None:
     washer = local_washer(hass)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert placeholders(result)["found"] == f"Appliances found:\n\n- Washer{BETA_FOUND}"
+    assert placeholders(result)["found"] == f"Appliances found:\n\n- Washer{BETA_LABEL}{BETA_MEANING}"
     await hass.config_entries.flow.async_configure(result["flow_id"], {"auto_discover": True})
     await hass.async_block_till_done()
-    assert hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, washer["device_id"]) is None
-    [flow] = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
-    assert flow["context"]["source"] == SOURCE_INTEGRATION_DISCOVERY
-    assert flow["context"]["unique_id"] == washer["device_id"]
+    assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []
+    entry = hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, washer["device_id"])
+    assert entry is not None
+    assert entry.title == f"Washer - homeconnect_ws{BETA_LABEL}"
 
 
 async def test_washer_cycle(hass: HomeAssistant, freezer) -> None:

@@ -26,7 +26,8 @@ from homeassistant.helpers.selector import (
 
 from .compat import vol
 from .const import (
-    BETA_FOUND,
+    BETA_LABEL,
+    BETA_MEANING,
     BETA_NOTICE,
     CONF_AUTO_DISCOVER,
     CONF_CUSTOM_TARGET,
@@ -377,12 +378,14 @@ class AppliancesConfigFlow(ConfigFlow, domain=DOMAIN):
             await async_load_words(self.hass)
         configured = self._async_current_ids()
         found = [
-            a.name + (BETA_FOUND if appliance_beta(self.hass, a.device_id, profile_for(a.platform)) else "")
+            a.name + (BETA_LABEL if appliance_beta(self.hass, a.device_id, profile_for(a.platform)) else "")
             for a in find_appliances(self.hass)
             if a.device_id not in configured
         ]
         if found:
             found_text = "Appliances found:\n\n" + "\n".join(f"- {name}" for name in found)
+            if any(name.endswith(BETA_LABEL) for name in found):
+                found_text += BETA_MEANING
         else:
             found_text = "No appliances could be automatically installed."
         return self.async_show_form(
@@ -414,7 +417,7 @@ class AppliancesConfigFlow(ConfigFlow, domain=DOMAIN):
                 SelectOptionDict(
                     value=a.device_id,
                     label=f"{a.name} - {integration_name(self.hass, a.platform)}"
-                    + (BETA_FOUND if appliance_beta(self.hass, a.device_id, profile_for(a.platform)) else ""),
+                    + (BETA_LABEL if appliance_beta(self.hass, a.device_id, profile_for(a.platform)) else ""),
                 )
                 for a in found.values()
             ),
@@ -470,7 +473,8 @@ class AppliancesConfigFlow(ConfigFlow, domain=DOMAIN):
         self._type = {CONF_TYPE: discovery_info[CONF_TYPE]} if CONF_TYPE in discovery_info else {}
         await self.async_set_unique_id(self._device_id)
         self._abort_if_unique_id_configured()
-        self.context["title_placeholders"] = {"name": self._name}
+        beta = BETA_LABEL if appliance_beta(self.hass, self._device_id) else ""
+        self.context["title_placeholders"] = {"name": self._name + beta}
         return await self.async_step_confirm()
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

@@ -6,16 +6,17 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.appliance_autonotify.const import BETA_FOUND, DOMAIN, PROGRESS_TICK
+from custom_components.appliance_autonotify.const import BETA_LABEL, DOMAIN, PROGRESS_TICK
 from custom_components.appliance_autonotify.discovery import find_appliances, is_cycle_entity
 from custom_components.appliance_autonotify.platforms import GENERIC, profile_for
 
 from .conftest import mock_supernotify, placeholders
+from .test_config_flow import appliances
 from .test_samsung import add_device, setup_appliance
 from .test_watcher import ended, pass_time, set_state
 
@@ -72,21 +73,22 @@ def test_states_as_every_integration_has_them() -> None:
     assert GENERIC.cycle_state("rinsing") == "rinsing"
 
 
-async def test_washer_set_up_and_dishwasher_offered_as_new(hass: HomeAssistant) -> None:
-    """A washer has been seen to work, so it's set up like any other, while a dishwasher is only offered"""
+async def test_only_the_dishwasher_is_labelled_as_beta(hass: HomeAssistant) -> None:
+    """Both are set up, a washer having been seen to work, and a dishwasher yet to be"""
     laundry = washer(hass)
     dishes = thinq_device(hass, DISHWASHER_ID, "Lavastoviglie", "DF425HSS (DEVICE_DISH_WASHER)")
     assert {appliance.device_id for appliance in find_appliances(hass)} == {laundry["device_id"], dishes["device_id"]}
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     found = placeholders(result)["found"]
     assert "- Laundry\n" in f"{found}\n"
-    assert f"- Lavastoviglie{BETA_FOUND}" in found
+    assert f"- Lavastoviglie{BETA_LABEL}" in found
     await hass.config_entries.flow.async_configure(result["flow_id"], {"auto_discover": True})
     await hass.async_block_till_done()
-    [flow] = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
-    assert flow["context"]["source"] == SOURCE_INTEGRATION_DISCOVERY
-    assert flow["context"]["unique_id"] == dishes["device_id"]
-    assert laundry["device_id"] in {entry.data.get("device_id") for entry in hass.config_entries.async_entries(DOMAIN)}
+    assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []
+    assert appliances(hass) == {
+        laundry["device_id"]: "Laundry - lg_thinq",
+        dishes["device_id"]: f"Lavastoviglie - lg_thinq{BETA_LABEL}",
+    }
 
 
 async def test_only_a_type_in_beta_is_traced(hass: HomeAssistant) -> None:

@@ -13,8 +13,8 @@ description: Answers to common questions, such as an appliance not found or a no
 
 First check whether it has been found but not set up:
 
-- **Offered, not set up.** An appliance whose support is still new, such as an LG ThinQ dishwasher, any Miele appliance, or a Home Connect Local appliance other than a dishwasher, is never set up by itself. Nor is a power monitor found by its name. Look for it as *Discovered* on the *Devices & services* page, and choose *Add*
-- **Ignored earlier.** On Appliance AutoNotify's page, choose *Add appliance*. It lists every appliance found and not yet added, ignored ones too, with *new, offered to be added* beside those whose support is new
+- **Offered, not set up.** With *Set up appliances automatically* off, each appliance is only offered, and a power monitor found by its name always is. Look for it as *Discovered* on the *Devices & services* page, and choose *Add*
+- **Ignored earlier.** On Appliance AutoNotify's page, choose *Add appliance*. It lists every appliance found and not yet added, ignored ones too, with *(beta)* beside those whose support is in beta
 - **Its status sensor is disabled.** An appliance is found by the sensor of its cycle's state, such as *Operation state*, *Current status* or *Status*, and a disabled entity is ignored. Enable it on the appliance's device page. A Miele appliance also needs its *Program phase* sensor enabled, since every Miele device, a fridge too, has the same status
 
 If it still isn't found, its integration may name its entities or states in a way that isn't known yet. In *Settings*, *Devices & services*, open *Appliance AutoNotify*, and on *Automatic discovery* choose ⋮ then *Download diagnostics*. It lists each device that looks like an appliance but wasn't found to be one, with its make, model, integration, and its entities' keys, options and states. Names, areas and entity ids are left out, since it's meant to be shared. [Open an issue](https://github.com/rhizomatics/appliance_autonotify/issues) asking for the integration to be supported and attach the file.

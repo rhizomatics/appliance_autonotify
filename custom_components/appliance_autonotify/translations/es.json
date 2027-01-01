@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Descubrimiento automático",
-                "description": "Con el descubrimiento automático, cada electrodoméstico compatible se configura por ti, ahora y cada vez que añadas otro. Los electrodomésticos ya configurados se quedan como están.",
+                "description": "Con el descubrimiento automático, cada electrodoméstico compatible se configura por ti, ahora y cada vez que añadas otro. Los electrodomésticos ya configurados se quedan como están. Aquellos cuya compatibilidad está en beta llevan la etiqueta *(beta)*.",
                 "data": {
                     "auto_discover": "Configurar electrodomésticos automáticamente"
                 },
@@ -303,7 +303,7 @@
     "issues": {
         "beta_feedback": {
             "title": "¿Qué tal fue {name}?",
-            "description": "{name} llega a través de {integration}, cuya compatibilidad en Appliance Auto Notify es nueva y se escribió sin un electrodoméstico real con el que probarla. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, cuéntalo con *Más información* y adjunta el diagnóstico de {name}, descargado desde su entrada en *Appliance Auto Notify* en *Dispositivos y servicios*. Contiene lo que el electrodoméstico informó en sus primeros ciclos, que es como la compatibilidad queda bien. Ignora esto una vez hecho."
+            "description": "{name} llega a través de {integration}, cuya compatibilidad en Appliance Auto Notify está en beta y se escribió sin un electrodoméstico real con el que probarla. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, cuéntalo con *Más información* y adjunta el diagnóstico de {name}, descargado desde su entrada en *Appliance Auto Notify* en *Dispositivos y servicios*. Contiene lo que el electrodoméstico informó en sus primeros ciclos, que es como la compatibilidad queda bien. Ignora esto una vez hecho."
         },
         "best_effort_feedback": {
             "title": "¿Qué tal le fue a {name}?",

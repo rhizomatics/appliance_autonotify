@@ -293,7 +293,8 @@ def auto_discovery(hass: HomeAssistant) -> bool:
 
 @callback
 def async_discover(hass: HomeAssistant) -> None:
-    """Set up every appliance found, or with automatic discovery off, offer each to be added"""
+    """Set up every appliance found, one in beta too, labelled so in its title, or with automatic discovery off, offer
+    each to be added"""
     source = SOURCE_IMPORT if auto_discovery(hass) else SOURCE_INTEGRATION_DISCOVERY
     # an appliance offered through one integration, and now found through another preferred to it, is offered
     # through that one instead
@@ -302,16 +303,11 @@ def async_discover(hass: HomeAssistant) -> None:
         if flow["context"].get("unique_id") in passed_over:
             hass.config_entries.flow.async_abort(flow["flow_id"])
     for appliance in find_appliances(hass):
-        # appliances already configured, ignored or in progress are dropped by the flow's unique id, and one of an
-        # integration not yet tried on a real appliance is only ever offered, to be added knowing that
+        # appliances already configured, ignored or in progress are dropped by the flow's unique id
         discovery_flow.async_create_flow(
             hass,
             DOMAIN,
-            context={
-                "source": SOURCE_INTEGRATION_DISCOVERY
-                if appliance_beta(hass, appliance.device_id, profile_for(appliance.platform))
-                else source
-            },
+            context={"source": source},
             data={CONF_DEVICE_ID: appliance.device_id, CONF_NAME: appliance.name}
             | ({CONF_TYPE: appliance.type} if appliance.type else {}),
         )
