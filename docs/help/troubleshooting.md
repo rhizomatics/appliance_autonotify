@@ -35,7 +35,9 @@ logger:
 
 - [AI Agents](./ai_help.md) can give very good help these days, even the free one built into [Google Search](./ai_help.md#google-and-ai-assisted-help).
 - [Troubleshooting your configuration](https://www.home-assistant.io/docs/configuration/troubleshooting/) has the generic Home Assistant advice
-- Appliance AutoNotify has a [Diagnostics](https://www.home-assistant.io/integrations/diagnostics/) bundle available from the integration page, with notification targets, appliance data, and data that shouldn't be shared redacted
+- Appliance AutoNotify has two kinds of [Diagnostics](https://www.home-assistant.io/integrations/diagnostics/) bundle, each downloaded from ⋮ then *Download diagnostics* beside its entry on the integration's page:
+  - an appliance's own, for one that was found but doesn't notify as it should: its settings, entities, and what it reported through its first cycles, with notification targets left out
+  - *Automatic discovery*'s, for an appliance that isn't found at all: each device that looks like an appliance but wasn't found to be one, with its make, model and entities' keys, options and states, and no names, areas or entity ids, see [Why is my appliance not found?](faqs.md#why-is-my-appliance-not-found)
 - Have a look at the [What's New](../changelog.md), including any breaking changes, and any of the known [Issues](https://github.com/rhizomatics/appliance_autonotify/issues) or [Support Discussions](https://github.com/rhizomatics/appliance_autonotify/discussions).
 - Use the [Tools](https://www.home-assistant.io/docs/tools/dev-tools/) to call the action directly, listen to events, or view states
   - At present actions are limited to snoozing or resetting the maintenance schedule for an appliance
@@ -77,4 +79,4 @@ See also the [FAQs](./faqs.md).
 
 The component automatically runs the entire test suite against the latest Home Assistant, and the version from 6 months before, so that broad range of compatibility is maintained for the majority of Home Assistant users.
 
-2026.2 was the last Home Assistant release to support Python 3.13, which pre-dates the first release of Appliance Autonotify, so it has never supported anything less than Python 3.14.
+2026.2 was the last Home Assistant release to support Python 3.13, which pre-dates the first release of Appliance AutoNotify, so it has never supported anything less than Python 3.14.

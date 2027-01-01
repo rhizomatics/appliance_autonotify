@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Descubrimiento automático",
-                "description": "Con el descubrimiento automático, cada electrodoméstico compatible se configura por ti, ahora y cada vez que añadas otro. Los electrodomésticos ya configurados se quedan como están.",
+                "description": "Con el descubrimiento automático, cada electrodoméstico compatible se configura por ti, ahora y cada vez que añadas otro. Los electrodomésticos ya configurados se quedan como están. Aquellos cuya compatibilidad está en beta llevan la etiqueta *(beta)*.",
                 "data": {
                     "auto_discover": "Configurar electrodomésticos automáticamente"
                 },
@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Electrodoméstico",
-                    "description": "El electrodoméstico, como su entrada de Appliance Auto Notify"
+                    "description": "El electrodoméstico, como su entrada de Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Tarea",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Electrodoméstico",
-                    "description": "El electrodoméstico, como su entrada de Appliance Auto Notify"
+                    "description": "El electrodoméstico, como su entrada de Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Tarea",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "¿Qué tal fue {name}?",
-            "description": "{name} llega a través de {integration}, cuya compatibilidad en Appliance Auto Notify es nueva y se escribió sin un electrodoméstico real con el que probarla. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, cuéntalo con *Más información* y adjunta el diagnóstico de {name}, descargado desde su entrada en *Appliance Auto Notify* en *Dispositivos y servicios*. Contiene lo que el electrodoméstico informó en sus primeros ciclos, que es como la compatibilidad queda bien. Ignora esto una vez hecho."
+            "description": "{name} llega a través de {integration}, cuya compatibilidad en Appliance AutoNotify está en beta y se escribió sin un electrodoméstico real con el que probarla. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, cuéntalo con *Más información* y adjunta el diagnóstico de {name}, descargado desde su entrada en *Appliance AutoNotify* en *Dispositivos y servicios*. Contiene lo que el electrodoméstico informó en sus primeros ciclos, que es como la compatibilidad queda bien. Ignora esto una vez hecho."
         },
         "best_effort_feedback": {
             "title": "¿Qué tal le fue a {name}?",
-            "description": "{name} llega a través de {integration}, que Appliance Auto Notify aún no conoce, así que se gestiona lo mejor posible con lo que indica. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, dilo con *Más información* y adjunta los diagnósticos de {name}, descargados desde su entrada en *Appliance Auto Notify* en *Dispositivos y servicios*. Contienen lo que el electrodoméstico indicó en sus primeros ciclos, y así se añade la compatibilidad con {integration}. Ignora esto una vez hecho."
+            "description": "{name} llega a través de {integration}, que Appliance AutoNotify aún no conoce, así que se gestiona lo mejor posible con lo que indica. Su primer ciclo ha terminado: ¿llegaron las notificaciones de inicio y fin, el progreso y el tiempo restante cuando debían?\n\nTanto si fue bien como si no, dilo con *Más información* y adjunta los diagnósticos de {name}, descargados desde su entrada en *Appliance AutoNotify* en *Dispositivos y servicios*. Contienen lo que el electrodoméstico indicó en sus primeros ciclos, y así se añade la compatibilidad con {integration}. Ignora esto una vez hecho."
         },
         "appliance_removed": {
             "title": "{name} se ha eliminado",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "¿Eliminar {name}?",
-                        "description": "{name} ya no está en Home Assistant, como cuando se elimina de su propia integración, así que no queda nada que vigilar. Elimínalo también de Appliance Auto Notify, con su dispositivo, el ciclo guardado entre reinicios y sus cuentas de mantenimiento.\n\nSi va a volver, por ejemplo tras volver a añadir su integración, ignora esto: se vigilará de nuevo cuando vuelva, y esto desaparecerá solo."
+                        "description": "{name} ya no está en Home Assistant, como cuando se elimina de su propia integración, así que no queda nada que vigilar. Elimínalo también de Appliance AutoNotify, con su dispositivo, el ciclo guardado entre reinicios y sus cuentas de mantenimiento.\n\nSi va a volver, por ejemplo tras volver a añadir su integración, ignora esto: se vigilará de nuevo cuando vuelva, y esto desaparecerá solo."
                     }
                 }
             }

@@ -42,7 +42,7 @@ Each appliance's device has a *Notification support* sensor, under *Diagnostic*,
 | --- | --- |
 | Supported | Its integration, and its type of appliance through it, have been seen to work with a real one. Power monitored appliances are always supported, going only by their power |
 | Known with gaps | Its integration is known here, but its type of appliance hasn't yet been seen to work through it, as support written from the integration's source alone, or, for a robot vacuum, it lacks something its integration's vacuums are expected to have, see [Capabilities and Quirks](capabilities_and_quirks.md) |
-| Best effort | Its integration isn't known here, so it's handled as well as can be from what its entities report, as a robot vacuum of a make other than Ecovacs or Roborock |
+| Best effort | Its integration isn't known here, so it's handled as well as can be from what its entities report, as a robot vacuum through an integration other than Ecovacs, Roborock or Roomba+ |
 
 The *Capabilities* section of the appliance's settings says the same, with its make and model and what it goes by, see [Settings](../configuration/settings.md).
 
@@ -81,18 +81,19 @@ Progress is worked out from the time, where an appliance reports none: the time 
 
 A stage that means the cycle is over ends it there, such as a dryer's *Wrinkle prevent*, when it only tumbles its load now and then so it won't crease, though its cycle state stays running for as long as that goes on, and running on from there isn't a new cycle until the cycle state has said it's over.
 
-The same appliance through two integrations, as a Samsung one is through SmartThings and LocalThings, which share its `id`, is set up once, through the integration that reaches it on the local network rather than through the vendor's cloud, or failing that the one that tells more of its cycle. The other is only listened to while the first can't be
+The same appliance through two integrations, as a Samsung one is through SmartThings and LocalThings, which share its `id`, is set up once, through the integration that reaches it on the local network rather than through the vendor's cloud, or failing that the one that tells more of its cycle. That holds even where support for the local one is in beta and the other's isn't. The other is only listened to while the first can't be
 heard from, though an end it told meanwhile still counts once the first goes quiet. An appliance already set up through one isn't offered again when the other is added, and one offered through the cloud is offered through the local network instead once that's found.
 
 ## New Integrations
 
-Where an integration names its entities or states its own way, or has more to tell than others, what's different is written down for it, and the rest is taken to work as it does for any other. Support for an integration written from its source, before it has been tried with a real appliance in a home, is *new*, for each type of appliance till one of that type has been:
+Where an integration names its entities or states its own way, or has more to tell than others, what's different is written down for it, and the rest is taken to work as it does for any other. Support for an integration written from its source, before it has been tried with a real appliance in a home, is in *beta*, for each type of appliance till one of that type has been:
 
 | Integration | Appliances | Issue |
 | ----------- | ---------- | ----- |
 | [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass) | Bosch, Siemens, Neff washers, dryers and others (dishwashers supported) | [#28](https://github.com/rhizomatics/appliance_autonotify/issues/28) |
 | [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/) | LG dishwashers (washers and dryers supported) | [#27](https://github.com/rhizomatics/appliance_autonotify/issues/27) |
 | [Miele](https://www.home-assistant.io/integrations/miele/) | Miele washers, dryers, dishwashers, ovens | [Issues](https://github.com/rhizomatics/appliance_autonotify/issues) |
+| [Roomba+](https://github.com/johnnyh1975/ha_roomba_plus) | iRobot Roomba vacuums | [#114](https://github.com/rhizomatics/appliance_autonotify/issues/114) |
 
 LG ThinQ has one state for both whether the appliance is running and what it's doing, such as *Rinsing*, which is shown as its phase, and reports no progress, so it's worked out from the time the cycle takes and the time left, and moved on each minute.
 
@@ -100,7 +101,7 @@ Home Connect Local reports a dishwasher's program phase, such as *Main wash*, wh
 
 Miele gives every appliance the same status, a fridge's as much as a washer's, so only one with a program phase too is taken to have a cycle. Its progress is worked out from the time the program has taken and the time it has left.
 
-An appliance through a new integration is never set up automatically, it's offered as *Discovered*, saying that support is new. Once added, what it reports through its first three cycles is kept, and once the first has finished a repair asks how it went. Download the diagnostics of the appliance, from its entry under *Appliance AutoNotify* on the *Devices & services* page, and add them to the issue, whether it went well or not, since it takes a cycle on a real appliance to know.
+An appliance in beta is set up automatically like any other, and labelled *(beta)* after its integration in its entry's title, as *Washer - Miele (beta)*, until its type has been seen to work. With *Set up appliances automatically* off it's offered as *Discovered* with the same label, saying what that means. Once set up, what it reports through its first three cycles is kept, and once the first has finished a repair asks how it went. Download the diagnostics of the appliance, from its entry under *Appliance AutoNotify* on the *Devices & services* page, and add them to the issue, whether it went well or not, since it takes a cycle on a real appliance to know.
 
 ## The Appliance's Device
 
@@ -111,8 +112,9 @@ Appliance AutoNotify's own entities are never taken for the appliance's.
 
 With no device of its own listed under it on Appliance AutoNotify's page in Settings, its entry's title says which
 integration it's watched through, as *Jill - Roborock*, or *Dishwasher - Home Connect Local*, so it's clear what it is
-where there's both Home Connect and Home Connect Local. The title keeps up with the appliance's name, unless you rename
-the entry yourself, which is then kept as you have it. Notifications still go by the appliance's name alone.
+where there's both Home Connect and Home Connect Local, with *(beta)* after it while support is in beta. The title
+keeps up with the appliance's name, unless you rename the entry yourself, which is then kept as you have it.
+Notifications still go by the appliance's name alone.
 
 A power monitored appliance gets a device of its own, listed under it on the integration's page, *connected via* the
 smart plug, since the plug is other hardware that may later power something else, with no plug to connect through if

@@ -15,7 +15,7 @@ The settings are:
 - *Notify Start* and *Notify End* switches
  - the start off and the end on by default
 - *Notify phases* switch
-  -  on by default for ovens
+  - only for an oven that reports its temperature and the one it's set to, on by default, for "Oven is pre-heated"
 - *Notify progress* switch
   - off by default, switch on to get the percentage or ETA regularly notified
 - *Notify faults* switch
@@ -33,6 +33,12 @@ The settings are:
   - how often the progress bar is updated: every 2%, 5%, 10% or 20%, 5% by default. Only for an appliance that reports its progress, and Supernotify required, see [Live Activity Options](#live-activity-options)
 - *Dashboard to open*
   - when a notification or the Live Activity is tapped, a dashboard or one of its tabs, see [Dashboard to Open](#dashboard-to-open)
+- *Track maintenance* switch
+  - only for an appliance with something to maintain, off until turned on, see [Maintenance](../usage/maintenance.md)
+- *Start message*, *End message* and *Notification targets* sections, see [Notification Options](#notification-options)
+  - the *End message* section also has, with Supernotify, *Reminder* and *Reminder repeats* (3 by default), see [Buttons on the End Notification](../usage/notifications.md#buttons-on-the-end-notification)
+  - and for a robot vacuum, *Goes back part way through* and *Wait on the dock* (600 seconds, 10 minutes, by default), see [Robot Vacuums](../usage/robot_vacuums.md#cycles-and-phases)
+- *Maintenance*, *Advanced*, *Capabilities* and *Quirks* sections, collapsed, see [Maintenance](../usage/maintenance.md), [Advanced](#advanced) and [Quirks](#quirks)
 
 ## Dashboard to Open
 
