@@ -36,7 +36,7 @@ Appliance AutoNotify can automatically build appliance dashboards for Home Assis
 - [Miele Integration](https://www.home-assistant.io/integrations/miele/)
 
 !!! note
-    Some appliance types are still in beta for some integrations, since there hasn't been enough confirmation yet of them working fully: LG ThinQ dishwashers, every Miele appliance, and Home Connect Local appliances other than dishwashers. These aren't set up by themselves: they're offered as *Discovered* on the *Devices & services* page, or under *Add appliance* on Appliance AutoNotify's page, marked *new, offered to be added*. See [Kitchen Appliances](usage/kitchen_appliances.md#supported-integrations) for more details.
+    Some appliance types are still in beta for some integrations, since there hasn't been enough confirmation yet of them working fully: LG ThinQ dishwashers, every Miele appliance, and Home Connect Local appliances other than dishwashers. These are set up automatically like any other, and labelled *(beta)* wherever they're listed, such as *Washer - Miele (beta)*. See [Kitchen Appliances](usage/kitchen_appliances.md#supported-integrations) for more details.
 
 
 ### Manually Added

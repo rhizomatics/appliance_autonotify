@@ -62,7 +62,7 @@ class PlatformProfile:
     # where to tell of how it went, for one in beta or yet to be tried
     issue_url: str | None = None
     # whether it's been seen to work with a real appliance, one that hasn't being known with gaps, its first cycles
-    # traced and asked about, as one in beta is, while its appliances are still set up by themselves
+    # traced and asked about, as one in beta is, without being labelled as beta
     tried: bool = True
     # capabilities of the appliances it has been seen to work with, so only what one of those had: one without any of
     # them is known with gaps, as a Roborock Q7 without its own progress is, while one with more, as a Roborock with

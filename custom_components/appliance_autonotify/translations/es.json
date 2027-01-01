@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Descubrimiento automático",
-                "description": "Con el descubrimiento automático, cada electrodoméstico compatible se configura por ti, ahora y cada vez que añadas otro. Los electrodomésticos ya configurados se quedan como están.",
+                "description": "Con el descubrimiento automático, cada electrodoméstico compatible se configura por ti, ahora y cada vez que añadas otro. Los electrodomésticos ya configurados se quedan como están. Aquellos cuya compatibilidad está en beta llevan la etiqueta *(beta)*.",
                 "data": {
                     "auto_discover": "Configurar electrodomésticos automáticamente"
                 },

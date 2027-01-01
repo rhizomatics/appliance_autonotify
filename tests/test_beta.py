@@ -1,5 +1,5 @@
-"""An appliance of an integration not yet tried on a real appliance: offered rather than set up, its first cycles kept,
-and how they went asked for"""
+"""An appliance of an integration not yet tried on a real appliance: set up like any other, labelled as beta, its first
+cycles kept, and how they went asked for"""
 
 from __future__ import annotations
 
@@ -15,9 +15,10 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
 from custom_components.appliance_autonotify import platforms
-from custom_components.appliance_autonotify.const import BETA_FOUND, DOMAIN
+from custom_components.appliance_autonotify.const import BETA_LABEL, DOMAIN
 from custom_components.appliance_autonotify.diagnostics import async_get_config_entry_diagnostics
 from custom_components.appliance_autonotify.platforms import PlatformProfile
+from custom_components.appliance_autonotify.title import entry_name
 from custom_components.appliance_autonotify.trace import (
     ENDED,
     ISSUE_TRACKER,
@@ -28,7 +29,7 @@ from custom_components.appliance_autonotify.trace import (
 )
 from tests.ha_testing import MockConfigEntry
 
-from .conftest import add_appliance, mock_supernotify, placeholders, setup_watcher
+from .conftest import add_appliance, mock_supernotify, placeholders, schema, setup_watcher
 from .test_config_flow import appliances, start_discovery
 from .test_watcher import set_state, setup_power_watcher
 
@@ -43,24 +44,52 @@ def beta() -> Iterator[None]:
 
 
 @pytest.mark.usefixtures("beta")
-async def test_beta_appliance_offered_rather_than_set_up(hass: HomeAssistant) -> None:
-    add_appliance(hass)
+async def test_beta_appliance_set_up_and_labelled(hass: HomeAssistant) -> None:
+    appliance = add_appliance(hass)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert placeholders(result)["found"] == f"Appliances found:\n\n- Dishwasher{BETA_FOUND}"
+    assert placeholders(result)["found"] == f"Appliances found:\n\n- Dishwasher{BETA_LABEL}"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"auto_discover": True})
     await hass.async_block_till_done()
 
+    assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []
+    assert appliances(hass) == {appliance.device_id: f"Dishwasher - home_connect{BETA_LABEL}"}
+    entry = hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, appliance.device_id)
+    assert entry is not None
+    # notifications go by its name alone
+    assert entry.runtime_data.name == "Dishwasher"
+    assert entry_name(entry) == "Dishwasher"
+
+    # labelled no longer once its integration has been seen to work
+    with patch.dict(platforms.PROFILES, {"home_connect": PlatformProfile("home_connect")}):
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.title == "Dishwasher - home_connect"
+    assert entry.runtime_data.name == "Dishwasher"
+
+
+@pytest.mark.usefixtures("beta")
+async def test_beta_appliance_labelled_where_offered(hass: HomeAssistant) -> None:
+    """With automatic discovery off, as discovered, and under Add appliance"""
+    appliance = add_appliance(hass)
+    await start_discovery(hass, auto_discover=False)
     assert appliances(hass) == {}
     [flow] = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert flow["context"]["source"] == SOURCE_INTEGRATION_DISCOVERY
+    assert flow["context"]["title_placeholders"] == {"name": f"Dishwasher{BETA_LABEL}"}
+
+    adding = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    [field] = schema(adding).values()
+    assert {"value": appliance.device_id, "label": f"Dishwasher - home_connect{BETA_LABEL}"} in field.config["options"]
+    hass.config_entries.flow.async_abort(adding["flow_id"])
+
     result = await hass.config_entries.flow.async_configure(flow["flow_id"])
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "confirm"
-    assert "**Support for home_connect is new**" in placeholders(result)["beta"]
+    assert "**Support for this appliance through home_connect is in beta**" in placeholders(result)["beta"]
 
     result = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert list(appliances(hass).values()) == ["Dishwasher - home_connect"]
+    assert list(appliances(hass).values()) == [f"Dishwasher - home_connect{BETA_LABEL}"]
 
 
 async def test_supported_appliance_has_no_beta_notice(hass: HomeAssistant) -> None:

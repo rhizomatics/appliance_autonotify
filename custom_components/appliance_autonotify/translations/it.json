@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Rilevamento automatico",
-                "description": "Con il rilevamento automatico ogni elettrodomestico supportato viene configurato per te, ora e ogni volta che ne aggiungi un altro. Gli elettrodomestici già configurati restano come sono.",
+                "description": "Con il rilevamento automatico ogni elettrodomestico supportato viene configurato per te, ora e ogni volta che ne aggiungi un altro. Gli elettrodomestici già configurati restano come sono. Quelli il cui supporto è in beta sono contrassegnati con *(beta)*.",
                 "data": {
                     "auto_discover": "Configura gli elettrodomestici in automatico"
                 },

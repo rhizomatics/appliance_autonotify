@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Automatic discovery",
-                "description": "With automatic discovery, every supported appliance is set up for you, now and whenever you add another. Appliances already set up are left as they are.",
+                "description": "With automatic discovery, every supported appliance is set up for you, now and whenever you add another. Appliances already set up are left as they are. Any whose support is in beta is labelled *(beta)*.",
                 "data": {
                     "auto_discover": "Set up appliances automatically"
                 },

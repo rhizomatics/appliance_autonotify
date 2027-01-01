@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Découverte automatique",
-                "description": "Avec la découverte automatique, chaque appareil pris en charge est configuré pour vous, maintenant et chaque fois que vous en ajoutez un autre. Les appareils déjà configurés restent tels quels.",
+                "description": "Avec la découverte automatique, chaque appareil pris en charge est configuré pour vous, maintenant et chaque fois que vous en ajoutez un autre. Les appareils déjà configurés restent tels quels. Ceux dont la prise en charge est en bêta portent la mention *(beta)*.",
                 "data": {
                     "auto_discover": "Configurer les appareils automatiquement"
                 },

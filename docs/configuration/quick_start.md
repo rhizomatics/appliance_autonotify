@@ -31,7 +31,9 @@ description: Quickly install and get operational
 
 That's all. Every appliance with a cycle Home Assistant reports is set up straight away, and so is any you add later. Each is listed on the integration's page, alongside *Automatic discovery*, and notifies with no further settings.
 
-The exceptions are appliances whose support is still new, such as an LG ThinQ dishwasher or any Miele appliance, and power monitors found by their name. These are never set up by themselves: they're offered as *Discovered* on the *Devices & services* page, to choose *Add*. An appliance with new support is also listed under *Add appliance* on Appliance AutoNotify's page, even if ignored earlier.
+That includes appliances whose support is in beta, such as an LG ThinQ dishwasher or any Miele appliance, which are labelled *(beta)*, as *Washer - Miele (beta)*.
+
+The exception is power monitors, since there's no knowing for sure what's plugged into them. One named for an appliance is offered as *Discovered* on the *Devices & services* page, to choose *Add*, and any other can be added by hand.
 
 To stop the notifications for an appliance, disable it rather than delete it, since a deleted appliance is found and set up again.
 

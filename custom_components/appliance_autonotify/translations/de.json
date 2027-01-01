@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Automatische Erkennung",
-                "description": "Mit der automatischen Erkennung wird jedes unterstützte Gerät für dich eingerichtet, jetzt und immer, wenn du ein weiteres hinzufügst. Bereits eingerichtete Geräte bleiben, wie sie sind.",
+                "description": "Mit der automatischen Erkennung wird jedes unterstützte Gerät für dich eingerichtet, jetzt und immer, wenn du ein weiteres hinzufügst. Bereits eingerichtete Geräte bleiben, wie sie sind. Geräte, deren Unterstützung noch in der Beta ist, sind mit *(beta)* gekennzeichnet.",
                 "data": {
                     "auto_discover": "Geräte automatisch einrichten"
                 },

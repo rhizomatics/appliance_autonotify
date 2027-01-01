@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Automatische detectie",
-                "description": "Met automatische detectie wordt elk ondersteund apparaat voor je ingesteld, nu en telkens wanneer je er een toevoegt. Apparaten die al zijn ingesteld, blijven zoals ze zijn.",
+                "description": "Met automatische detectie wordt elk ondersteund apparaat voor je ingesteld, nu en telkens wanneer je er een toevoegt. Apparaten die al zijn ingesteld, blijven zoals ze zijn. Apparaten waarvan de ondersteuning in bèta is, krijgen het label *(beta)*.",
                 "data": {
                     "auto_discover": "Apparaten automatisch instellen"
                 },
