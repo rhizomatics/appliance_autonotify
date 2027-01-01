@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Automatische detectie",
-                "description": "Met automatische detectie wordt elk ondersteund apparaat voor je ingesteld, nu en telkens wanneer je er een toevoegt. Apparaten die al zijn ingesteld, blijven zoals ze zijn.",
+                "description": "Met automatische detectie wordt elk ondersteund apparaat voor je ingesteld, nu en telkens wanneer je er een toevoegt. Apparaten die al zijn ingesteld, blijven zoals ze zijn. Apparaten waarvan de ondersteuning in bèta is, krijgen het label *(beta)*.",
                 "data": {
                     "auto_discover": "Apparaten automatisch instellen"
                 },
@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Apparaat",
-                    "description": "Het apparaat, als zijn item in Appliance Auto Notify"
+                    "description": "Het apparaat, als zijn item in Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Onderdeel",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Apparaat",
-                    "description": "Het apparaat, als zijn item in Appliance Auto Notify"
+                    "description": "Het apparaat, als zijn item in Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Onderdeel",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "Hoe deed {name} het?",
-            "description": "{name} komt via {integration}, waarvan de ondersteuning in Appliance Auto Notify nieuw is en zonder echt apparaat om op te proberen is geschreven. De eerste cyclus is voorbij: kwamen de start- en eindmeldingen, de voortgang en de resterende tijd wanneer ze moesten?\n\nOf het nu goed ging of niet, laat het weten via *Meer informatie*, en voeg de diagnostiek van {name} toe, gedownload via zijn item onder *Appliance Auto Notify* in *Apparaten & diensten*. Daarin staat wat het apparaat in zijn eerste cycli meldde, en zo wordt de ondersteuning goed. Negeer dit zodra het gedaan is."
+            "description": "{name} komt via {integration}, waarvan de ondersteuning in Appliance AutoNotify in bèta is en zonder echt apparaat om op te proberen is geschreven. De eerste cyclus is voorbij: kwamen de start- en eindmeldingen, de voortgang en de resterende tijd wanneer ze moesten?\n\nOf het nu goed ging of niet, laat het weten via *Meer informatie*, en voeg de diagnostiek van {name} toe, gedownload via zijn item onder *Appliance AutoNotify* in *Apparaten & diensten*. Daarin staat wat het apparaat in zijn eerste cycli meldde, en zo wordt de ondersteuning goed. Negeer dit zodra het gedaan is."
         },
         "best_effort_feedback": {
             "title": "Hoe ging het met {name}?",
-            "description": "{name} komt via {integration}, dat Appliance Auto Notify nog niet kent, dus wordt het zo goed mogelijk behandeld op basis van wat het meldt. De eerste cyclus is voorbij: kwamen de start- en eindmeldingen, de voortgang en de resterende tijd wanneer ze moesten?\n\nOf het nu goed ging of niet, laat het weten via *Meer informatie* en voeg de diagnostische gegevens van {name} toe, gedownload vanuit de vermelding onder *Appliance Auto Notify* in *Apparaten & diensten*. Ze bevatten wat het apparaat in de eerste cycli meldde, en zo wordt ondersteuning voor {integration} toegevoegd. Negeer dit zodra het gedaan is."
+            "description": "{name} komt via {integration}, dat Appliance AutoNotify nog niet kent, dus wordt het zo goed mogelijk behandeld op basis van wat het meldt. De eerste cyclus is voorbij: kwamen de start- en eindmeldingen, de voortgang en de resterende tijd wanneer ze moesten?\n\nOf het nu goed ging of niet, laat het weten via *Meer informatie* en voeg de diagnostische gegevens van {name} toe, gedownload vanuit de vermelding onder *Appliance AutoNotify* in *Apparaten & diensten*. Ze bevatten wat het apparaat in de eerste cycli meldde, en zo wordt ondersteuning voor {integration} toegevoegd. Negeer dit zodra het gedaan is."
         },
         "appliance_removed": {
             "title": "{name} is verwijderd",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "{name} verwijderen?",
-                        "description": "{name} staat niet meer in Home Assistant, zoals wanneer het uit zijn eigen integratie is verwijderd, dus er valt niets meer te volgen. Verwijder het ook uit Appliance Auto Notify, met zijn apparaat, de over herstarts bewaarde cyclus en zijn onderhoudstellingen.\n\nAls het terugkomt, bijvoorbeeld na het opnieuw toevoegen van zijn integratie, negeer dit dan: het wordt weer gevolgd zodra het terug is, en dit verdwijnt vanzelf."
+                        "description": "{name} staat niet meer in Home Assistant, zoals wanneer het uit zijn eigen integratie is verwijderd, dus er valt niets meer te volgen. Verwijder het ook uit Appliance AutoNotify, met zijn apparaat, de over herstarts bewaarde cyclus en zijn onderhoudstellingen.\n\nAls het terugkomt, bijvoorbeeld na het opnieuw toevoegen van zijn integratie, negeer dit dan: het wordt weer gevolgd zodra het terug is, en dit verdwijnt vanzelf."
                     }
                 }
             }

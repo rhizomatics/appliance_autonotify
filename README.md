@@ -1,4 +1,6 @@
-# Appliance AutoNotify
+<img src="https://appliance-autonotify.rhizomatics.org.uk/assets/images/icon.png" width="96" height="96" alt="Appliance AutoNotify logo">
+
+# Appliance AutoNotify - Your appliances tell you when they're done
 
 [![Rhizomatics Open Source](https://img.shields.io/badge/rhizomatics%20open%20source-lightseagreen)](https://github.com/rhizomatics) [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Home Assistant Marketplace][marketplacebadge]][marketplace] [![Quality scale: Platinum (self-assessed)](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-d4a017)](https://github.com/rhizomatics/appliance_autonotify/blob/main/custom_components/appliance_autonotify/quality_scale.yaml)
 <!-- ha-marketplace:exclude-start -->
@@ -7,76 +9,26 @@
 ![Tests](https://raw.githubusercontent.com/rhizomatics/appliance_autonotify/refs/heads/badges/badges/tests.svg)
 <!-- ha-marketplace:exclude-end -->
 
-<img src="https://appliance-autonotify.rhizomatics.org.uk/assets/images/icon.png" width="128" height="128" alt="Appliance AutoNotify logo">
-Automatic notifications for household appliances in Home Assistant, with no automations or YAML.
+See how long the dishwasher has left from your phone's lock screen, and get a notification when it finishes. Ovens, washing machines, dryers and robot vacuums too.
 
-When a dishwasher, washing machine, oven or other appliance starts a cycle, you're told it started, your phone shows a [Live Activity](https://companion.home-assistant.io/docs/notifications/live-activities) with progress and time remaining while it runs, and you're told when it finishes, and if you like, how long it ran, the energy it used and what that cost.
+![Live Activity on a phone's lock screen: Dishwasher, 30% done, 2:06:03 left](https://appliance-autonotify.rhizomatics.org.uk/assets/images/dishwasher_progress.png)
 
-![Example Dishwasher Progress](https://appliance-autonotify.rhizomatics.org.uk/assets/images/dishwasher_progress.png)
+**No automations, no blueprints, no YAML.** Install it, and it finds the appliances you already have in Home Assistant.
 
-!!! tip "Quick Start"
-    Use the [Quick Start](docs/configuration/quick_start.md) to get it up and running in your home.
+- **Live progress** on iPhone and Android, using our free [Supernotify](https://supernotify.rhizomatics.org.uk)
+- **Not just smart appliances**: anything on a power-monitoring plug works
+- **What each cycle came to**: time, energy and cost, where the appliance reports them
+- **A ready-made dashboard**, with a tab for every appliance
 
-Appliance AutoNotify can automatically build appliance dashboards for Home Assistant, that have all the controls and diagnostics available, and recommends [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards) which are automatically used if installed. Dashboards are opened when someone taps on the live activity, which needs [Supernotify](https://supernotify.rhizomatics.org.uk). See [Dashboards](docs/usage/dashboards.md).
+Works with Bosch, Siemens, Neff, Samsung, LG and Miele (in beta), and robot vacuums of any make. [Check yours](https://appliance-autonotify.rhizomatics.org.uk/usage/kitchen_appliances/#supported-integrations).
 
-## Supported Appliances
+### [Get started](https://appliance-autonotify.rhizomatics.org.uk/configuration/quick_start/)
 
-### Automatically Discovered and Configured
+[Documentation](https://appliance-autonotify.rhizomatics.org.uk/) · [FAQs](https://appliance-autonotify.rhizomatics.org.uk/help/faqs/) · [What's new](https://appliance-autonotify.rhizomatics.org.uk/changelog/)
 
-- [Home Connect](https://www.home-assistant.io/integrations/home_connect/)
-- [Home Connect Local](https://github.com/chris-mc1/homeconnect_local_hass)
-- [Vacuum Integration](https://www.home-assistant.io/integrations/vacuum/)
-- [SmartThings](https://www.home-assistant.io/integrations/smartthings/)
-- [LocalThings](https://github.com/mbillow/localthings)
-- [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/).
-- [Miele Integration](https://www.home-assistant.io/integrations/miele/)
+---
 
-!!! note
-    Some of the appliance types are still in beta for some integrations, since there hasn't been enough confirmation yet of them working fully. See [Kitchen Appliances](docs/usage/kitchen_appliances.md#supported-integrations) for more details.
-
-
-### Manually Added
-
-- **Power Monitors**
-  - Use these to monitor any appliance - even an ancient one can drive a Live Activity on a phone based on power usage.
-    - More information at [Power Monitors](docs/usage/power_monitors.md)
-
-### Others
-
-See [New Integrations](docs/usage/how_it_works.md#new-integrations).
-
-Any other appliance can be added by hand if it has a power monitor, such as a smart plug, and there's an option to submit your appliance data to the developers to help get it supported.
-
-![Pizza Time](https://appliance-autonotify.rhizomatics.org.uk/assets/images/pizza_time.png)
-
-### Choosing Appliances Yourself
-
-Turn *Set up appliances automatically* off, on the first screen or later from the settings of *Automatic discovery*, and appliances are instead offered as *Discovered* on the *Devices & services* page. Choose *Add* to set one up, or *Ignore* on any you don't want.
-
-See the [Usage](docs/usage/index.md) for more information on different categories of appliances.
-
-[Capabilities and Quirks](docs/usage/capabilities_and_quirks.md) records what each integration really reports for robot vacuums and kitchen appliances, useful for your own automations and dashboard cards too.
-
-!!! tip "Works well with"
-    Appliance AutoNotify's own dashboard gives each appliance a tab, and uses these dashboard cards from the Marketplace where they're installed, with nothing to set up:
-
-    - [Animated Appliance & Energy Cards](https://github.com/skyrotter/ha-appliance-electromenager-cards), first choice, for an animated washer, dryer, washer-dryer, dishwasher, oven or robot vacuum, whether known by its power or from its own integration
-    - without them, [Dreame Vacuum Map Card](https://github.com/noambergauz/dreame-vacuum-map-card) for a Dreame robot vacuum and its map, and [Vacuum Card](https://github.com/denysdovhan/vacuum-card) for any other robot vacuum
-
-    See [The Appliance AutoNotify Dashboard](docs/configuration/settings.md#the-appliance-autonotify-dashboard).
-
-## Help
-
-- [FAQs](docs/help/faqs.md): an appliance not found, stuck on *Retrying setup*, nothing sent, and iPhone Live Activity quirks
-- [Troubleshooting](docs/help/troubleshooting.md): repairs, logs and diagnostics
-- [Known Limitations](docs/help/troubleshooting.md#known-limitations)
-
-## Other Apps from Rhizomatics
-
-- [Camera AutoNotify](https://camera-autonotify.rhizomatics.org.uk) - Instant notifications for Frigate (and other camera systems coming) with no config, no blueprints, no YAML, no automations.
-- [AutoArm](https://autoarm.rhizomatics.org.uk) - Automatically arm and disarm Home Assistant alarm control panels using physical buttons, presence, calendars, sun and more
-- [Remote Logger](https://remote-logger.rhizomatics.org.uk) - OpenTelemetry (OTLP) and Syslog event capture for Home Assistant
-- [Supernotify](https://supernotify.rhizomatics.org.uk) - Unified notification for easy multi-channel messaging, including powerful chime and security camera integration.
+More from Rhizomatics: [Camera AutoNotify](https://camera-autonotify.rhizomatics.org.uk) · [Auto Arm](https://autoarm.rhizomatics.org.uk) · [Remote Logger](https://remote-logger.rhizomatics.org.uk) · [Supernotify](https://supernotify.rhizomatics.org.uk)
 
 [marketplace]: https://www.home-assistant.io/integrations/marketplace
 [marketplacebadge]: https://img.shields.io/badge/Home%20Assistant-Marketplace-blue.svg

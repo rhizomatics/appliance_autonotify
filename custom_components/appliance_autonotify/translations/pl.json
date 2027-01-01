@@ -58,7 +58,7 @@
         "step": {
             "discovery": {
                 "title": "Automatyczne wykrywanie",
-                "description": "Dzięki automatycznemu wykrywaniu każde obsługiwane urządzenie jest konfigurowane za Ciebie, teraz i za każdym razem, gdy dodasz kolejne. Urządzenia już skonfigurowane pozostają bez zmian.",
+                "description": "Dzięki automatycznemu wykrywaniu każde obsługiwane urządzenie jest konfigurowane za Ciebie, teraz i za każdym razem, gdy dodasz kolejne. Urządzenia już skonfigurowane pozostają bez zmian. Urządzenia, których obsługa jest w wersji beta, są oznaczone *(beta)*.",
                 "data": {
                     "auto_discover": "Konfiguruj urządzenia automatycznie"
                 },
@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Urządzenie",
-                    "description": "Urządzenie, jako jego wpis w Appliance Auto Notify"
+                    "description": "Urządzenie, jako jego wpis w Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Czynność",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Urządzenie",
-                    "description": "Urządzenie, jako jego wpis w Appliance Auto Notify"
+                    "description": "Urządzenie, jako jego wpis w Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Czynność",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "Jak poradziło sobie {name}?",
-            "description": "{name} działa przez {integration}, której obsługa w Appliance Auto Notify jest nowa i została napisana bez prawdziwego urządzenia do wypróbowania. Pierwszy cykl się zakończył: czy powiadomienia o starcie i zakończeniu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, czy nie, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia oraz usługi*. Zawiera ona to, co urządzenie zgłaszało w pierwszych cyklach, i dzięki niej obsługa staje się poprawna. Zignoruj to po wykonaniu."
+            "description": "{name} działa przez {integration}, której obsługa w Appliance AutoNotify jest w wersji beta i została napisana bez prawdziwego urządzenia do wypróbowania. Pierwszy cykl się zakończył: czy powiadomienia o starcie i zakończeniu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, czy nie, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance AutoNotify* w *Urządzenia oraz usługi*. Zawiera ona to, co urządzenie zgłaszało w pierwszych cyklach, i dzięki niej obsługa staje się poprawna. Zignoruj to po wykonaniu."
         },
         "best_effort_feedback": {
             "title": "Jak poradziło sobie {name}?",
-            "description": "{name} działa przez {integration}, której Appliance Auto Notify jeszcze nie zna, więc jest obsługiwane najlepiej, jak się da, na podstawie tego, co podaje. Pierwszy cykl się zakończył: czy powiadomienia o starcie i końcu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance Auto Notify* w *Urządzenia i usługi*. Zawiera ona to, co urządzenie podawało w pierwszych cyklach, i tak dodaje się obsługę {integration}. Zignoruj to po wykonaniu."
+            "description": "{name} działa przez {integration}, której Appliance AutoNotify jeszcze nie zna, więc jest obsługiwane najlepiej, jak się da, na podstawie tego, co podaje. Pierwszy cykl się zakończył: czy powiadomienia o starcie i końcu, postęp i pozostały czas przyszły wtedy, kiedy powinny?\n\nNiezależnie od tego, czy poszło dobrze, daj znać przez *Dowiedz się więcej* i dołącz diagnostykę {name}, pobraną z jego wpisu w *Appliance AutoNotify* w *Urządzenia i usługi*. Zawiera ona to, co urządzenie podawało w pierwszych cyklach, i tak dodaje się obsługę {integration}. Zignoruj to po wykonaniu."
         },
         "appliance_removed": {
             "title": "{name} zostało usunięte",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "Usunąć {name}?",
-                        "description": "{name} nie ma już w Home Assistant, na przykład po usunięciu z jego własnej integracji, więc nie ma już czego obserwować. Usuń je również z Appliance Auto Notify, razem z jego urządzeniem, cyklem zachowanym między restartami i licznikami konserwacji.\n\nJeśli wróci, na przykład po ponownym dodaniu jego integracji, zignoruj to: będzie znów obserwowane po powrocie, a to zniknie samo."
+                        "description": "{name} nie ma już w Home Assistant, na przykład po usunięciu z jego własnej integracji, więc nie ma już czego obserwować. Usuń je również z Appliance AutoNotify, razem z jego urządzeniem, cyklem zachowanym między restartami i licznikami konserwacji.\n\nJeśli wróci, na przykład po ponownym dodaniu jego integracji, zignoruj to: będzie znów obserwowane po powrocie, a to zniknie samo."
                     }
                 }
             }
