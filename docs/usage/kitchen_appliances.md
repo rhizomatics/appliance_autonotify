@@ -18,7 +18,7 @@ description: How Appliance AutoNotify works with kitchen appliances, and guidanc
 - **Miele**
    - Appliances using [Miele Integration](https://www.home-assistant.io/integrations/miele/) is new and in beta
 
-Appliances at beta state will likely function, however if you finding an issue, raise a support query with a *Diagnostic Bundle* and it will be addressed - see [Help](../help/index.md) for more info.
+Appliances at beta state aren't set up by themselves: they're offered as *Discovered* on the *Devices & services* page, or under *Add appliance* on Appliance AutoNotify's page, for you to add. They will likely function, however if you find an issue, raise a support query with a *Diagnostic Bundle* and it will be addressed - see [Help](../help/index.md) for more info.
 
 Appliances without 'smart' integration can still be notified if they have a power monitor connected, see [Power Monitors](./power_monitors.md)
 
