@@ -14,7 +14,7 @@ description: Getting help on Appliance AutoNotify from AI agents, Google search 
 ---
 # Google and AI Assisted Help
 
-AI agents, like Claude or ChatGPT, are becoming increasingly better at giving good advice on Appliance Autonotify, helped by the documentation being set up to be accessible to them.
+AI agents, like Claude or ChatGPT, are becoming increasingly better at giving good advice on Appliance AutoNotify, helped by the documentation being set up to be accessible to them.
 
 They can diagnose issues, suggest how to make notifications work how you want, and work end-to-end across integrations.
 

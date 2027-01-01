@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Appliance",
-                    "description": "The appliance, as its Appliance Auto Notify entry"
+                    "description": "The appliance, as its Appliance AutoNotify entry"
                 },
                 "item": {
                     "name": "Item",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Appliance",
-                    "description": "The appliance, as its Appliance Auto Notify entry"
+                    "description": "The appliance, as its Appliance AutoNotify entry"
                 },
                 "item": {
                     "name": "Item",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "How did {name} do?",
-            "description": "{name} comes through {integration}, whose support in Appliance Auto Notify is in beta and was written without a real appliance to try it on. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance Auto Notify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support gets right. Ignore this once done."
+            "description": "{name} comes through {integration}, whose support in Appliance AutoNotify is in beta and was written without a real appliance to try it on. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance AutoNotify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support gets right. Ignore this once done."
         },
         "best_effort_feedback": {
             "title": "How did {name} do?",
-            "description": "{name} comes through {integration}, which Appliance Auto Notify doesn't know yet, so it's handled as well as can be from what it reports. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance Auto Notify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support for {integration} gets added. Ignore this once done."
+            "description": "{name} comes through {integration}, which Appliance AutoNotify doesn't know yet, so it's handled as well as can be from what it reports. Its first cycle is over: did the start and end notifications, progress and time left come when they should?\n\nWhether it went well or not, please say so with *Learn more*, and attach the diagnostics of {name}, downloaded from its entry under *Appliance AutoNotify* in *Devices & services*. They hold what the appliance reported through its first cycles, which is how support for {integration} gets added. Ignore this once done."
         },
         "appliance_removed": {
             "title": "{name} has been removed",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "Remove {name}?",
-                        "description": "{name} is no longer in Home Assistant, as when it's removed from its own integration, so there's nothing left to watch. Remove it from Appliance Auto Notify too, with its device, the cycle kept through restarts and its maintenance counts.\n\nIf it's coming back, such as after re-adding its integration, ignore this instead: it's watched again once it's back, and this goes away by itself."
+                        "description": "{name} is no longer in Home Assistant, as when it's removed from its own integration, so there's nothing left to watch. Remove it from Appliance AutoNotify too, with its device, the cycle kept through restarts and its maintenance counts.\n\nIf it's coming back, such as after re-adding its integration, ignore this instead: it's watched again once it's back, and this goes away by itself."
                     }
                 }
             }

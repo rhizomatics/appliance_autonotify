@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Apparecchio",
-                    "description": "L'apparecchio, come sua voce di Appliance Auto Notify"
+                    "description": "L'apparecchio, come sua voce di Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Voce",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Apparecchio",
-                    "description": "L'apparecchio, come sua voce di Appliance Auto Notify"
+                    "description": "L'apparecchio, come sua voce di Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Voce",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "Com'è andata {name}?",
-            "description": "{name} è collegato tramite {integration}, il cui supporto in Appliance Auto Notify è in beta ed è stato scritto senza un vero elettrodomestico su cui provarlo. Il primo ciclo è finito: le notifiche di inizio e fine, l'avanzamento e il tempo rimanente sono arrivati quando dovevano?\n\nChe sia andata bene o no, faccelo sapere con *Ulteriori informazioni* e allega la diagnostica di {name}, scaricata dalla sua voce in *Appliance Auto Notify* in *Dispositivi e servizi*. Contiene ciò che l'elettrodomestico ha riportato nei primi cicli, ed è così che il supporto migliora. Ignora questo avviso una volta fatto."
+            "description": "{name} è collegato tramite {integration}, il cui supporto in Appliance AutoNotify è in beta ed è stato scritto senza un vero elettrodomestico su cui provarlo. Il primo ciclo è finito: le notifiche di inizio e fine, l'avanzamento e il tempo rimanente sono arrivati quando dovevano?\n\nChe sia andata bene o no, faccelo sapere con *Ulteriori informazioni* e allega la diagnostica di {name}, scaricata dalla sua voce in *Appliance AutoNotify* in *Dispositivi e servizi*. Contiene ciò che l'elettrodomestico ha riportato nei primi cicli, ed è così che il supporto migliora. Ignora questo avviso una volta fatto."
         },
         "best_effort_feedback": {
             "title": "Com'è andato {name}?",
-            "description": "{name} arriva tramite {integration}, che Appliance Auto Notify non conosce ancora, quindi è gestito al meglio in base a ciò che indica. Il suo primo ciclo è finito: le notifiche di inizio e fine, l'avanzamento e il tempo rimanente sono arrivati quando dovevano?\n\nChe sia andata bene o no, dillo con *Ulteriori informazioni* e allega la diagnostica di {name}, scaricata dalla sua voce sotto *Appliance Auto Notify* in *Dispositivi e servizi*. Contiene ciò che l'elettrodomestico ha indicato nei primi cicli, ed è così che si aggiunge il supporto per {integration}. Ignora questo messaggio una volta fatto."
+            "description": "{name} arriva tramite {integration}, che Appliance AutoNotify non conosce ancora, quindi è gestito al meglio in base a ciò che indica. Il suo primo ciclo è finito: le notifiche di inizio e fine, l'avanzamento e il tempo rimanente sono arrivati quando dovevano?\n\nChe sia andata bene o no, dillo con *Ulteriori informazioni* e allega la diagnostica di {name}, scaricata dalla sua voce sotto *Appliance AutoNotify* in *Dispositivi e servizi*. Contiene ciò che l'elettrodomestico ha indicato nei primi cicli, ed è così che si aggiunge il supporto per {integration}. Ignora questo messaggio una volta fatto."
         },
         "appliance_removed": {
             "title": "{name} è stato rimosso",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "Rimuovere {name}?",
-                        "description": "{name} non è più in Home Assistant, come quando viene rimosso dalla sua integrazione, quindi non c'è più nulla da monitorare. Rimuovilo anche da Appliance Auto Notify, insieme al suo dispositivo, al ciclo conservato tra i riavvii e ai conteggi di manutenzione.\n\nSe tornerà, ad esempio dopo aver aggiunto di nuovo la sua integrazione, ignora questo avviso: verrà monitorato di nuovo appena torna, e questo avviso sparirà da solo."
+                        "description": "{name} non è più in Home Assistant, come quando viene rimosso dalla sua integrazione, quindi non c'è più nulla da monitorare. Rimuovilo anche da Appliance AutoNotify, insieme al suo dispositivo, al ciclo conservato tra i riavvii e ai conteggi di manutenzione.\n\nSe tornerà, ad esempio dopo aver aggiunto di nuovo la sua integrazione, ignora questo avviso: verrà monitorato di nuovo appena torna, e questo avviso sparirà da solo."
                     }
                 }
             }

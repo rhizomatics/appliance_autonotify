@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Appareil",
-                    "description": "L'appareil, sous la forme de son entrée Appliance Auto Notify"
+                    "description": "L'appareil, sous la forme de son entrée Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Tâche",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Appareil",
-                    "description": "L'appareil, sous la forme de son entrée Appliance Auto Notify"
+                    "description": "L'appareil, sous la forme de son entrée Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Tâche",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "Comment s'est passé {name} ?",
-            "description": "{name} passe par {integration}, dont la prise en charge dans Appliance Auto Notify est en bêta et a été écrite sans véritable appareil pour l'essayer. Son premier cycle est terminé : les notifications de démarrage et de fin, la progression et le temps restant sont-ils arrivés quand il le fallait ?\n\nQue tout se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a signalé pendant ses premiers cycles, et c'est ainsi que la prise en charge devient juste. Ignorez ceci une fois fait."
+            "description": "{name} passe par {integration}, dont la prise en charge dans Appliance AutoNotify est en bêta et a été écrite sans véritable appareil pour l'essayer. Son premier cycle est terminé : les notifications de démarrage et de fin, la progression et le temps restant sont-ils arrivés quand il le fallait ?\n\nQue tout se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance AutoNotify* dans *Appareils et services*. Ils contiennent ce que l'appareil a signalé pendant ses premiers cycles, et c'est ainsi que la prise en charge devient juste. Ignorez ceci une fois fait."
         },
         "best_effort_feedback": {
             "title": "Comment s'est passé {name} ?",
-            "description": "{name} passe par {integration}, qu'Appliance Auto Notify ne connaît pas encore, il est donc géré au mieux d'après ce qu'il indique. Son premier cycle est terminé : les notifications de début et de fin, la progression et le temps restant sont-ils arrivés quand il fallait ?\n\nQue cela se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance Auto Notify* dans *Appareils et services*. Ils contiennent ce que l'appareil a indiqué pendant ses premiers cycles, et c'est ainsi que la prise en charge de {integration} est ajoutée. Ignorez ceci une fois fait."
+            "description": "{name} passe par {integration}, qu'Appliance AutoNotify ne connaît pas encore, il est donc géré au mieux d'après ce qu'il indique. Son premier cycle est terminé : les notifications de début et de fin, la progression et le temps restant sont-ils arrivés quand il fallait ?\n\nQue cela se soit bien passé ou non, dites-le avec *En savoir plus*, et joignez les diagnostics de {name}, téléchargés depuis son entrée sous *Appliance AutoNotify* dans *Appareils et services*. Ils contiennent ce que l'appareil a indiqué pendant ses premiers cycles, et c'est ainsi que la prise en charge de {integration} est ajoutée. Ignorez ceci une fois fait."
         },
         "appliance_removed": {
             "title": "{name} a été supprimé",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "Supprimer {name} ?",
-                        "description": "{name} n'est plus dans Home Assistant, comme lorsqu'il est supprimé de sa propre intégration, il n'y a donc plus rien à surveiller. Supprimez-le aussi d'Appliance Auto Notify, avec son appareil, le cycle conservé entre les redémarrages et ses compteurs d'entretien.\n\nS'il doit revenir, par exemple après avoir rajouté son intégration, ignorez plutôt ceci : il sera de nouveau surveillé dès son retour, et ceci disparaîtra de lui-même."
+                        "description": "{name} n'est plus dans Home Assistant, comme lorsqu'il est supprimé de sa propre intégration, il n'y a donc plus rien à surveiller. Supprimez-le aussi d'Appliance AutoNotify, avec son appareil, le cycle conservé entre les redémarrages et ses compteurs d'entretien.\n\nS'il doit revenir, par exemple après avoir rajouté son intégration, ignorez plutôt ceci : il sera de nouveau surveillé dès son retour, et ceci disparaîtra de lui-même."
                     }
                 }
             }

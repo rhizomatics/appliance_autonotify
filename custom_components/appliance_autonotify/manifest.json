@@ -1,6 +1,6 @@
 {
     "domain": "appliance_autonotify",
-    "name": "Appliance Auto Notify",
+    "name": "Appliance AutoNotify",
     "after_dependencies": [
         "ecovacs",
         "energy",

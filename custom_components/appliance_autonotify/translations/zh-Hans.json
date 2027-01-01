@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "家电",
-                    "description": "家电，即其 Appliance Auto Notify 条目"
+                    "description": "家电，即其 Appliance AutoNotify 条目"
                 },
                 "item": {
                     "name": "项目",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "家电",
-                    "description": "家电，即其 Appliance Auto Notify 条目"
+                    "description": "家电，即其 Appliance AutoNotify 条目"
                 },
                 "item": {
                     "name": "项目",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "{name} 表现如何？",
-            "description": "{name} 通过 {integration} 接入，Appliance Auto Notify 对它的支持仍处于测试阶段（beta），编写时没有真实家电可以试用。它的第一个周期已经结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance Auto Notify* 下它的条目里下载。其中记录了家电在最初几个周期中报告的内容，这正是完善支持的方式。完成后可忽略此提示。"
+            "description": "{name} 通过 {integration} 接入，Appliance AutoNotify 对它的支持仍处于测试阶段（beta），编写时没有真实家电可以试用。它的第一个周期已经结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance AutoNotify* 下它的条目里下载。其中记录了家电在最初几个周期中报告的内容，这正是完善支持的方式。完成后可忽略此提示。"
         },
         "best_effort_feedback": {
             "title": "{name} 表现如何？",
-            "description": "{name} 通过 {integration} 接入，Appliance Auto Notify 尚不了解该集成，因此会根据它报告的内容尽力处理。它的第一个周期已结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance Auto Notify* 下它的条目里下载。其中包含该电器在最初几个周期中报告的内容，{integration} 的支持正是这样加入的。完成后可忽略此提示。"
+            "description": "{name} 通过 {integration} 接入，Appliance AutoNotify 尚不了解该集成，因此会根据它报告的内容尽力处理。它的第一个周期已结束：开始和结束通知、进度和剩余时间是否按时出现？\n\n无论顺利与否，请通过*了解更多*告诉我们，并附上 {name} 的诊断信息，可在*设备与服务*中 *Appliance AutoNotify* 下它的条目里下载。其中包含该电器在最初几个周期中报告的内容，{integration} 的支持正是这样加入的。完成后可忽略此提示。"
         },
         "appliance_removed": {
             "title": "{name} 已被移除",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "移除 {name}？",
-                        "description": "{name} 已不在 Home Assistant 中（例如已从其自身的集成中移除），因此已没有可监视的内容。也将它从 Appliance Auto Notify 中移除，连同其设备、跨重启保留的周期以及维护计数。\n\n如果它会回来，例如重新添加其集成后，请忽略此提示：它回来后会再次被监视，此提示也会自动消失。"
+                        "description": "{name} 已不在 Home Assistant 中（例如已从其自身的集成中移除），因此已没有可监视的内容。也将它从 Appliance AutoNotify 中移除，连同其设备、跨重启保留的周期以及维护计数。\n\n如果它会回来，例如重新添加其集成后，请忽略此提示：它回来后会再次被监视，此提示也会自动消失。"
                     }
                 }
             }

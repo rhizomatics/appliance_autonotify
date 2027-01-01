@@ -269,7 +269,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Gerät",
-                    "description": "Das Gerät, als sein Eintrag in Appliance Auto Notify"
+                    "description": "Das Gerät, als sein Eintrag in Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Punkt",
@@ -287,7 +287,7 @@
             "fields": {
                 "config_entry_id": {
                     "name": "Gerät",
-                    "description": "Das Gerät, als sein Eintrag in Appliance Auto Notify"
+                    "description": "Das Gerät, als sein Eintrag in Appliance AutoNotify"
                 },
                 "item": {
                     "name": "Punkt",
@@ -303,11 +303,11 @@
     "issues": {
         "beta_feedback": {
             "title": "Wie lief es mit {name}?",
-            "description": "{name} kommt über {integration}, deren Unterstützung in Appliance Auto Notify noch in der Beta ist und ohne ein echtes Gerät zum Ausprobieren geschrieben wurde. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance Auto Notify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung richtig. Ignoriere dies, sobald erledigt."
+            "description": "{name} kommt über {integration}, deren Unterstützung in Appliance AutoNotify noch in der Beta ist und ohne ein echtes Gerät zum Ausprobieren geschrieben wurde. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance AutoNotify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung richtig. Ignoriere dies, sobald erledigt."
         },
         "best_effort_feedback": {
             "title": "Wie lief es mit {name}?",
-            "description": "{name} kommt über {integration}, das Appliance Auto Notify noch nicht kennt, daher wird es so gut wie möglich nach dem behandelt, was es meldet. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance Auto Notify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung für {integration} hinzugefügt. Ignoriere dies, sobald erledigt."
+            "description": "{name} kommt über {integration}, das Appliance AutoNotify noch nicht kennt, daher wird es so gut wie möglich nach dem behandelt, was es meldet. Der erste Zyklus ist vorbei: Kamen die Start- und Endbenachrichtigungen, der Fortschritt und die Restzeit, wann sie sollten?\n\nOb es gut lief oder nicht, sag es bitte über *Mehr erfahren* und hänge die Diagnosedaten von {name} an, heruntergeladen aus seinem Eintrag unter *Appliance AutoNotify* in *Geräte & Dienste*. Sie enthalten, was das Gerät in seinen ersten Zyklen gemeldet hat, und so wird die Unterstützung für {integration} hinzugefügt. Ignoriere dies, sobald erledigt."
         },
         "appliance_removed": {
             "title": "{name} wurde entfernt",
@@ -315,7 +315,7 @@
                 "step": {
                     "confirm": {
                         "title": "{name} entfernen?",
-                        "description": "{name} ist nicht mehr in Home Assistant, etwa weil es aus seiner eigenen Integration entfernt wurde, also gibt es nichts mehr zu beobachten. Entferne es auch aus Appliance Auto Notify, mit seinem Gerät, dem über Neustarts behaltenen Zyklus und seinen Wartungszählern.\n\nWenn es zurückkommt, etwa nach erneutem Hinzufügen seiner Integration, ignoriere dies stattdessen: Es wird wieder beobachtet, sobald es zurück ist, und dies verschwindet von selbst."
+                        "description": "{name} ist nicht mehr in Home Assistant, etwa weil es aus seiner eigenen Integration entfernt wurde, also gibt es nichts mehr zu beobachten. Entferne es auch aus Appliance AutoNotify, mit seinem Gerät, dem über Neustarts behaltenen Zyklus und seinen Wartungszählern.\n\nWenn es zurückkommt, etwa nach erneutem Hinzufügen seiner Integration, ignoriere dies stattdessen: Es wird wieder beobachtet, sobald es zurück ist, und dies verschwindet von selbst."
                     }
                 }
             }
