@@ -10,7 +10,7 @@ description: Quickly install and get operational
 
 - Home Assistant 2026.7 or later
 - Any one of:
-  -  appliance set up with the Home Connect, SmartThings or LocalThings integration
+  -  appliance set up with the Home Connect, Home Connect Local, SmartThings, LocalThings, LG ThinQ or Miele integration
   -  robot vacuum of any make
   -  power monitor
 - [Supernotify](https://supernotify.rhizomatics.org.uk) installed from Marketplace,
@@ -31,6 +31,8 @@ description: Quickly install and get operational
 
 That's all. Every appliance with a cycle Home Assistant reports is set up straight away, and so is any you add later. Each is listed on the integration's page, alongside *Automatic discovery*, and notifies with no further settings.
 
+The exceptions are appliances whose support is still new, such as an LG ThinQ dishwasher or any Miele appliance, and power monitors found by their name. These are never set up by themselves: they're offered as *Discovered* on the *Devices & services* page, to choose *Add*. An appliance with new support is also listed under *Add appliance* on Appliance AutoNotify's page, even if ignored earlier.
+
 To stop the notifications for an appliance, disable it rather than delete it, since a deleted appliance is found and set up again.
 
 !!! tip
@@ -39,4 +41,4 @@ To stop the notifications for an appliance, disable it rather than delete it, si
 
 ## Appliance Not Found?
 
-See [Appliance Not Found?](../help/faqs.md#why-is-my-appliance-not-found) FAQ, and download the diagnostics of *Automatic discovery* to attach to an issue.
+First look for it as *Discovered* on the *Devices & services* page, or under *Add appliance* on Appliance AutoNotify's page. If it isn't there, see the [Appliance Not Found?](../help/faqs.md#why-is-my-appliance-not-found) FAQ, and download the diagnostics of *Automatic discovery* to attach to an issue.

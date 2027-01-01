@@ -29,6 +29,8 @@ That's the usual end message, which is `{name} is finished` and then `⏱ {durat
 
 | Placeholder    | Replaced by                                                   | Needs                                                                       |
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `{name}`       | The appliance's name, such as "Washer"                        | Nothing                                                                     |
+| `{program}`    | The program under way, as Home Assistant shows it, such as "Eco 50ºC". In the start message too | An appliance that reports its program, and nothing otherwise |
 | `{start_time}` | When it started, such as "11:29", in Home Assistant's time zone. In the start message too | Nothing                                          |
 | `{duration}`   | How long it ran, such as "1 h 40 min"                         | Nothing                                                                     |
 | `{energy}`     | The energy it used, such as "0.74 kWh"                        | An energy meter on the appliance, or on its smart plug for one that's power monitored |
