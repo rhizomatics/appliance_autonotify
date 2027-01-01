@@ -1,5 +1,5 @@
 ---
-# Quality Scale tracking for Appliance Auto Notify
+# Quality Scale tracking for Appliance AutoNotify
 # Created: 2026-11-03 (2026-Q4 architecture review, rhizomatics/hq-private)
 # Rule set verified against https://contributors.home-assistant.io/core/quality-scale/rules/#checklist
 # (HA 2026.10; 54 rules: Bronze 20, Silver 10, Gold 21, Platinum 3). No rules added, removed,
@@ -66,7 +66,7 @@ rules:
 
   docs-high-level-description:
     status: done
-    comment: README.md introduction.
+    comment: docs/index.md introduction.
 
   docs-installation-instructions:
     status: done
@@ -197,7 +197,7 @@ rules:
   docs-examples:
     status: exempt
     comment: |
-      Needs no automations; notifications are sent with no YAML. The README shows what is sent
+      Needs no automations; notifications are sent with no YAML. docs/usage/how_it_works.md shows what is sent
       for each kind of appliance.
 
   docs-known-limitations:
@@ -206,7 +206,7 @@ rules:
 
   docs-supported-devices:
     status: done
-    comment: README.md introduction and "What You Need"; docs/usage/mobile_platforms.md for phones.
+    comment: docs/index.md "Supported Appliances" and docs/configuration/quick_start.md "What You Need"; docs/usage/mobile_platforms.md for phones.
 
   docs-supported-functions:
     status: done
@@ -222,7 +222,7 @@ rules:
 
   docs-use-cases:
     status: done
-    comment: README.md introduction.
+    comment: docs/index.md introduction.
 
   dynamic-devices:
     status: done

@@ -59,11 +59,8 @@ class PlatformProfile:
     program_meter_keys: frozenset[str] = frozenset()
     # the types of appliance seen to work, for one in beta, its others still yet to be tried
     supported_types: frozenset[str] = frozenset()
-    # where to tell of how it went, for one in beta or yet to be tried
+    # where to tell of how it went, for one in beta
     issue_url: str | None = None
-    # whether it's been seen to work with a real appliance, one that hasn't being known with gaps, its first cycles
-    # traced and asked about, as one in beta is, while its appliances are still set up by themselves
-    tried: bool = True
     # capabilities of the appliances it has been seen to work with, so only what one of those had: one without any of
     # them is known with gaps, as a Roborock Q7 without its own progress is, while one with more, as a Roborock with
     # Cleaning and sensors of faults too, is taken to work the same, a capability only ever adding to what's known
@@ -247,11 +244,11 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
         # Roomba+ (johnnyh1975/ha_roomba_plus), for iRobot Roombas, whose progress and estimated end are worked out
         # from how long each room has taken before, on models that map their rooms, holding the last mission's
         # progress till the next gets going, and whose status says when it's back on its dock part way through a
-        # cleaning, written from its source (#114), and set up by itself like any other vacuum, though yet to be tried.
+        # cleaning, written from its source (#114), and in beta till it's been tried with a real one.
         # Its progress and estimated end are expected, which a Roomba that doesn't map its rooms, as a 980, hasn't
         PlatformProfile(
             "roomba_plus",
-            tried=False,
+            status=STATUS_BETA,
             role_keys={
                 "mission_progress": PROGRESS_KEY,
                 "estimated_end_time": FINISH_TIME_KEY,
