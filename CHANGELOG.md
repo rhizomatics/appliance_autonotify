@@ -1,3 +1,7 @@
+# Unreleased
+## ✨ Enhancements
+- Each notification of a cycle takes the place of the last one on a TV with Herald, in a browser with HTML5, with ntfy, and in Home Assistant's own notifications, so there's one for the washer that goes from started to finished, rather than one for each. Needs Supernotify v2.23.0 or later. Phones and speakers are as before. See [Replacing the Last Notification](https://appliance-autonotify.rhizomatics.org.uk/usage/how_it_works/#replacing-the-last-notification)
+
 # 1.8.1
 ## 🐛 Fixes
 - Diagnostics of automatic discovery can be downloaded where another integration, such as Bond, identifies a device by more than a domain and an id. The download failed with *500 Internal Server Error* (found from #174). Finding appliances, and setting up a robot vacuum, allow for such a device too

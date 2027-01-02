@@ -12,6 +12,8 @@ from .const import SUPERNOTIFY_DOMAIN
 
 # the first Supernotify to take a `source`
 SOURCE_SINCE = AwesomeVersion("2.22.0")
+# the first whose `notify` takes a tracker
+TRACKER_SINCE = AwesomeVersion("2.23.0")
 
 
 @callback
@@ -29,9 +31,20 @@ def live_actions_available(hass: HomeAssistant) -> bool:
 def source_available(hass: HomeAssistant) -> bool:
     """Whether Supernotify takes a `source`, from v2.22.0. Before that `live_start` refuses one, and `notify` would
     pass it on to the transports, so it's only sent to a version known to take it"""
+    return _from(hass, SOURCE_SINCE)
+
+
+@callback
+def tracker_available(hass: HomeAssistant) -> bool:
+    """Whether Supernotify's `notify` takes a `tracker_id`, from v2.23.0, to put a notification in place of the last"""
+    return _from(hass, TRACKER_SINCE)
+
+
+def _from(hass: HomeAssistant, since: AwesomeVersion) -> bool:
+    """Whether the Supernotify loaded is that version or later, and not where it can't be compared"""
     try:
         version = async_get_loaded_integration(hass, SUPERNOTIFY_DOMAIN).version
-        return version is not None and version >= SOURCE_SINCE
+        return version is not None and version >= since
     except IntegrationNotLoaded, AwesomeVersionException:
         return False
 
