@@ -42,6 +42,22 @@ def test_known_integrations_are_supported() -> None:
         assert not profile_for(platform).beta
 
 
+def test_prusalink_profile_maps_native_entities() -> None:
+    profile = profile_for("prusalink")
+    assert profile.beta
+    assert profile.role_key("printer_state") == CYCLE_KEY
+    assert profile.role_key("progress") == PROGRESS_KEY
+    assert profile.role_key("print_finish") == "program_finish_time"
+    assert profile.role_key("filename") == "active_program"
+    assert profile.cycle_state("printing") == "run"
+    assert profile.cycle_state("busy") == "busy"
+    assert profile.cycle_state("paused") == "pause"
+    assert profile.cycle_state("finished") == "finished"
+    assert profile.cycle_state("stopped") == "aborting"
+    assert profile.cycle_state("attention") == "actionrequired"
+    assert profile.cycle_state("error") == "actionrequired"
+
+
 def test_types_seen_to_work_are_out_of_beta() -> None:
     partly = PlatformProfile("partly", status="beta", supported_types=frozenset({"washer"}))
     assert partly.beta

@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "3d打印机, 3d 打印机",
                 "dishwasher": "洗碗机",
                 "washer": "洗衣机",
                 "washer_dryer": "洗烘一体机, 洗干一体机",

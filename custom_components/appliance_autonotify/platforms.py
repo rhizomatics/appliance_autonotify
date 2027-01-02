@@ -241,6 +241,31 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
             # what the program under way has used, which may still say what the one before did as the next starts
             program_meter_keys=frozenset({"energy_consumption"}),
         ),
+        # PrusaLink, built against the Core PrusaLink integration. Tested on a Core One+ running 8.0.2 in 2027.1.0b0.
+        # Printing and paused are one cycle; finished and stopped are ends, and ready/idle are before or after it.
+        PlatformProfile(
+            "prusalink",
+            status=STATUS_BETA,
+            role_keys={
+                "printer_state": CYCLE_KEY,
+                "progress": PROGRESS_KEY,
+                "print_finish": FINISH_TIME_KEY,
+                "filename": "active_program",
+            },
+            cycle_states={
+                "printing": "run",
+                "paused": "pause",
+                "attention": "actionrequired",
+                "finished": "finished",
+                "stopped": "aborting",
+                "error": "actionrequired",
+                "ready": "ready",
+                "idle": "inactive",
+            },
+            key_types={"printer_state": "3d_printer"},
+            supported_types=frozenset({"3d_printer"}),
+            issue_url="https://github.com/rhizomatics/appliance_autonotify/issues/22",
+        ),
         # Roomba+ (johnnyh1975/ha_roomba_plus), for iRobot Roombas, whose progress and estimated end are worked out
         # from how long each room has taken before, on models that map their rooms, holding the last mission's
         # progress till the next gets going, and whose status says when it's back on its dock part way through a

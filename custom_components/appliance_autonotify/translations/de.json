@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "3d-drucker, 3d drucker",
                 "dishwasher": "geschirrspüler, geschirrspueler, spülmaschine, spuelmaschine",
                 "washer": "waschmaschine",
                 "washer_dryer": "waschtrockner",

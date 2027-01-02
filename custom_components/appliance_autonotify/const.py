@@ -1034,6 +1034,7 @@ MOBILE_APP_PLATFORM: Final[str] = "mobile_app"
 
 DEFAULT_ICON: Final[str] = "mdi:progress-clock"
 TYPE_OVEN: Final[str] = "oven"
+TYPE_3D_PRINTER: Final[str] = "3d_printer"
 # the type of a Home Connect appliance, by how its programs are named
 APPLIANCE_TYPES: Final[dict[str, str]] = {
     "dishcare_dishwasher_program_": "dishwasher",
@@ -1048,6 +1049,7 @@ APPLIANCE_TYPES: Final[dict[str, str]] = {
     "heating_ventilation_air_conditioning_air_conditioner_program_": "air_conditioner",
 }
 TYPE_ICONS: Final[dict[str, str]] = {
+    TYPE_3D_PRINTER: "mdi:printer-3d",
     "dishwasher": "mdi:dishwasher",
     "washer": "mdi:washing-machine",
     "washer_dryer": "mdi:washing-machine",
@@ -1067,7 +1069,7 @@ TYPE_ICONS: Final[dict[str, str]] = {
 PHASES_NOTIFIED: Final[tuple[str, ...]] = (TYPE_OVEN,)
 # a power monitor is offered as an appliance when its name says it's one of these, appliances that run in cycles
 # worth being told of, where a kettle or a coffee maker is done in a minute or two
-CYCLE_TYPES: Final[tuple[str, ...]] = ("dishwasher", "washer", "washer_dryer", "dryer", TYPE_OVEN)
+CYCLE_TYPES: Final[tuple[str, ...]] = ("dishwasher", "washer", "washer_dryer", "dryer", TYPE_OVEN, TYPE_3D_PRINTER)
 # platforms whose power sensors are estimated or worked out from others, so never the appliance's own measurement,
 # such as the standby draw Powercalc adds to a smart plug's device
 DERIVED_POWER_PLATFORMS: Final[tuple[str, ...]] = (

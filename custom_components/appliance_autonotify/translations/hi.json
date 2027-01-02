@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "3d printer, 3डी प्रिंटर",
                 "dishwasher": "डिशवॉशर, डिशवाशर, बर्तन धोने की मशीन",
                 "washer": "वॉशिंग मशीन, वाशिंग मशीन, कपड़े धोने की मशीन",
                 "washer_dryer": "वॉशर ड्रायर, वाशर ड्रायर",

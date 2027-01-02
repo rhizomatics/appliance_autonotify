@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "stampante 3d, stampante",
                 "dishwasher": "lavastoviglie",
                 "washer": "lavatrice",
                 "washer_dryer": "lavasciuga",

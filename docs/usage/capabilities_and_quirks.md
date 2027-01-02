@@ -128,7 +128,7 @@ Seen on a Freo 20 with `narwal` 1.0.12 ([#107](https://github.com/rhizomatics/ap
 | *Mop strength*, *Mopping humidity* (`water`) | Signs of a mop | Seen |
 | *Maintenance required*, *Replacement required* | Maintenance due, not a fault of the cleaning | Seen |
 
-### Kitchen appliances, washers and dryers
+### Home appliances and 3D printers
 
 See [How it works](how_it_works.md) for the integrations and how an appliance is found.
 
@@ -138,6 +138,7 @@ See [How it works](how_it_works.md) for the integrations and how an appliance is
 | Home Connect Local | Reports a dishwasher's program phase, such as *Main wash*, under its own entity names, such as `sensor_operation_state` | Seen |
 | LG ThinQ | One state says both that it's running and what it's doing, such as *Rinsing*. No progress: it has to be worked out from the time the cycle takes and the time left | Source |
 | Miele | Every appliance has the same status, a fridge's as much as a washer's, so only one with a program phase has a cycle. `in_use` is running. No progress: worked out from the time taken and the time left | Source |
+| PrusaLink | *Printer state* (`printer_state`) is the cycle state: `printing` runs, `paused` pauses and `finished` ends it normally. `stopped` abandons the cycle without an end notification; `attention` and `error` keep the cycle active. `busy` is not a print cycle and should remain idle. *Progress* (`progress`) is percentage complete, *Print finish* (`print_finish`) is the finish timestamp and *Filename* (`filename`) is the active print ([#22](https://github.com/rhizomatics/appliance_autonotify/issues/22)) | Seen on a Prusa Core One |
 | SmartThings and LocalThings | The same Samsung appliance through both shares its `id`, one through the cloud and the other on the local network | Seen |
 
 Found something about your integration that isn't here, or is wrong? Please
