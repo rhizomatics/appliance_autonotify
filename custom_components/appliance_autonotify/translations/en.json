@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "3d printer, 3d printers",
                 "dishwasher": "dishwasher, dish washer",
                 "washer": "washing machine, washer, wash",
                 "washer_dryer": "washer dryer, washer-dryer",

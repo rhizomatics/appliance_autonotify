@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "imprimante 3d",
                 "dishwasher": "lave-vaisselle, lave vaisselle",
                 "washer": "lave-linge, lave linge, machine à laver, machine a laver",
                 "washer_dryer": "lave-linge séchant, lave linge séchant, lave-linge sechant, lavante-séchante, lavante séchante",

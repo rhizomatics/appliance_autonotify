@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "drukarka 3d",
                 "dishwasher": "zmywarka, zmywarki",
                 "washer": "pralka, pralki",
                 "washer_dryer": "pralko-suszarka, pralkosuszarka, pralka z suszarką",

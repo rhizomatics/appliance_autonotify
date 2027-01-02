@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "3d-printer, 3d printer",
                 "dishwasher": "vaatwasser, vaatwasmachine",
                 "washer": "wasmachine",
                 "washer_dryer": "was-droogcombinatie, wasdroogcombinatie, was-droger",

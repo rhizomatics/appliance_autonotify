@@ -204,6 +204,7 @@
     "selector": {
         "appliance_words": {
             "options": {
+                "3d_printer": "impresora 3d",
                 "dishwasher": "lavavajillas, lavaplatos",
                 "washer": "lavadora",
                 "washer_dryer": "lavadora secadora, lavadora-secadora, lavasecadora",
