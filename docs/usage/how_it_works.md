@@ -34,6 +34,12 @@ power monitored appliance its power sensor. Supernotify keeps it in its archive 
 scenario or delivery condition can pick out appliance notifications by it, such as
 `{{ notification_source.caller.integration == 'appliance_autonotify' }}`. It's never sent to a phone.
 
+### Replacing the Last Notification
+
+With Supernotify v2.23.0 or later, each notification of a cycle takes the place of the last one where that's possible: on a TV with Herald, in a browser with HTML5, with ntfy, and in Home Assistant's own notifications. So a TV shows one card for the washer, which goes from started to finished, rather than one for each. Being offline, each fault and each maintenance item has a notification of its own, and so does an oven being up to heat.
+
+There's nothing to set up, other than choosing the delivery in the appliance's settings. Phones, speakers and everything else are as before. See [Updating the Last Notification](https://supernotify.rhizomatics.org.uk/latest/usage/notifying/#updating-the-last-notification).
+
 ## Support
 
 Each appliance's device has a *Notification support* sensor, under *Diagnostic*, saying how well Appliance AutoNotify supports it:

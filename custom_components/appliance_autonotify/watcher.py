@@ -214,7 +214,13 @@ from .discovery import companions, cycle_entities, device_type, integration_name
 from .maintenance import DATA_MAINTENANCE, MaintenanceItem, MaintenanceTracker, maintenance_items, translated
 from .platforms import GENERIC, PlatformProfile, profile_for
 from .repairs import async_forget_no_targets, async_report_no_targets
-from .supernotify_api import deliveries_by_transport, live_actions_available, source_available, supernotify_available
+from .supernotify_api import (
+    deliveries_by_transport,
+    live_actions_available,
+    source_available,
+    supernotify_available,
+    tracker_available,
+)
 from .title import entry_name
 from .totals import (
     CycleTotals,
@@ -1618,8 +1624,16 @@ class ApplianceWatcher:
         extra_data: dict[str, Any] | None = None,
         actions: list[dict[str, str]] | None = None,
         spoken: str | None = None,
+        tracked: bool = True,
     ) -> None:
         data: dict[str, Any] = {"message": message, "title": title} | self._source()
+        if tracked and not mobile_only and tracker_available(self.hass):
+            tag = (extra_data or {}).get("mobile_push_notification_tag", self.tag)
+            # where a notification can be replaced, as on a TV, the end takes the place of the start and its progress,
+            # while phones go by the tag, as the end must outlive the Live Activity there
+            data["tracker_id"] = self.tag if tag == self.end_tag else tag
+            # a browser otherwise replaces one without a sound, and all of these are to be heard
+            extra_data = (extra_data or {}) | {"html5_renotify": True}
         if spoken and spoken != message:
             # what's read out by a voice assistant, Supernotify's own since v2.8.0
             data["spoken_message"] = spoken
@@ -1923,6 +1937,7 @@ class HomeConnectWatcher(ApplianceWatcher):
                     resend=True,
                     extra_data={"notification_icon": self.icon},
                     actions=await self._tap_actions(),
+                    tracked=False,
                 )
             else:
                 await self._send_message(message, title, context)
@@ -2565,7 +2580,13 @@ class VacuumWatcher(ApplianceWatcher):
         async with self._sending:
             if supernotify_available(self.hass):
                 await self._supernotify(
-                    message, title, context, resend=True, extra_data=extra_data, actions=await self._tap_actions()
+                    message,
+                    title,
+                    context,
+                    resend=True,
+                    extra_data=extra_data,
+                    actions=await self._tap_actions(),
+                    tracked=key is not None,
                 )
             else:
                 await self._send_message(message, title, context)
