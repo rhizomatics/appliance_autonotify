@@ -11,7 +11,7 @@ An appliance with no supported integration can be added if a sensor measures the
 2. Choose *Power monitored appliance*
 3. Give the appliance a name, and choose its power sensor
 
-A power monitor named for a washing machine, dryer, dishwasher or oven, in English or in the language of Home Assistant, such as a smart plug called *Washing machine*, *Waschmaschine* or *Lavatrice*, is found by itself and offered as *Discovered*, with its sensor and plug already filled in. It's never set up without asking, even with *Set up appliances automatically* on, since a name is only a guess, and the threshold is worth checking first. Estimated or derived power sensors, such as Powercalc's, are left out.
+A power monitor named for a washing machine, dryer, dishwasher, oven or 3D printer, in English or in the language of Home Assistant, such as a smart plug called *Washing machine*, *Waschmaschine* or *Lavatrice*, is found by itself and offered as *Discovered*, with its sensor and plug already filled in. It's never set up without asking, even with *Set up appliances automatically* on, since a name is only a guess, and the threshold is worth checking first. Estimated or derived power sensors, such as Powercalc's, are left out.
 
 | Setting         | Default    | What it does                                                                              |
 | --------------- | ---------- | ----------------------------------------------------------------------------------------- |
@@ -26,4 +26,4 @@ dishwasher whose light comes on, so that isn't notified as a cycle. Time above t
 
 ## Icons
 
-The icon of a notification follows the type of appliance: dishwasher, washer, dryer, washer dryer, oven, hob, hood, coffee maker, cleaning robot or air conditioner. A power monitored appliance has none to go by, so its name is used instead, as in "Washer" or "Kettle".
+The icon of a notification follows the type of appliance: dishwasher, washer, dryer, washer dryer, oven, hob, hood, coffee maker, cleaning robot, air conditioner or 3D printer. A power monitored appliance has none to go by, so its name is used instead, as in "Washer" or "Kettle".

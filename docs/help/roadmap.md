@@ -14,7 +14,7 @@ The feedback from this first auto notify implementation is intended to be applie
 ## Enhancements
 
 - ETA in the start message (`{start_time}`, `{duration}`, `{energy}` and `{cost}` are done)
-- 3D printers as appliances, Bambu Lab through ha-bambulab, see [#22](https://github.com/rhizomatics/appliance_autonotify/issues/22)
+- Bambu Lab 3D printers, through ha-bambulab, see [#22](https://github.com/rhizomatics/appliance_autonotify/issues/22). Prusa printers, through PrusaLink, are done
 - Add spoken message support to advanced, for Supernotify only
 - Rotated messages to alleviate the tedium
 - From 2027-01-14: remove the *Advanced* `live_actions` switch, `CONF_LIVE_ACTIONS` and the Live Activity sent with

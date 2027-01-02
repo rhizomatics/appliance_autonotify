@@ -1,5 +1,7 @@
-# Unreleased
+# 1.8.2
 ## ✨ Enhancements
+- Prusa 3D printers, through Home Assistant's PrusaLink integration, are found and set up automatically: told when a print starts and finishes, with its file name, progress and finish time on the Live Activity. A print that's stopped, or fails, closes the Live Activity with no end notification. Thanks to @rdbahm (#175)
+  - A power monitor named for a 3D printer is now offered as *Discovered*, as one named for a washing machine is
 - Each notification of a cycle takes the place of the last one on a TV with Herald, in a browser with HTML5, with ntfy, and in Home Assistant's own notifications, so there's one for the washer that goes from started to finished, rather than one for each. Needs Supernotify v2.23.0 or later. Phones and speakers are as before. See [Replacing the Last Notification](https://appliance-autonotify.rhizomatics.org.uk/usage/how_it_works/#replacing-the-last-notification)
 
 # 1.8.1
