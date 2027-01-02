@@ -3,13 +3,15 @@ that an issue asking for their integration to be supported comes with what's nee
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from custom_components.appliance_autonotify.const import DOMAIN
 from custom_components.appliance_autonotify.diagnostics import async_get_config_entry_diagnostics
+from custom_components.appliance_autonotify.discovery import find_appliances
 from tests.ha_testing import MockConfigEntry
 
 from .conftest import add_appliance
@@ -93,3 +95,36 @@ async def test_devices_unlike_appliances_or_already_found_left_out(hass: HomeAss
     # found already
     add_appliance(hass)
     assert await unmatched(hass) == []
+
+
+async def test_devices_with_identifiers_of_three_parts(hass: HomeAssistant) -> None:
+    """Some integrations, such as Bond, identify a device by more than a domain and an id, which mustn't stop the
+    diagnostics being downloaded (#174)"""
+    hub = MockConfigEntry(domain="bond")
+    hub.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=hub.entry_id,
+        identifiers=cast("Any", {("bond", "hub", "fan")}),
+        name="Fan",
+    )
+    dryer = add_device(hass, "acme", "1", "Tumble Dryer", {"machine_status": ("enum", ["idle", "tumbling"])})
+    dr.async_get(hass).async_update_device(
+        dryer.id,
+        new_identifiers=cast("Any", {("acme", "hub", "1")}),
+    )
+    [device] = await unmatched(hass)
+    assert device["identifier_domains"] == ["acme"]
+
+
+async def test_appliance_with_an_identifier_of_three_parts(hass: HomeAssistant) -> None:
+    """Nor stop appliances being found, nor the diagnostics of one"""
+    device_id = add_appliance(hass).device_id
+    dr.async_get(hass).async_update_device(
+        device_id,
+        new_identifiers=cast("Any", {("home_connect", "hub", "1")}),
+    )
+    assert [found.device_id for found in find_appliances(hass)] == [device_id]
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=device_id, data={"device_id": device_id})
+    entry.add_to_hass(hass)
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["devices"][0]["identifier_domains"] == ["home_connect"]
