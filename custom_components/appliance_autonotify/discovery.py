@@ -102,12 +102,15 @@ def companions(hass: HomeAssistant, device_id: str, cycles: dict[str, er.Registr
     device = device_registry.async_get(device_id)
     if device is None:
         return []
-    domains = {domain for domain, _ in device.identifiers}
-    ids = {value for _, value in device.identifiers}
+    # some integrations identify a device by more than a domain and an id
+    domains = {domain for domain, *_ in device.identifiers}
+    ids = {tuple(value) for _, *value in device.identifiers}
     found: list[str] = []
     for other_id in cycles:
         other = device_registry.async_get(other_id) if other_id != device_id else None
-        if other is not None and any(value in ids and domain not in domains for domain, value in other.identifiers):
+        if other is not None and any(
+            tuple(value) in ids and domain not in domains for domain, *value in other.identifiers
+        ):
             found.append(other_id)
     return found
 

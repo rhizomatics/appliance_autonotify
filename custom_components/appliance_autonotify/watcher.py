@@ -2413,9 +2413,14 @@ class VacuumWatcher(ApplianceWatcher):
         devices = dr.async_get(self.hass)
         device_ids = [device_id]
         device = devices.async_get(device_id)
-        for domain, identifier in device.identifiers if device is not None and vacuum.config_entry_id else ():
+        for identifier in device.identifiers if device is not None and vacuum.config_entry_id else ():
+            # some integrations identify a device by more than a domain and an id, which no dock is known to be
+            # named from
+            domain, *ids = identifier
+            if len(ids) != 1:
+                continue
             dock = device_by_identifier(
-                devices, (domain, f"{identifier}{VACUUM_DOCK_SUFFIX}"), vacuum.config_entry_id or ""
+                devices, (domain, f"{ids[0]}{VACUUM_DOCK_SUFFIX}"), vacuum.config_entry_id or ""
             )
             if dock is not None:
                 device_ids.append(dock.id)
