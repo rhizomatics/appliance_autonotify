@@ -107,6 +107,8 @@ Home Connect Local reports a dishwasher's program phase, such as *Main wash*, wh
 
 Miele gives every appliance the same status, a fridge's as much as a washer's, so only one with a program phase too is taken to have a cycle. Its progress is worked out from the time the program has taken and the time it has left.
 
+[PrusaLink](https://www.home-assistant.io/integrations/prusalink/) reports a Prusa 3D printer's print as a cycle, from `printing` to `finished`, with its progress and finish time, and the name of its file as the program. A print that's stopped, or fails, is over with no end notification.
+
 An appliance in beta is set up automatically like any other, and labelled *(beta)* after its integration in its entry's title, as *Washer - Miele (beta)*, until its type has been seen to work. With *Set up appliances automatically* off it's offered as *Discovered* with the same label, saying what that means. Once set up, what it reports through its first three cycles is kept, and once the first has finished a repair asks how it went. Download the diagnostics of the appliance, from its entry under *Appliance AutoNotify* on the *Devices & services* page, and add them to the issue, whether it went well or not, since it takes a cycle on a real appliance to know.
 
 ## The Appliance's Device

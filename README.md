@@ -9,7 +9,7 @@
 ![Tests](https://raw.githubusercontent.com/rhizomatics/appliance_autonotify/refs/heads/badges/badges/tests.svg)
 <!-- ha-marketplace:exclude-end -->
 
-See how long the dishwasher has left from your phone's lock screen, and get a notification when it finishes. Ovens, washing machines, dryers and robot vacuums too.
+See how long the dishwasher has left from your phone's lock screen, and get a notification when it finishes. Ovens, washing machines, dryers, robot vacuums and 3D printers too.
 
 ![Live Activity on a phone's lock screen: Dishwasher, 30% done, 2:06:03 left](https://appliance-autonotify.rhizomatics.org.uk/assets/images/dishwasher_progress.png)
 
@@ -20,7 +20,7 @@ See how long the dishwasher has left from your phone's lock screen, and get a no
 - **What each cycle came to**: time, energy and cost, where the appliance reports them
 - **A ready-made dashboard**, with a tab for every appliance
 
-Works with Bosch, Siemens, Neff, Samsung, LG and Miele (in beta), and robot vacuums of any make. [Check yours](https://appliance-autonotify.rhizomatics.org.uk/usage/kitchen_appliances/#supported-integrations).
+Works with Bosch, Siemens, Neff, Samsung, LG and Miele (in beta), Prusa 3D printers, and robot vacuums of any make. [Check yours](https://appliance-autonotify.rhizomatics.org.uk/usage/kitchen_appliances/#supported-integrations).
 
 ### [Get started](https://appliance-autonotify.rhizomatics.org.uk/configuration/quick_start/)
 

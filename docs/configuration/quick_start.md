@@ -11,6 +11,7 @@ description: Quickly install and get operational
 - Home Assistant 2026.7 or later
 - Any one of:
   -  appliance set up with the Home Connect, Home Connect Local, SmartThings, LocalThings, LG ThinQ or Miele integration
+  -  Prusa 3D printer set up with the PrusaLink integration
   -  robot vacuum of any make
   -  power monitor
 - [Supernotify](https://supernotify.rhizomatics.org.uk) installed from Marketplace,
