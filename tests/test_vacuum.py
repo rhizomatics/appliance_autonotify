@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from itertools import pairwise
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import patch
 
 import pytest
@@ -1384,3 +1384,14 @@ async def test_roomba_plus_is_in_beta(hass: HomeAssistant) -> None:
     assert entry.runtime_data.support == "partial"
     assert entry.runtime_data.trace is not None
     assert entry.runtime_data.profile.expects <= entry.runtime_data.capabilities
+
+
+async def test_vacuum_with_an_identifier_of_three_parts(hass: HomeAssistant) -> None:
+    """One its integration identifies by more than a domain and an id is set up as any other"""
+    device_id, _ = add_vacuum(hass)
+    dr.async_get(hass).async_update_device(
+        device_id,
+        new_identifiers=cast("Any", {("roborock", "hub", "Bruno")}),
+    )
+    entry = await setup_vacuum(hass, device_id)
+    assert entry.state is ConfigEntryState.LOADED

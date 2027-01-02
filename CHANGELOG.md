@@ -1,3 +1,7 @@
+# 1.8.1
+## 🐛 Fixes
+- Diagnostics of automatic discovery can be downloaded where another integration, such as Bond, identifies a device by more than a domain and an id. The download failed with *500 Internal Server Error* (found from #174). Finding appliances, and setting up a robot vacuum, allow for such a device too
+
 # 1.8.0
 ## ✨ Enhancements
 - Every appliance found is now set up automatically, including those whose support is in beta, which were only offered as *Discovered* before: LG ThinQ dishwashers, every Miele appliance, and Home Connect Local appliances other than dishwashers
