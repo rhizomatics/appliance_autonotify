@@ -258,7 +258,7 @@ PROFILES: Final[dict[str, PlatformProfile]] = {
                 "attention": "actionrequired",
                 "finished": "finished",
                 "stopped": "aborting",
-                "error": "actionrequired",
+                "error": "error",
                 "ready": "ready",
                 "idle": "inactive",
             },

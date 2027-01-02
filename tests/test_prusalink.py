@@ -112,9 +112,24 @@ async def test_prusalink_is_discovered_and_watched(hass: HomeAssistant) -> None:
     assert [call.data["message"] for call in calls].count("Prusa MK4 started") == 1
 
     await set_state(hass, printer["printer_state"], "attention")
+    sent = len(calls)
     await set_state(hass, printer["printer_state"], "error")
-    assert [call.data["message"] for call in calls].count("Prusa MK4 is finished") == 0
+    assert not any(
+        call.data["message"] == "Prusa MK4 is finished"
+        and "mobile_push_clear_notification" not in call.data.get("extra_data", {})
+        for call in calls[sent:]
+    )
+    sent = len(calls)
+    await set_state(hass, printer["printer_state"], "idle")
+    assert watcher.running is False
+    assert not any(
+        call.data["message"] == "Prusa MK4 is finished"
+        and "mobile_push_clear_notification" not in call.data.get("extra_data", {})
+        for call in calls[sent:]
+    )
 
+    await set_state(hass, printer["printer_state"], "printing")
+    await set_state(hass, printer["progress"], "50")
     sent = len(calls)
     await set_state(hass, printer["printer_state"], "stopped")
     await pass_time(hass, CYCLE_SETTLE)

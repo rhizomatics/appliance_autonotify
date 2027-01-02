@@ -55,7 +55,7 @@ def test_prusalink_profile_maps_native_entities() -> None:
     assert profile.cycle_state("finished") == "finished"
     assert profile.cycle_state("stopped") == "aborting"
     assert profile.cycle_state("attention") == "actionrequired"
-    assert profile.cycle_state("error") == "actionrequired"
+    assert profile.cycle_state("error") == "error"
 
 
 def test_types_seen_to_work_are_out_of_beta() -> None:
