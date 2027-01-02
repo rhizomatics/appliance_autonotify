@@ -105,7 +105,7 @@ def _device(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
         "model": details.model if details else None,
         "model_id": details.model_id if details else None,
         "sw_version": details.sw_version if details else None,
-        "identifier_domains": sorted({domain for domain, _ in device.identifiers}) if device else [],
+        "identifier_domains": sorted({domain for domain, *_ in device.identifiers}) if device else [],
         "entities": [_entity(hass, entity) for entity in sorted(entities, key=lambda e: e.entity_id)],
     }
 
@@ -126,7 +126,7 @@ def _unmatched(hass: HomeAssistant) -> list[dict[str, Any]]:
             device.id in matched
             or device.id in configured
             or own & device_entries(device)
-            or any(domain == DOMAIN for domain, _ in device.identifiers)
+            or any(domain == DOMAIN for domain, *_ in device.identifiers)
         ):
             continue
         entities = sorted(er.async_entries_for_device(entity_registry, device.id), key=lambda e: e.entity_id)
@@ -147,7 +147,7 @@ def _unmatched(hass: HomeAssistant) -> list[dict[str, Any]]:
             "model": device.model,
             "model_id": device.model_id,
             "type": kind,
-            "identifier_domains": sorted({domain for domain, _ in device.identifiers}),
+            "identifier_domains": sorted({domain for domain, *_ in device.identifiers}),
             "entities": [_entity(hass, entity, with_id=False) for entity in entities],
         })
     return found
